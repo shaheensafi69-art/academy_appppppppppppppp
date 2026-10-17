@@ -32,12 +32,12 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
   bool isPublishing = false;
   String? uploadedPublicUrl;
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color surfaceWhite = Color(0xFFF8F9FE);
+  static const Color textDark = Color(0xFF1E293B);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   @override
   void dispose() {
@@ -183,7 +183,7 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
             padding: const EdgeInsets.only(right: 16),
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryPink,
+                backgroundColor: brandPrimary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
@@ -225,10 +225,10 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
                 height: 200,
                 width: double.infinity,
                 decoration: BoxDecoration(
-                  color: lightPinkBg.withValues(alpha: 0.5),
+                  color: cardSurface.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: primaryPink.withValues(alpha: 0.3),
+                    color: brandPrimary.withValues(alpha: 0.3),
                     width: 1.5,
                   ),
                 ),
@@ -237,14 +237,14 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           const CircularProgressIndicator(
-                            color: primaryPink,
+                            color: brandPrimary,
                             strokeWidth: 3,
                           ),
                           const SizedBox(height: 16),
                           Text(
                             "${context.l10n.uploading}... ⏳",
                             style: const TextStyle(
-                              color: primaryPink,
+                              color: brandPrimary,
                               fontWeight: FontWeight.bold,
                               fontSize: 13,
                             ),
@@ -289,7 +289,7 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: const BoxDecoration(
-                              color: primaryPink,
+                              color: brandPrimary,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
@@ -302,7 +302,7 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
                           Text(
                             context.l10n.selectVideo,
                             style: const TextStyle(
-                              color: primaryPink,
+                              color: brandPrimary,
                               fontWeight: FontWeight.w900,
                               fontSize: 15,
                             ),
@@ -351,7 +351,7 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: primaryPink, width: 1.5),
+                  borderSide: const BorderSide(color: brandPrimary, width: 1.5),
                 ),
               ),
             ),
@@ -375,8 +375,8 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
                 return ChoiceChip(
                   label: Text(cat),
                   selected: isSel,
-                  selectedColor: primaryPink,
-                  backgroundColor: const Color(0xFFF3F4F6),
+                  selectedColor: brandPrimary,
+                  backgroundColor: const Color(0x336366F1),
                   side: BorderSide.none,
                   showCheckmark: isSel,
                   checkmarkColor: Colors.white,
@@ -422,7 +422,7 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: primaryPink, width: 1.5),
+                  borderSide: const BorderSide(color: brandPrimary, width: 1.5),
                 ),
               ),
             ),
@@ -456,7 +456,7 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: primaryPink, width: 1.5),
+                  borderSide: const BorderSide(color: brandPrimary, width: 1.5),
                 ),
               ),
             ),

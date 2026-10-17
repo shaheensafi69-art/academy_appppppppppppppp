@@ -1,10 +1,9 @@
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 
-/// Central Ad Service managing background preloading and non-intrusive Google AdMob ads for Feed & Reels
+/// Central Ad Service managing Unity Ads Monetization for Feed, Reels, and Shop
 class AdService {
   AdService._privateConstructor();
   static final AdService instance = AdService._privateConstructor();
@@ -12,290 +11,196 @@ class AdService {
   bool _isInitialized = false;
   bool get isInitialized => _isInitialized;
 
-  // Non-intrusive frequency control
+  // Placement IDs from Unity Monetization Dashboard
+  static const String defaultAndroidGameId = '800394395';
+  static const String defaultBannerPlacement = 'BP_Banner_Android';
+  static const String defaultInterstitialPlacement = 'BP_Interstitial_Android';
+  static const String defaultRewardedPlacement = 'BP_Rewarded_Android';
+
+  // Frequency Control for Non-intrusive User Experience
   static const int feedAdInterval = 3; // 1 ad every 3 user posts
   static const int reelsAdInterval = 5; // 1 ad every 5 reels
 
-  // استخر کش تبلیغات برای نمایش فوری بدون معطلی و بدون لودینگ
-  final List<NativeAd> _feedAdPool = [];
-  final List<NativeAd> _reelsAdPool = [];
-  BannerAd? _preloadedShopBanner;
-  bool _isLoadingFeedAd = false;
-  bool _isLoadingReelsAd = false;
-  bool _isLoadingShopBanner = false;
+  // Track status of loaded video placements
+  final Map<String, bool> _loadedPlacements = {};
 
-  static const int maxPoolSize = 2;
+  bool isPlacementReady(String placementId) =>
+      _loadedPlacements[placementId] == true;
 
-  /// Check if the platform supports mobile ads
+  /// Check if the platform supports Unity Ads (Android & iOS)
   bool get isPlatformSupported =>
       !kIsWeb && (Platform.isAndroid || Platform.isIOS);
 
-  /// Initialize Google Mobile Ads SDK safely and start preloading immediately
+  /// Game ID (configured from .env or official project ID)
+  String get gameId {
+    final envId = dotenv.env['UNITY_GAME_ID'];
+    if (envId != null && envId.isNotEmpty) return envId;
+    return defaultAndroidGameId;
+  }
+
+  /// Banner Placement ID
+  String get bannerPlacementId {
+    final envPlacement = dotenv.env['UNITY_BANNER_PLACEMENT_ID'];
+    if (envPlacement != null && envPlacement.isNotEmpty) return envPlacement;
+    return defaultBannerPlacement;
+  }
+
+  /// Interstitial Video Placement ID
+  String get interstitialPlacementId {
+    final envPlacement = dotenv.env['UNITY_INTERSTITIAL_PLACEMENT_ID'];
+    if (envPlacement != null && envPlacement.isNotEmpty) return envPlacement;
+    return defaultInterstitialPlacement;
+  }
+
+  /// Rewarded Video Placement ID
+  String get rewardedPlacementId {
+    final envPlacement = dotenv.env['UNITY_REWARDED_PLACEMENT_ID'];
+    if (envPlacement != null && envPlacement.isNotEmpty) return envPlacement;
+    return defaultRewardedPlacement;
+  }
+
+  /// Test Mode flag
+  bool get isTestMode {
+    final envTest = dotenv.env['UNITY_TEST_MODE'];
+    return envTest?.toLowerCase() == 'true';
+  }
+
+  /// Initialize Unity Ads SDK and prepare placements
   Future<void> initialize() async {
     if (_isInitialized) return;
     if (!isPlatformSupported) {
-      debugPrint('[AdService] Mobile ads skipped: platform not Android or iOS');
+      debugPrint('[AdService] Unity Ads skipped: platform is not Android or iOS');
       return;
     }
 
     try {
-      await MobileAds.instance.initialize();
-
-      _isInitialized = true;
-      debugPrint(
-        '[AdService] Google Mobile Ads initialized successfully (Production Mode)',
+      await UnityAds.init(
+        gameId: gameId,
+        testMode: isTestMode,
+        onComplete: () {
+          _isInitialized = true;
+          debugPrint('[AdService] ✅ Unity Ads initialized successfully (Game ID: $gameId)');
+          preloadAds();
+        },
+        onFailed: (error, message) {
+          debugPrint('[AdService] ❌ Unity Ads initialization failed: $error ($message)');
+        },
       );
-
-      // 🔥 به محض بالا آمدن برنامه، ادز را در بکگراند لود کن تا کاربر بدون لودینگ آن را ببیند
-      preloadAds();
     } catch (e) {
-      debugPrint('[AdService] Failed to initialize MobileAds: $e');
+      debugPrint('[AdService] Exception during Unity Ads init: $e');
     }
   }
 
-  /// Start background preloading for Feed, Reels, and Shop
+  /// Preload Interstitial and Rewarded video ads into cache
   void preloadAds() {
-    preloadFeedAd();
-    preloadReelsAd();
-    preloadShopBannerAd();
+    loadPlacement(interstitialPlacementId);
+    loadPlacement(rewardedPlacementId);
   }
 
-  /// Preload a Banner Ad for Shop ahead of time
-  void preloadShopBannerAd() {
+  /// Load a specific placement in the background
+  void loadPlacement(String placementId) {
     if (!isPlatformSupported) return;
-    if (_preloadedShopBanner != null || _isLoadingShopBanner) return;
 
-    _isLoadingShopBanner = true;
-    final adUnitId = dotenv.env['ADMOB_FEED_AD_UNIT_ID'] ?? prodNativeAdUnitId;
+    debugPrint('[AdService] ⏳ Preloading Unity Ad placement: $placementId');
+    try {
+      UnityAds.load(
+        placementId: placementId,
+        onComplete: (id) {
+          _loadedPlacements[id] = true;
+          debugPrint('[AdService] 🎯 Unity Ad placement ready: $id');
+        },
+        onFailed: (id, error, message) {
+          _loadedPlacements[id] = false;
+          debugPrint('[AdService] ❌ Unity Ad load failed for $id: $error - $message');
+        },
+      );
+    } catch (e) {
+      debugPrint('[AdService] Exception loading placement $placementId: $e');
+    }
+  }
 
-    final banner = BannerAd(
-      adUnitId: adUnitId,
-      size: AdSize.banner,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (ad) {
-          debugPrint('[AdService] ✅ Shop Banner preloaded & ready in memory!');
-          _preloadedShopBanner = ad as BannerAd;
-          _isLoadingShopBanner = false;
-        },
-        onAdFailedToLoad: (ad, error) {
-          debugPrint(
-            '[AdService] ❌ Failed to preload Shop Banner: ${error.message}',
-          );
-          ad.dispose();
-          _isLoadingShopBanner = false;
-        },
-      ),
+  /// Show Interstitial Video Ad
+  void showInterstitialAd({
+    VoidCallback? onStart,
+    VoidCallback? onComplete,
+    VoidCallback? onFailed,
+    VoidCallback? onSkipped,
+  }) {
+    showVideoAd(
+      placementId: interstitialPlacementId,
+      onStart: onStart,
+      onComplete: onComplete,
+      onFailed: onFailed,
+      onSkipped: onSkipped,
     );
-    banner.load();
   }
 
-  /// Get preloaded Shop Banner
-  BannerAd? getPreloadedShopBannerAd() {
-    if (_preloadedShopBanner != null) {
-      final b = _preloadedShopBanner;
-      _preloadedShopBanner = null;
-      preloadShopBannerAd();
-      return b;
+  /// Show Rewarded Video Ad
+  void showRewardedAd({
+    VoidCallback? onStart,
+    VoidCallback? onComplete,
+    VoidCallback? onFailed,
+    VoidCallback? onSkipped,
+  }) {
+    showVideoAd(
+      placementId: rewardedPlacementId,
+      onStart: onStart,
+      onComplete: onComplete,
+      onFailed: onFailed,
+      onSkipped: onSkipped,
+    );
+  }
+
+  /// Generic method to show a video ad and automatically replenish
+  void showVideoAd({
+    required String placementId,
+    VoidCallback? onStart,
+    VoidCallback? onComplete,
+    VoidCallback? onFailed,
+    VoidCallback? onSkipped,
+  }) {
+    if (!isPlatformSupported) {
+      onFailed?.call();
+      return;
     }
-    preloadShopBannerAd();
-    return null;
-  }
 
-  /// Preload a Native Ad for Feed into memory ahead of time
-  void preloadFeedAd() {
-    if (!isPlatformSupported) return;
-    if (_feedAdPool.length >= maxPoolSize || _isLoadingFeedAd) return;
-
-    final unitId = nativeAdUnitId;
-    if (unitId.isEmpty) return;
-
-    _isLoadingFeedAd = true;
-    debugPrint('[AdService] ⏳ Preloading Feed Native Ad in background...');
+    _loadedPlacements[placementId] = false;
 
     try {
-      final ad = NativeAd(
-        adUnitId: unitId,
-        request: const AdRequest(),
-        nativeTemplateStyle: NativeTemplateStyle(
-          templateType: TemplateType.medium,
-          mainBackgroundColor: Colors.white,
-          cornerRadius: 24.0,
-          callToActionTextStyle: NativeTemplateTextStyle(
-            textColor: Colors.white,
-            backgroundColor: const Color(0xFFF494AC),
-            style: NativeTemplateFontStyle.bold,
-            size: 14.0,
-          ),
-          primaryTextStyle: NativeTemplateTextStyle(
-            textColor: const Color(0xFF1E293B),
-            style: NativeTemplateFontStyle.bold,
-            size: 15.0,
-          ),
-          secondaryTextStyle: NativeTemplateTextStyle(
-            textColor: const Color(0xFF64748B),
-            style: NativeTemplateFontStyle.normal,
-            size: 13.0,
-          ),
-        ),
-        nativeAdOptions: NativeAdOptions(
-          videoOptions: VideoOptions(
-            startMuted: true,
-            clickToExpandRequested: true,
-          ),
-        ),
-        listener: NativeAdListener(
-          onAdLoaded: (loadedAd) {
-            debugPrint(
-              '[AdService] ✅ Feed Native Ad preloaded & ready in memory!',
-            );
-            _feedAdPool.add(loadedAd as NativeAd);
-            _isLoadingFeedAd = false;
-            if (_feedAdPool.length < maxPoolSize) {
-              preloadFeedAd();
-            }
-          },
-          onAdFailedToLoad: (failedAd, error) {
-            debugPrint(
-              '[AdService] ❌ Failed to preload Feed Native Ad: ${error.message} (Code: ${error.code})',
-            );
-            try {
-              failedAd.dispose();
-            } catch (_) {}
-            _isLoadingFeedAd = false;
-          },
-        ),
+      UnityAds.showVideoAd(
+        placementId: placementId,
+        onStart: (id) {
+          debugPrint('[AdService] ▶️ Video ad started: $id');
+          onStart?.call();
+        },
+        onComplete: (id) {
+          debugPrint('[AdService] ✅ Video ad completed: $id');
+          onComplete?.call();
+          // Reload immediately for the next impression
+          loadPlacement(id);
+        },
+        onSkipped: (id) {
+          debugPrint('[AdService] ⏭️ Video ad skipped: $id');
+          onSkipped?.call();
+          loadPlacement(id);
+        },
+        onFailed: (id, error, message) {
+          debugPrint('[AdService] ❌ Video ad failed: $id ($error: $message)');
+          onFailed?.call();
+          loadPlacement(id);
+        },
+        onClick: (id) {
+          debugPrint('[AdService] 👆 Video ad clicked: $id');
+        },
       );
-
-      ad.load();
     } catch (e) {
-      debugPrint('[AdService] ❌ preloadFeedAd failed: $e');
-      _isLoadingFeedAd = false;
+      debugPrint('[AdService] Exception showing video ad: $e');
+      onFailed?.call();
+      loadPlacement(placementId);
     }
   }
 
-  /// Get a preloaded Feed ad immediately (0ms delay) and replenish the pool
-  NativeAd? getPreloadedFeedAd() {
-    if (_feedAdPool.isNotEmpty) {
-      final ad = _feedAdPool.removeAt(0);
-      debugPrint(
-        '[AdService] ⚡ Consumed preloaded Feed ad from memory. Remaining: ${_feedAdPool.length}',
-      );
-      // بلافاصله ادز بعدی را در پس‌زمینه بارگذاری کن تا استخر پر بماند
-      preloadFeedAd();
-      return ad;
-    }
-    // اگر خالی بود، فوراً درخواست لود بفرست
-    preloadFeedAd();
-    return null;
-  }
-
-  /// Preload a Native Ad for Reels into memory ahead of time
-  void preloadReelsAd() {
-    if (!isPlatformSupported) return;
-    if (_reelsAdPool.length >= maxPoolSize || _isLoadingReelsAd) return;
-
-    final unitId = nativeAdUnitId;
-    if (unitId.isEmpty) return;
-
-    _isLoadingReelsAd = true;
-    debugPrint('[AdService] ⏳ Preloading Reels Native Ad in background...');
-
-    try {
-      final ad = NativeAd(
-        adUnitId: unitId,
-        request: const AdRequest(),
-        nativeTemplateStyle: NativeTemplateStyle(
-          templateType: TemplateType.medium,
-          mainBackgroundColor: const Color(0xFF1E293B),
-          cornerRadius: 24.0,
-          callToActionTextStyle: NativeTemplateTextStyle(
-            textColor: Colors.white,
-            backgroundColor: const Color(0xFFF494AC),
-            style: NativeTemplateFontStyle.bold,
-            size: 14.0,
-          ),
-          primaryTextStyle: NativeTemplateTextStyle(
-            textColor: Colors.white,
-            style: NativeTemplateFontStyle.bold,
-            size: 15.0,
-          ),
-          secondaryTextStyle: NativeTemplateTextStyle(
-            textColor: const Color(0xFF94A3B8),
-            style: NativeTemplateFontStyle.normal,
-            size: 13.0,
-          ),
-        ),
-        nativeAdOptions: NativeAdOptions(
-          videoOptions: VideoOptions(
-            startMuted: false,
-            clickToExpandRequested: true,
-          ),
-          mediaAspectRatio: MediaAspectRatio.any,
-        ),
-        listener: NativeAdListener(
-          onAdLoaded: (loadedAd) {
-            debugPrint(
-              '[AdService] ✅ Reels Native Ad preloaded & ready in memory!',
-            );
-            _reelsAdPool.add(loadedAd as NativeAd);
-            _isLoadingReelsAd = false;
-            if (_reelsAdPool.length < maxPoolSize) {
-              preloadReelsAd();
-            }
-          },
-          onAdFailedToLoad: (failedAd, error) {
-            debugPrint(
-              '[AdService] ❌ Failed to preload Reels Native Ad: ${error.message} (Code: ${error.code})',
-            );
-            try {
-              failedAd.dispose();
-            } catch (_) {}
-            _isLoadingReelsAd = false;
-          },
-        ),
-      );
-
-      ad.load();
-    } catch (e) {
-      debugPrint('[AdService] ❌ preloadReelsAd failed: $e');
-      _isLoadingReelsAd = false;
-    }
-  }
-
-  /// Get a preloaded Reels ad immediately (0ms delay) and replenish the pool
-  NativeAd? getPreloadedReelsAd() {
-    if (_reelsAdPool.isNotEmpty) {
-      final ad = _reelsAdPool.removeAt(0);
-      debugPrint(
-        '[AdService] ⚡ Consumed preloaded Reels ad from memory. Remaining: ${_reelsAdPool.length}',
-      );
-      preloadReelsAd();
-      return ad;
-    }
-    preloadReelsAd();
-    return null;
-  }
-
-  // آیدی اصلی و اختصاصی درآمدزایی حساب شما (از پنل ادموب: Safi_Feed_Reels_Native)
-  static const String prodNativeAdUnitId =
-      'ca-app-pub-6551903544426492/6979005105';
-
-  /// Official Native Ad Unit ID for Feed & Reels
-  /// منحصراً از شناسه اصلی جهت کسب درآمد دلاری استفاده می‌شود
-  String get nativeAdUnitId {
-    final envId = dotenv.env['ADMOB_FEED_AD_UNIT_ID'];
-    if (envId != null && envId.isNotEmpty) return envId;
-    return prodNativeAdUnitId;
-  }
-
-  /// Ad Unit ID for Feed Banner / Inline Ad
-  String get feedBannerAdUnitId => nativeAdUnitId;
-
-  /// Ad Unit ID for Reels In-Stream / Sponsored Ad
-  String get reelsAdUnitId => nativeAdUnitId;
-
-  /// Helper to calculate total count with ads interleaved every [interval] items
+  /// Helper to calculate total item count with ads interleaved every [interval] items
   int calculateTotalCount(int rawItemCount, int interval) {
     if (rawItemCount == 0 || interval <= 0) return 0;
     final adCount = rawItemCount ~/ interval;

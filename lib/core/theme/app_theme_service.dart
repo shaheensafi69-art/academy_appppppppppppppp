@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LuxuryPalette {
@@ -35,25 +36,39 @@ class LuxuryPalette {
   ThemeData toThemeData() {
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.light,
+      brightness: isDark ? Brightness.dark : Brightness.light,
       primaryColor: primary,
       scaffoldBackgroundColor: background,
       canvasColor: surface,
       cardColor: surface,
-      colorScheme: ColorScheme.light(
-        primary: primary,
-        secondary: secondary,
-        tertiary: accent,
-        surface: surface,
-        surfaceContainerHighest: const Color(0xFFF1F5F9),
-        onPrimary: Colors.white,
-        onSecondary: Colors.white,
-        onSurface: textPrimary,
-        error: const Color(0xFFEF4444),
-        outline: cardBorder,
+      colorScheme: isDark
+          ? ColorScheme.dark(
+              primary: primary,
+              secondary: secondary,
+              tertiary: accent,
+              surface: surface,
+              onPrimary: Colors.white,
+              onSecondary: Colors.white,
+              onSurface: textPrimary,
+              error: const Color(0xFFEF4444),
+              outline: cardBorder,
+            )
+          : ColorScheme.light(
+              primary: primary,
+              secondary: secondary,
+              tertiary: accent,
+              surface: surface,
+              surfaceContainerHighest: const Color(0xFFF1F5F9),
+              onPrimary: Colors.white,
+              onSecondary: Colors.white,
+              onSurface: textPrimary,
+              error: const Color(0xFFEF4444),
+              outline: cardBorder,
+            ),
+      textTheme: GoogleFonts.vazirmatnTextTheme().apply(
+        bodyColor: textPrimary,
+        displayColor: textPrimary,
       ),
-      fontFamily: 'Inter',
-      fontFamilyFallback: const ['Segoe UI', 'Roboto', 'Arial', 'sans-serif'],
       appBarTheme: AppBarTheme(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
@@ -97,7 +112,7 @@ class LuxuryPalette {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: surface,
         contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
         labelStyle: TextStyle(color: textSecondary, fontSize: 14),
         hintStyle: TextStyle(color: textSecondary.withValues(alpha: 0.6), fontSize: 14),
@@ -114,10 +129,10 @@ class LuxuryPalette {
           borderSide: BorderSide(color: primary, width: 2),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: Colors.white,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
+        shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
       ),
@@ -138,23 +153,23 @@ class AppThemeService {
 
   static const String _prefKey = 'selected_luxury_theme_index';
 
-  // تنها تم رسمی، محبوب و یکپارچه کل برنامه: Default Pink & Luxury White
+  // تم رسمی و مدرن آکادمی صافی بر اساس دیزاین سیستم Coursee Figma
   static const List<LuxuryPalette> luxuryPalettes = [
     LuxuryPalette(
-      id: 'default_pink_white',
-      name: 'Default Pink & Luxury White',
-      description: 'طراحی اصیل، تمیز و درخشان صورتی و سفید آکادمی صافی',
-      primary: Color(0xFFF494AC),
-      secondary: Color(0xFFE85D75),
-      accent: Color(0xFFFFB6C1),
-      background: Color(0xFFF8FAFC),
-      surface: Colors.white,
-      textPrimary: Color(0xFF0F172A),
+      id: 'coursee_violet_light',
+      name: 'Coursee Violet Light',
+      description: 'طراحی سوپرلوکس، مدرن و استاندارد Coursee آکادمی صافی با بنفش روشن و کارت‌های سفید',
+      primary: Color(0xFF6C5CE7),
+      secondary: Color(0xFF9066FF),
+      accent: Color(0xFFF59E0B),
+      background: Color(0xFFF8F9FE),
+      surface: Color(0xFFFFFFFF),
+      textPrimary: Color(0xFF1E293B),
       textSecondary: Color(0xFF64748B),
       cardBorder: Color(0xFFE2E8F0),
       isDark: false,
       gradient: LinearGradient(
-        colors: [Color(0xFFF494AC), Color(0xFFE85D75)],
+        colors: [Color(0xFF9066FF), Color(0xFF6C5CE7)],
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
       ),

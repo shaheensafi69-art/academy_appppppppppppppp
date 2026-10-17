@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../core/services/language_service.dart';
 import '../../../core/widgets/language_selector_sheet.dart';
 import '../../../core/widgets/circular_country_flag.dart';
-import '../../../core/theme/app_theme_service.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
 import '../../feed/screens/guest_feed_layout.dart';
@@ -30,13 +29,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
 
-  // پالت رنگی هماهنگ با تم انتخابی سراسری اپلیکیشن
-  Color get primaryPink => AppThemeService.instance.current.primary;
-  Color get lightPinkBg => AppThemeService.instance.current.background;
-  Color get surfaceWhite => AppThemeService.instance.current.surface;
-  Color get textDark => AppThemeService.instance.current.textPrimary;
-  Color get textGrey => AppThemeService.instance.current.textSecondary;
-  Color get cardBorder => AppThemeService.instance.current.cardBorder;
+  // پالت رنگی هماهنگ با دیزاین مرجع LearnHub / Safi Academy
+  Color get primaryPink => const Color(0xFF6C5CE7);
+  Color get lightPinkBg => const Color(0xFFF8F9FE);
+  Color get surfaceWhite => const Color(0xFFFFFFFF);
+  Color get textDark => const Color(0xFF1E293B);
+  Color get textGrey => const Color(0xFF64748B);
+  Color get cardBorder => const Color(0xFFE2E8F0);
 
   List<OnboardingItem> _getPages(BuildContext context) => [
     OnboardingItem(
@@ -329,27 +328,50 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Container(
-                            width: 140,
-                            height: 140,
-                            decoration: BoxDecoration(
-                              color: surfaceWhite,
-                              borderRadius: BorderRadius.circular(38),
-                              border: Border.all(color: cardBorder, width: 2),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: primaryPink.withOpacity(0.08),
-                                  blurRadius: 30,
-                                  offset: const Offset(0, 12),
-                                ),
-                              ],
-                            ),
+                          Stack(
                             alignment: Alignment.center,
-                            child: Icon(
-                              item.iconData,
-                              size: 60,
-                              color: primaryPink,
-                            ),
+                            children: [
+                              Container(
+                                width: 220,
+                                height: 220,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: primaryPink.withOpacity(0.15),
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                width: 175,
+                                height: 175,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: primaryPink.withOpacity(0.06),
+                                ),
+                              ),
+                              Container(
+                                width: 130,
+                                height: 130,
+                                decoration: BoxDecoration(
+                                  color: surfaceWhite,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: primaryPink.withOpacity(0.2),
+                                      blurRadius: 30,
+                                      offset: const Offset(0, 10),
+                                    ),
+                                  ],
+                                ),
+                                alignment: Alignment.center,
+                                child: Icon(
+                                  item.iconData,
+                                  size: 58,
+                                  color: primaryPink,
+                                ),
+                              ),
+                            ],
                           ),
                           const SizedBox(height: 44),
                           Text(

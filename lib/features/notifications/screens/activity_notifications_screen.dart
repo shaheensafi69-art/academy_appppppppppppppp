@@ -26,7 +26,8 @@ class ActivityNotificationItem {
 }
 
 class ActivityNotificationsScreen extends StatefulWidget {
-  const ActivityNotificationsScreen({super.key});
+  final VoidCallback? onBack;
+  const ActivityNotificationsScreen({super.key, this.onBack});
 
   @override
   State<ActivityNotificationsScreen> createState() =>
@@ -47,12 +48,12 @@ class _ActivityNotificationsScreenState
     'friend_requests',
   ];
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color primaryPink = Color(0xFF6C5CE7);
+  static const Color lightPinkBg = Color(0xFFF8F9FE);
+  static const Color surfaceWhite = Color(0xFFFFFFFF);
+  static const Color textDark = Color(0xFF1E293B);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   @override
   void initState() {
@@ -303,9 +304,9 @@ class _ActivityNotificationsScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: surfaceWhite,
+      backgroundColor: lightPinkBg,
       appBar: AppBar(
-        backgroundColor: surfaceWhite,
+        backgroundColor: lightPinkBg,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
@@ -314,7 +315,13 @@ class _ActivityNotificationsScreenState
             color: textDark,
             size: 20,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            if (widget.onBack != null) {
+              widget.onBack!();
+            } else if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+          },
         ),
         title: Row(
           children: [
@@ -696,7 +703,7 @@ class _PostDetailBottomSheetState extends State<_PostDetailBottomSheet> {
       ),
       child: isPostLoading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFFF494AC)),
+              child: CircularProgressIndicator(color: Color(0xFF6366F1)),
             )
           : postData == null
           ? Center(
@@ -748,7 +755,7 @@ class _PostDetailBottomSheetState extends State<_PostDetailBottomSheet> {
                                             'P')
                                         .toString()[0],
                                     style: const TextStyle(
-                                      color: Color(0xFFF494AC),
+                                      color: Color(0xFF6366F1),
                                       fontWeight: FontWeight.bold,
                                     ),
                                   )
@@ -825,7 +832,7 @@ class _PostDetailBottomSheetState extends State<_PostDetailBottomSheet> {
                       isCommentsLoading
                           ? const Center(
                               child: CircularProgressIndicator(
-                                color: Color(0xFFF494AC),
+                                color: Color(0xFF6366F1),
                               ),
                             )
                           : comments.isEmpty
@@ -867,7 +874,7 @@ class _PostDetailBottomSheetState extends State<_PostDetailBottomSheet> {
                                         ? Text(
                                             name.isNotEmpty ? name[0] : 'S',
                                             style: const TextStyle(
-                                              color: Color(0xFFF494AC),
+                                              color: Color(0xFF6366F1),
                                               fontWeight: FontWeight.bold,
                                               fontSize: 10,
                                             ),
@@ -931,7 +938,7 @@ class _PostDetailBottomSheetState extends State<_PostDetailBottomSheet> {
                       IconButton(
                         icon: const Icon(
                           Icons.send_rounded,
-                          color: Color(0xFFF494AC),
+                          color: Color(0xFF6366F1),
                         ),
                         onPressed: _sendComment,
                       ),

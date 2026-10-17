@@ -43,7 +43,7 @@ void _showReelsToast(
             border: Border.all(
               color: isError
                   ? Colors.redAccent.withValues(alpha: 0.6)
-                  : const Color(0xFFF494AC).withValues(alpha: 0.8),
+                  : const Color(0xFF6366F1).withValues(alpha: 0.8),
               width: 1.2,
             ),
             boxShadow: [
@@ -61,7 +61,7 @@ void _showReelsToast(
                 isError
                     ? Icons.error_outline_rounded
                     : Icons.check_circle_rounded,
-                color: isError ? Colors.white : const Color(0xFFF494AC),
+                color: isError ? Colors.white : const Color(0xFF6366F1),
                 size: 19,
               ),
               const SizedBox(width: 8),
@@ -169,7 +169,7 @@ class _InstagramHeartOverlayState extends State<_InstagramHeartOverlay>
                 ),
                 child: const Icon(
                   Icons.favorite_rounded,
-                  color: Color(0xFFF494AC),
+                  color: Color(0xFF6366F1),
                   size: 110,
                 ),
               ),
@@ -246,7 +246,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
   String? _activeHeartReelId;
   int _heartAnimTrigger = 0;
 
-  static const Color primaryPink = Color(0xFFF494AC);
+  static const Color brandPrimary = Color(0xFF6366F1);
 
   void _handleDoubleTapReel(ReelItemData reel) {
     HapticFeedback.mediumImpact();
@@ -715,7 +715,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
             ),
             title: const Row(
               children: [
-                Icon(Icons.downloading_rounded, color: primaryPink, size: 28),
+                Icon(Icons.downloading_rounded, color: brandPrimary, size: 28),
                 SizedBox(width: 10),
                 Text(
                   'Downloading Reel...',
@@ -739,7 +739,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                 const SizedBox(height: 16),
                 LinearProgressIndicator(
                   value: progress > 0 ? progress : null,
-                  color: primaryPink,
+                  color: brandPrimary,
                   backgroundColor: Colors.white12,
                   minHeight: 6,
                   borderRadius: BorderRadius.circular(3),
@@ -748,7 +748,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                 Text(
                   '${(progress * 100).toInt()}%',
                   style: const TextStyle(
-                    color: primaryPink,
+                    color: brandPrimary,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
@@ -903,7 +903,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                 decoration: InputDecoration(
                   hintText: 'Reel Title',
                   filled: true,
-                  fillColor: const Color(0xFFF3F4F6),
+                  fillColor: const Color(0x336366F1),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide.none,
@@ -916,7 +916,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                 value: uploadCategory,
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: const Color(0xFFF3F4F6),
+                  fillColor: const Color(0x336366F1),
                   contentPadding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
@@ -994,10 +994,10 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                     horizontal: 16,
                   ),
                   decoration: BoxDecoration(
-                    color: primaryPink.withValues(alpha: 0.08),
+                    color: brandPrimary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: primaryPink.withValues(alpha: 0.3),
+                      color: brandPrimary.withValues(alpha: 0.3),
                       width: 1.5,
                     ),
                   ),
@@ -1005,7 +1005,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                     children: [
                       const Icon(
                         Icons.video_library_rounded,
-                        color: primaryPink,
+                        color: brandPrimary,
                         size: 22,
                       ),
                       const SizedBox(width: 12),
@@ -1017,7 +1017,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                                     ? 'Video Uploaded! ✅'
                                     : 'Select Video File from Gallery 🎥'),
                           style: const TextStyle(
-                            color: primaryPink,
+                            color: brandPrimary,
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
@@ -1028,7 +1028,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
-                            color: primaryPink,
+                            color: brandPrimary,
                             strokeWidth: 2,
                           ),
                         ),
@@ -1042,7 +1042,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                 decoration: InputDecoration(
                   hintText: 'Video URL (or Cloudflare media link)',
                   filled: true,
-                  fillColor: const Color(0xFFF3F4F6),
+                  fillColor: const Color(0x336366F1),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(16),
                     borderSide: BorderSide.none,
@@ -1054,7 +1054,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryPink,
+                    backgroundColor: brandPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -1125,7 +1125,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
     return Scaffold(
       backgroundColor: Colors.black,
       body: isLoading
-          ? const Center(child: CircularProgressIndicator(color: primaryPink))
+          ? const Center(child: CircularProgressIndicator(color: brandPrimary))
           : Stack(
               children: [
                 // اگر تب دوستان خالی بود، پیام مناسب نمایش داده شود
@@ -1133,7 +1133,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                   _buildEmptyFriendsState()
                 else
                   RefreshIndicator(
-                    color: primaryPink,
+                    color: brandPrimary,
                     backgroundColor: Colors.black,
                     onRefresh: () async {
                       await _fetchReels();
@@ -1247,7 +1247,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                       height: 2.5,
                       decoration: BoxDecoration(
                         color: selectedTab == 'friends'
-                            ? primaryPink
+                            ? brandPrimary
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(2),
                       ),
@@ -1301,7 +1301,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                       height: 2.5,
                       decoration: BoxDecoration(
                         color: selectedTab == 'for_you'
-                            ? primaryPink
+                            ? brandPrimary
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(2),
                       ),
@@ -1327,12 +1327,12 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: primaryPink.withValues(alpha: 0.15),
+                color: brandPrimary.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.people_outline_rounded,
-                color: primaryPink,
+                color: brandPrimary,
                 size: 64,
               ),
             ),
@@ -1358,7 +1358,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
             const SizedBox(height: 24),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryPink,
+                backgroundColor: brandPrimary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
@@ -1492,7 +1492,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: primaryPink,
+                        color: brandPrimary,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Text(
@@ -1549,7 +1549,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                       reel.isLikedByMe
                           ? Icons.favorite_rounded
                           : Icons.favorite_border_rounded,
-                      color: reel.isLikedByMe ? primaryPink : Colors.white,
+                      color: reel.isLikedByMe ? brandPrimary : Colors.white,
                       size: 32,
                     ),
                     const SizedBox(height: 4),
@@ -1601,14 +1601,14 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
                       reel.isSavedByMe
                           ? Icons.bookmark_rounded
                           : Icons.bookmark_border_rounded,
-                      color: reel.isSavedByMe ? primaryPink : Colors.white,
+                      color: reel.isSavedByMe ? brandPrimary : Colors.white,
                       size: 28,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Save',
                       style: TextStyle(
-                        color: reel.isSavedByMe ? primaryPink : Colors.white,
+                        color: reel.isSavedByMe ? brandPrimary : Colors.white,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         shadows: const [Shadow(color: Colors.black87, blurRadius: 4)],
@@ -1704,8 +1704,8 @@ class _ReelShareBottomSheetState extends State<_ReelShareBottomSheet> {
   List<Map<String, dynamic>> friends = [];
   Set<String> sentFriendIds = {};
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
+  static const Color brandPrimary = Color(0xFF6366F1);
+  static const Color cardSurface = Color(0xFF161F36);
 
   @override
   void initState() {
@@ -1869,10 +1869,10 @@ class _ReelShareBottomSheetState extends State<_ReelShareBottomSheet> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: lightPinkBg,
+                color: cardSurface,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: primaryPink.withValues(alpha: 0.3),
+                  color: brandPrimary.withValues(alpha: 0.3),
                   width: 1.2,
                 ),
               ),
@@ -1881,7 +1881,7 @@ class _ReelShareBottomSheetState extends State<_ReelShareBottomSheet> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: const BoxDecoration(
-                      color: primaryPink,
+                      color: brandPrimary,
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
@@ -1906,7 +1906,7 @@ class _ReelShareBottomSheetState extends State<_ReelShareBottomSheet> {
                         Text(
                           'https://www.safiacademy.org/en/feed/reels?id=...',
                           style: TextStyle(
-                            color: primaryPink,
+                            color: brandPrimary,
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
                           ),
@@ -1914,7 +1914,7 @@ class _ReelShareBottomSheetState extends State<_ReelShareBottomSheet> {
                       ],
                     ),
                   ),
-                  const Icon(Icons.copy_rounded, color: primaryPink, size: 20),
+                  const Icon(Icons.copy_rounded, color: brandPrimary, size: 20),
                 ],
               ),
             ),
@@ -1936,7 +1936,7 @@ class _ReelShareBottomSheetState extends State<_ReelShareBottomSheet> {
             height: 190,
             child: isLoadingFriends
                 ? const Center(
-                    child: CircularProgressIndicator(color: primaryPink),
+                    child: CircularProgressIndicator(color: brandPrimary),
                   )
                 : friends.isEmpty
                 ? Center(
@@ -1979,7 +1979,7 @@ class _ReelShareBottomSheetState extends State<_ReelShareBottomSheet> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: isSent
                                 ? Colors.green
-                                : primaryPink,
+                                : brandPrimary,
                             foregroundColor: Colors.white,
                             elevation: 0,
                             padding: const EdgeInsets.symmetric(
@@ -2187,7 +2187,7 @@ class _ReelCommentsBottomSheetState extends State<_ReelCommentsBottomSheet> {
               child: isLoading
                   ? const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFFF494AC),
+                        color: Color(0xFF6366F1),
                       ),
                     )
                   : comments.isEmpty
@@ -2220,7 +2220,7 @@ class _ReelCommentsBottomSheetState extends State<_ReelCommentsBottomSheet> {
                           ),
                           leading: CircleAvatar(
                             radius: 18,
-                            backgroundColor: const Color(0xFFFAF4F6),
+                            backgroundColor: const Color(0xFF161F36),
                             backgroundImage: avatarUrl.isNotEmpty
                                 ? NetworkImage(avatarUrl)
                                 : null,
@@ -2228,7 +2228,7 @@ class _ReelCommentsBottomSheetState extends State<_ReelCommentsBottomSheet> {
                                 ? Text(
                                     authorName.isNotEmpty ? authorName[0] : 'S',
                                     style: const TextStyle(
-                                      color: Color(0xFFF494AC),
+                                      color: Color(0xFF6366F1),
                                       fontWeight: FontWeight.bold,
                                       fontSize: 12,
                                     ),
@@ -2263,7 +2263,7 @@ class _ReelCommentsBottomSheetState extends State<_ReelCommentsBottomSheet> {
                             child: const Text(
                               'Reply',
                               style: TextStyle(
-                                color: Color(0xFFF494AC),
+                                color: Color(0xFF6366F1),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 10,
                               ),
@@ -2292,7 +2292,7 @@ class _ReelCommentsBottomSheetState extends State<_ReelCommentsBottomSheet> {
                           fontSize: 13,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF3F4F6),
+                        fillColor: const Color(0x336366F1),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 12,
@@ -2308,7 +2308,7 @@ class _ReelCommentsBottomSheetState extends State<_ReelCommentsBottomSheet> {
                   IconButton(
                     icon: const Icon(
                       Icons.send_rounded,
-                      color: Color(0xFFF494AC),
+                      color: Color(0xFF6366F1),
                     ),
                     onPressed: _addComment,
                   ),
@@ -2530,7 +2530,7 @@ class _ReelVideoPlayerWidgetState extends State<ReelVideoPlayerWidget> {
                 ),
               ),
             const CircularProgressIndicator(
-              color: Color(0xFFF494AC),
+              color: Color(0xFF6366F1),
               strokeWidth: 3,
             ),
           ],

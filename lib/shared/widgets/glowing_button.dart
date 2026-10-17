@@ -14,7 +14,7 @@ class GlowingButton extends StatelessWidget {
     super.key,
     required this.text,
     required this.onPressed,
-    this.glowColor = const Color(0xFFF494AC),
+    this.glowColor = const Color(0xFF6366F1),
     this.icon,
     this.isLoading = false,
     this.width = double.infinity,

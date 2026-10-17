@@ -7,6 +7,13 @@ import '../../chat/screens/direct_chat_screen.dart';
 import 'reels_viewer_screen.dart';
 import 'user_follows_list_screen.dart';
 
+const Color brandPrimary = Color(0xFF6C5CE7);
+const Color cardSurface = Color(0xFFFFFFFF);
+const Color surfaceWhite = Color(0xFFF8F9FE);
+const Color textDark = Color(0xFF1E293B);
+const Color textGrey = Color(0xFF64748B);
+const Color cardBorder = Color(0xFFE2E8F0);
+
 class UserProfileScreen extends StatefulWidget {
   final String? userId;
   final VoidCallback? onExit;
@@ -38,13 +45,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   String friendshipStatus = 'none';
   bool isActionLoading = false;
   int friendsCount = 0;
-
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
 
   @override
   void initState() {
@@ -461,7 +461,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: surfaceWhite,
+      backgroundColor: cardSurface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -501,10 +501,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: lightPinkBg.withValues(alpha: 0.6),
+                    color: const Color(0xFFF8F9FE),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: primaryPink.withValues(alpha: 0.2),
+                      color: cardBorder,
+                      width: 1.2,
                     ),
                   ),
                   child: Row(
@@ -519,15 +520,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
-                              color: surfaceWhite,
+                              color: cardSurface,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: cardBorder),
+                              border: Border.all(color: cardBorder, width: 1.2),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF64748B).withValues(alpha: 0.04),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: Column(
                               children: [
                                 CircleAvatar(
                                   radius: 24,
-                                  backgroundColor: primaryPink.withValues(alpha: 0.1),
+                                  backgroundColor: brandPrimary.withValues(alpha: 0.1),
                                   backgroundImage: profileData?['avatar_url'] != null &&
                                           profileData!['avatar_url'].toString().isNotEmpty
                                       ? NetworkImage(profileData!['avatar_url'])
@@ -538,10 +546,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                           height: 18,
                                           child: CircularProgressIndicator(
                                             strokeWidth: 2,
-                                            color: primaryPink,
+                                            color: brandPrimary,
                                           ),
                                         )
-                                      : const Icon(Icons.camera_alt_rounded, color: primaryPink, size: 20),
+                                      : const Icon(Icons.camera_alt_rounded, color: brandPrimary, size: 20),
                                 ),
                                 const SizedBox(height: 6),
                                 const Text(
@@ -564,9 +572,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             decoration: BoxDecoration(
-                              color: surfaceWhite,
+                              color: cardSurface,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: cardBorder),
+                              border: Border.all(color: cardBorder, width: 1.2),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF64748B).withValues(alpha: 0.04),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: Column(
                               children: [
@@ -619,7 +634,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     Expanded(
                       child: TextField(
                         controller: firstNameController,
-                        cursorColor: primaryPink,
+                        cursorColor: brandPrimary,
                         decoration: _inputDecoration("First Name"),
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textDark),
                       ),
@@ -628,7 +643,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     Expanded(
                       child: TextField(
                         controller: lastNameController,
-                        cursorColor: primaryPink,
+                        cursorColor: brandPrimary,
                         decoration: _inputDecoration("Last Name"),
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textDark),
                       ),
@@ -638,7 +653,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: fatherNameController,
-                  cursorColor: primaryPink,
+                  cursorColor: brandPrimary,
                   decoration: _inputDecoration("Father's Name"),
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textDark),
                 ),
@@ -646,28 +661,28 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 TextField(
                   controller: phoneController,
                   keyboardType: TextInputType.phone,
-                  cursorColor: primaryPink,
+                  cursorColor: brandPrimary,
                   decoration: _inputDecoration("Phone Number (+...)"),
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textDark),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: countryController,
-                  cursorColor: primaryPink,
+                  cursorColor: brandPrimary,
                   decoration: _inputDecoration("Country / Location"),
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textDark),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: dobController,
-                  cursorColor: primaryPink,
+                  cursorColor: brandPrimary,
                   decoration: _inputDecoration("Date of Birth (YYYY-MM-DD)"),
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: textDark),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: bioController,
-                  cursorColor: primaryPink,
+                  cursorColor: brandPrimary,
                   maxLines: 3,
                   decoration: _inputDecoration("Biography / About Me"),
                   style: const TextStyle(fontSize: 14, color: textDark),
@@ -677,7 +692,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: primaryPink,
+                      backgroundColor: brandPrimary,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -747,15 +762,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       hintText: hint,
       hintStyle: const TextStyle(color: textGrey, fontSize: 13),
       filled: true,
-      fillColor: cardBorder.withValues(alpha: 0.6),
+      fillColor: const Color(0xFFF1F5F9),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: cardBorder, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: cardBorder, width: 1.2),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: primaryPink, width: 1.5),
+        borderRadius: BorderRadius.circular(16),
+        borderSide: const BorderSide(color: brandPrimary, width: 1.5),
       ),
     );
   }
@@ -861,9 +876,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         return Container(
-          decoration: const BoxDecoration(
-            color: surfaceWhite,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: BoxDecoration(
+            color: cardSurface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border.all(color: cardBorder, width: 1.2),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Column(
@@ -931,7 +947,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: surfaceWhite,
+        backgroundColor: cardSurface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text(
           "Delete Post",
@@ -994,7 +1010,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         profileData?['role'] == 'super_admin';
     Color roleColor = isAdmin
         ? Colors.deepPurple
-        : (isTeacher ? Colors.blueAccent : primaryPink);
+        : (isTeacher ? Colors.blueAccent : brandPrimary);
     String roleLabel = isAdmin
         ? "ADMINISTRATOR 🛡️"
         : (isTeacher ? "INSTRUCTOR 🎓" : "STUDENT 🌍");
@@ -1036,27 +1052,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ],
       ),
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              const Color(0xFFFFF0F5),
-              surfaceWhite,
-              lightPinkBg.withValues(alpha: 0.2),
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
+        color: surfaceWhite,
         child: isLoading
             ? const Center(
                 child: CircularProgressIndicator(
-                  color: primaryPink,
+                  color: brandPrimary,
                   strokeWidth: 3,
                 ),
               )
             : profileData != null
             ? RefreshIndicator(
-                color: primaryPink,
+                color: brandPrimary,
                 onRefresh: _fetchProfileAndPosts,
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(
@@ -1072,17 +1078,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           // کارت اطلاعات پروفایل با عکس کاورپیج و آواتار
                           Container(
                             decoration: BoxDecoration(
-                              color: surfaceWhite,
+                              color: cardSurface,
                               borderRadius: BorderRadius.circular(28),
                               border: Border.all(
-                                color: roleColor.withValues(alpha: 0.15),
-                                width: 1.5,
+                                color: cardBorder,
+                                width: 1.2,
                               ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: roleColor.withValues(alpha: 0.08),
-                                  blurRadius: 25,
-                                  offset: const Offset(0, 10),
+                                  color: const Color(0xFF64748B).withValues(alpha: 0.06),
+                                  blurRadius: 20,
+                                  offset: const Offset(0, 8),
                                 ),
                               ],
                             ),
@@ -1101,8 +1107,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                           end: Alignment.bottomRight,
                                           colors: [
                                             roleColor.withValues(alpha: 0.85),
-                                            primaryPink,
-                                            const Color(0xFF6366F1),
+                                            brandPrimary,
+                                            const Color(0xFF8B5CF6),
                                           ],
                                         ),
                                       ),
@@ -1245,13 +1251,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                 decoration: BoxDecoration(
                                                   shape: BoxShape.circle,
                                                   border: Border.all(
-                                                    color: surfaceWhite,
+                                                    color: cardSurface,
                                                     width: 4,
                                                   ),
                                                   boxShadow: [
                                                     BoxShadow(
-                                                      color: Colors.black
-                                                          .withValues(alpha: 0.12),
+                                                      color: const Color(0xFF64748B)
+                                                          .withValues(alpha: 0.15),
                                                       blurRadius: 16,
                                                       offset:
                                                           const Offset(0, 4),
@@ -1316,10 +1322,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                       padding:
                                                           const EdgeInsets.all(7),
                                                       decoration: BoxDecoration(
-                                                        color: primaryPink,
+                                                        color: brandPrimary,
                                                         shape: BoxShape.circle,
                                                         border: Border.all(
-                                                          color: surfaceWhite,
+                                                          color: cardSurface,
                                                           width: 2.5,
                                                         ),
                                                         boxShadow: [
@@ -1433,61 +1439,65 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                               height: 1,
                                             ),
                                             const SizedBox(height: 14),
-                                            Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.spaceAround,
-                                              children: [
-                                                _buildStatItem(
-                                                  "Posts",
-                                                  "${userPosts.length + userReels.length}",
-                                                  roleColor,
-                                                  onTap: () => setState(() => activeTab = 0),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(
+                                                vertical: 12,
+                                                horizontal: 8,
+                                              ),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFF8F9FE),
+                                                borderRadius: BorderRadius.circular(16),
+                                                border: Border.all(
+                                                  color: cardBorder,
+                                                  width: 1.2,
                                                 ),
-                                                _buildStatItem(
-                                                  "Followers",
-                                                  "$followersCount",
-                                                  roleColor,
-                                                  onTap: () => _navigateToFollows(0),
-                                                ),
-                                                _buildStatItem(
-                                                  "Following",
-                                                  "$followingCount",
-                                                  roleColor,
-                                                  onTap: () => _navigateToFollows(1),
-                                                ),
-                                                if (!isTeacher && !isAdmin)
+                                              ),
+                                              child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.spaceAround,
+                                                children: [
                                                   _buildStatItem(
-                                                    "Score",
-                                                    "${profileData!['total_score'] ?? 0}",
-                                                    roleColor,
+                                                    "Posts",
+                                                    "${userPosts.length + userReels.length}",
+                                                    brandPrimary,
+                                                    onTap: () => setState(() => activeTab = 0),
                                                   ),
-                                              ],
+                                                  _buildStatItem(
+                                                    "Followers",
+                                                    "$followersCount",
+                                                    brandPrimary,
+                                                    onTap: () => _navigateToFollows(0),
+                                                  ),
+                                                  _buildStatItem(
+                                                    "Following",
+                                                    "$followingCount",
+                                                    brandPrimary,
+                                                    onTap: () => _navigateToFollows(1),
+                                                  ),
+                                                  if (!isTeacher && !isAdmin)
+                                                    _buildStatItem(
+                                                      "Score",
+                                                      "${profileData!['total_score'] ?? 0}",
+                                                      const Color(0xFFF59E0B),
+                                                    ),
+                                                ],
+                                              ),
                                             ),
                                             const SizedBox(height: 18),
                                             if (isMyProfile)
                                               SizedBox(
                                                 width: double.infinity,
                                                 child: ElevatedButton.icon(
-                                                  style:
-                                                      ElevatedButton.styleFrom(
-                                                    backgroundColor: lightPinkBg,
-                                                    foregroundColor:
-                                                        primaryPink,
+                                                  style: ElevatedButton.styleFrom(
+                                                    backgroundColor: brandPrimary,
+                                                    foregroundColor: Colors.white,
                                                     elevation: 0,
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
+                                                    shadowColor: brandPrimary.withValues(alpha: 0.35),
+                                                    padding: const EdgeInsets.symmetric(
                                                       vertical: 14,
                                                     ),
-                                                    shape:
-                                                        RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                        14,
-                                                      ),
-                                                      side: const BorderSide(
-                                                        color: primaryPink,
-                                                        width: 1,
-                                                      ),
+                                                    shape: RoundedRectangleBorder(
+                                                      borderRadius: BorderRadius.circular(16),
                                                     ),
                                                   ),
                                                   icon: const Icon(
@@ -1502,8 +1512,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                       fontSize: 13,
                                                     ),
                                                   ),
-                                                  onPressed:
-                                                      _showEditProfileModal,
+                                                  onPressed: _showEditProfileModal,
                                                 ),
                                               )
                                             else
@@ -1511,27 +1520,22 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                 children: [
                                                   Expanded(
                                                     child: ElevatedButton.icon(
-                                                      style:
-                                                          ElevatedButton.styleFrom(
-                                                        backgroundColor:
-                                                            isFollowedByMe
-                                                                ? cardBorder
-                                                                : primaryPink,
-                                                        foregroundColor:
-                                                            isFollowedByMe
-                                                                ? textDark
-                                                                : Colors.white,
+                                                      style: ElevatedButton.styleFrom(
+                                                        backgroundColor: isFollowedByMe
+                                                            ? const Color(0xFFF1F5F9)
+                                                            : brandPrimary,
+                                                        foregroundColor: isFollowedByMe
+                                                            ? textDark
+                                                            : Colors.white,
                                                         elevation: 0,
-                                                        padding:
-                                                            const EdgeInsets.symmetric(
+                                                        padding: const EdgeInsets.symmetric(
                                                           vertical: 14,
                                                         ),
-                                                        shape:
-                                                            RoundedRectangleBorder(
-                                                          borderRadius:
-                                                              BorderRadius.circular(
-                                                            14,
-                                                          ),
+                                                        shape: RoundedRectangleBorder(
+                                                          borderRadius: BorderRadius.circular(16),
+                                                          side: isFollowedByMe
+                                                              ? const BorderSide(color: cardBorder, width: 1.2)
+                                                              : BorderSide.none,
                                                         ),
                                                       ),
                                                       icon: Icon(
@@ -1555,27 +1559,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                   ),
                                                   const SizedBox(width: 10),
                                                   ElevatedButton.icon(
-                                                    style:
-                                                        ElevatedButton.styleFrom(
-                                                      backgroundColor:
-                                                          lightPinkBg,
-                                                      foregroundColor:
-                                                          primaryPink,
+                                                    style: ElevatedButton.styleFrom(
+                                                      backgroundColor: cardSurface,
+                                                      foregroundColor: brandPrimary,
                                                       elevation: 0,
-                                                      padding:
-                                                          const EdgeInsets.symmetric(
+                                                      padding: const EdgeInsets.symmetric(
                                                         vertical: 14,
                                                         horizontal: 16,
                                                       ),
-                                                      shape:
-                                                          RoundedRectangleBorder(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                          14,
-                                                        ),
+                                                      shape: RoundedRectangleBorder(
+                                                        borderRadius: BorderRadius.circular(16),
                                                         side: const BorderSide(
-                                                          color: primaryPink,
-                                                          width: 1,
+                                                          color: cardBorder,
+                                                          width: 1.2,
                                                         ),
                                                       ),
                                                     ),
@@ -1644,9 +1640,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             width: double.infinity,
                             padding: const EdgeInsets.all(20),
                             decoration: BoxDecoration(
-                              color: surfaceWhite,
+                              color: cardSurface,
                               borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: cardBorder, width: 1.5),
+                              border: Border.all(color: cardBorder, width: 1.2),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black.withValues(alpha: 0.03),
@@ -1825,13 +1821,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       return Container(
                                         padding: const EdgeInsets.all(16),
                                         decoration: BoxDecoration(
-                                          color: surfaceWhite,
+                                          color: cardSurface,
                                           borderRadius: BorderRadius.circular(
                                             24,
                                           ),
                                           border: Border.all(
                                             color: cardBorder,
-                                            width: 1.5,
+                                            width: 1.2,
                                           ),
                                           boxShadow: [
                                             BoxShadow(
@@ -1886,14 +1882,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                     vertical: 4,
                                                   ),
                                               decoration: BoxDecoration(
-                                                color: lightPinkBg,
+                                                color: const Color(0xFFF1F5F9),
                                                 borderRadius:
                                                     BorderRadius.circular(8),
+                                                border: Border.all(
+                                                  color: cardBorder,
+                                                  width: 1,
+                                                ),
                                               ),
                                               child: Text(
                                                 moodTag,
                                                 style: const TextStyle(
-                                                  color: primaryPink,
+                                                  color: brandPrimary,
                                                   fontSize: 11,
                                                   fontWeight: FontWeight.w900,
                                                 ),
@@ -1964,7 +1964,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                               children: [
                                                                 const CircularProgressIndicator(
                                                                   color:
-                                                                      primaryPink,
+                                                                      brandPrimary,
                                                                   strokeWidth:
                                                                       2,
                                                                 ),
@@ -2053,7 +2053,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                           color:
                                                               (post['is_liked_by_me'] ??
                                                                   false)
-                                                              ? primaryPink
+                                                              ? brandPrimary
                                                               : textGrey,
                                                           size: 18,
                                                         ),
@@ -2066,7 +2066,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                             color:
                                                                 (post['is_liked_by_me'] ??
                                                                     false)
-                                                                ? primaryPink
+                                                                ? brandPrimary
                                                                 : textGrey,
                                                             fontSize: 11,
                                                             fontWeight:
@@ -2125,11 +2125,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     padding: const EdgeInsets.all(30),
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
-                                      color: surfaceWhite,
+                                      color: cardSurface,
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
                                         color: cardBorder,
-                                        width: 1.5,
+                                        width: 1.2,
                                       ),
                                     ),
                                     child: const Text(
@@ -2191,7 +2191,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                       child: const Icon(
                                                         Icons
                                                             .play_circle_outline_rounded,
-                                                        color: primaryPink,
+                                                        color: brandPrimary,
                                                         size: 28,
                                                       ),
                                                     ),
@@ -2247,11 +2247,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     padding: const EdgeInsets.all(30),
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
-                                      color: surfaceWhite,
+                                      color: cardSurface,
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
                                         color: cardBorder,
-                                        width: 1.5,
+                                        width: 1.2,
                                       ),
                                     ),
                                     child: const Text(
@@ -2314,7 +2314,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                       child: const Icon(
                                                         Icons
                                                             .play_circle_outline_rounded,
-                                                        color: primaryPink,
+                                                        color: brandPrimary,
                                                         size: 28,
                                                       ),
                                                     ),
@@ -2339,7 +2339,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                   children: [
                                                     const Icon(
                                                       Icons.favorite_rounded,
-                                                      color: primaryPink,
+                                                      color: brandPrimary,
                                                       size: 14,
                                                     ),
                                                     const SizedBox(width: 3),
@@ -2370,11 +2370,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     padding: const EdgeInsets.all(36),
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
-                                      color: surfaceWhite,
+                                      color: cardSurface,
                                       borderRadius: BorderRadius.circular(20),
                                       border: Border.all(
                                         color: cardBorder,
-                                        width: 1.5,
+                                        width: 1.2,
                                       ),
                                     ),
                                     child: Column(
@@ -2404,10 +2404,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 ChoiceChip(
                                   label: Text("Reels (${userSavedReels.length})"),
                                   selected: activeSavedSubTab == 0,
-                                  selectedColor: primaryPink.withValues(alpha: 0.15),
+                                  selectedColor: brandPrimary.withValues(alpha: 0.15),
                                   onSelected: (_) => setState(() => activeSavedSubTab = 0),
                                   labelStyle: TextStyle(
-                                    color: activeSavedSubTab == 0 ? primaryPink : textGrey,
+                                    color: activeSavedSubTab == 0 ? brandPrimary : textGrey,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11,
                                   ),
@@ -2416,10 +2416,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                 ChoiceChip(
                                   label: Text("Posts (${userSavedPosts.length})"),
                                   selected: activeSavedSubTab == 1,
-                                  selectedColor: primaryPink.withValues(alpha: 0.15),
+                                  selectedColor: brandPrimary.withValues(alpha: 0.15),
                                   onSelected: (_) => setState(() => activeSavedSubTab = 1),
                                   labelStyle: TextStyle(
-                                    color: activeSavedSubTab == 1 ? primaryPink : textGrey,
+                                    color: activeSavedSubTab == 1 ? brandPrimary : textGrey,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 11,
                                   ),
@@ -2476,7 +2476,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                         child: const Icon(
                                                           Icons
                                                               .play_circle_outline_rounded,
-                                                          color: primaryPink,
+                                                          color: brandPrimary,
                                                           size: 28,
                                                         ),
                                                       ),
@@ -2503,7 +2503,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                                     children: [
                                                       const Icon(
                                                         Icons.bookmark_rounded,
-                                                        color: primaryPink,
+                                                        color: brandPrimary,
                                                         size: 14,
                                                       ),
                                                       const SizedBox(width: 3),
@@ -2535,11 +2535,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       padding: const EdgeInsets.all(36),
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: surfaceWhite,
+                                        color: cardSurface,
                                         borderRadius: BorderRadius.circular(20),
                                         border: Border.all(
                                           color: cardBorder,
-                                          width: 1.5,
+                                          width: 1.2,
                                         ),
                                       ),
                                       child: Column(
@@ -2575,13 +2575,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                         return Container(
                                           padding: const EdgeInsets.all(16),
                                           decoration: BoxDecoration(
-                                            color: surfaceWhite,
+                                            color: cardSurface,
                                             borderRadius:
                                                 BorderRadius.circular(20),
                                             border: Border.all(
                                               color: cardBorder,
-                                              width: 1.5,
+                                              width: 1.2,
                                             ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: Colors.black.withValues(alpha: 0.02),
+                                                blurRadius: 8,
+                                                offset: const Offset(0, 2),
+                                              ),
+                                            ],
                                           ),
                                           child: Column(
                                             crossAxisAlignment:
@@ -2615,11 +2622,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                       padding: const EdgeInsets.all(36),
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: surfaceWhite,
+                                        color: cardSurface,
                                         borderRadius: BorderRadius.circular(20),
                                         border: Border.all(
                                           color: cardBorder,
-                                          width: 1.5,
+                                          width: 1.2,
                                         ),
                                       ),
                                       child: Column(
@@ -2672,23 +2679,29 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       onTap: () => setState(() => activeTab = index),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: isSelected ? primaryPink : Colors.transparent,
+          color: isSelected ? brandPrimary : cardSurface,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? primaryPink : Colors.grey[300]!,
-            width: 1.5,
+            color: isSelected ? brandPrimary : cardBorder,
+            width: 1.2,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: primaryPink.withValues(alpha: 0.3),
+                    color: brandPrimary.withValues(alpha: 0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
                 ]
-              : null,
+              : [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -2702,8 +2715,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : textGrey,
-                fontWeight: FontWeight.bold,
+                color: isSelected ? Colors.white : textDark,
+                fontWeight: FontWeight.w800,
                 fontSize: 12,
               ),
             ),
@@ -2806,7 +2819,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         return Container(
           height: MediaQuery.of(context).size.height * 0.75,
           decoration: const BoxDecoration(
-            color: surfaceWhite,
+            color: cardSurface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
@@ -2848,7 +2861,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child: CircularProgressIndicator(color: primaryPink),
+                        child: CircularProgressIndicator(color: brandPrimary),
                       );
                     }
                     final members = snapshot.data ?? [];
@@ -2902,12 +2915,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           ),
                           leading: CircleAvatar(
                             radius: 22,
-                            backgroundColor: lightPinkBg,
+                            backgroundColor: cardSurface,
                             backgroundImage: mAvatar.isNotEmpty
                                 ? NetworkImage(mAvatar)
                                 : null,
                             child: mAvatar.isEmpty
-                                ? const Icon(Icons.person, color: primaryPink)
+                                ? const Icon(Icons.person, color: brandPrimary)
                                 : null,
                           ),
                           title: Text(
@@ -3001,7 +3014,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         return Container(
           height: MediaQuery.of(context).size.height * 0.75,
           decoration: const BoxDecoration(
-            color: surfaceWhite,
+            color: cardSurface,
             borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
           ),
           child: Column(
@@ -3043,7 +3056,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return const Center(
-                        child: CircularProgressIndicator(color: primaryPink),
+                        child: CircularProgressIndicator(color: brandPrimary),
                       );
                     }
                     if (snapshot.hasError || snapshot.data == null || snapshot.data!.isEmpty) {
@@ -3084,18 +3097,25 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: lightPinkBg.withValues(alpha: 0.4),
+                              color: cardSurface,
                               borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: cardBorder, width: 1.5),
+                              border: Border.all(color: cardBorder, width: 1.2),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.02),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: Row(
                               children: [
                                 CircleAvatar(
                                   radius: 24,
-                                  backgroundColor: primaryPink.withValues(alpha: 0.15),
+                                  backgroundColor: brandPrimary.withValues(alpha: 0.15),
                                   backgroundImage: mAvatar.isNotEmpty ? NetworkImage(mAvatar) : null,
                                   child: mAvatar.isEmpty
-                                      ? const Icon(Icons.person, color: primaryPink, size: 24)
+                                      ? const Icon(Icons.person, color: brandPrimary, size: 24)
                                       : null,
                                 ),
                                 const SizedBox(width: 12),
@@ -3190,9 +3210,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: lightPinkBg.withValues(alpha: 0.5),
+        color: const Color(0xFFF8F9FE),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: cardBorder, width: 1),
+        border: Border.all(color: cardBorder, width: 1.2),
       ),
       child: Row(
         children: [
@@ -3403,7 +3423,7 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
             children: [
               CircleAvatar(
                 radius: 16,
-                backgroundColor: const Color(0xFFFAF4F6),
+                backgroundColor: const Color(0xFFF1F5F9),
                 backgroundImage:
                     c['profiles']?['avatar_url'] != null &&
                         c['profiles']?['avatar_url'] != ''
@@ -3415,7 +3435,7 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
                     ? const Icon(
                         Icons.person,
                         size: 16,
-                        color: Color(0xFFF494AC),
+                        color: brandPrimary,
                       )
                     : null,
               ),
@@ -3430,8 +3450,12 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3F4F6),
+                        color: const Color(0xFFF8F9FE),
                         borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: cardBorder,
+                          width: 1,
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -3441,7 +3465,7 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
                             style: const TextStyle(
                               fontWeight: FontWeight.w900,
                               fontSize: 13,
-                              color: Color(0xFF111827),
+                              color: textDark,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -3449,7 +3473,7 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
                             c['comment_text'] ?? '',
                             style: const TextStyle(
                               fontSize: 13,
-                              color: Color(0xFF374151),
+                              color: Color(0xFF475569),
                             ),
                           ),
                         ],
@@ -3476,7 +3500,7 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w900,
-                                color: Color(0xFF6B7280),
+                                color: brandPrimary,
                               ),
                             ),
                           ),
@@ -3530,7 +3554,7 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
           Expanded(
             child: isLoading
                 ? const Center(
-                    child: CircularProgressIndicator(color: Color(0xFFF494AC)),
+                    child: CircularProgressIndicator(color: Color(0xFF6366F1)),
                   )
                 : comments.isEmpty
                 ? const Center(
@@ -3582,7 +3606,7 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
                           "Replying to $replyingToName",
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Color(0xFFF494AC),
+                            color: Color(0xFF6366F1),
                             fontWeight: FontWeight.w900,
                           ),
                         ),
@@ -3603,7 +3627,7 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
                       child: TextField(
                         controller: _commentController,
                         focusNode: _commentFocusNode,
-                        cursorColor: const Color(0xFFF494AC),
+                        cursorColor: brandPrimary,
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
@@ -3613,18 +3637,35 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
                               ? "Write a reply..."
                               : "Add a comment...",
                           hintStyle: const TextStyle(
-                            color: Colors.grey,
+                            color: textGrey,
                             fontSize: 12,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF3F4F6),
+                          fillColor: const Color(0xFFF1F5F9),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 12,
                           ),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(24),
-                            borderSide: BorderSide.none,
+                            borderSide: const BorderSide(
+                              color: cardBorder,
+                              width: 1,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: const BorderSide(
+                              color: cardBorder,
+                              width: 1,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: const BorderSide(
+                              color: brandPrimary,
+                              width: 1.5,
+                            ),
                           ),
                         ),
                       ),
@@ -3632,7 +3673,7 @@ class _CommentsWidgetState extends State<_CommentsWidget> {
                     const SizedBox(width: 8),
                     Container(
                       decoration: const BoxDecoration(
-                        color: Color(0xFFF494AC),
+                        color: brandPrimary,
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(

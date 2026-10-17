@@ -29,7 +29,8 @@ class ChatThreadItem {
 }
 
 class DirectChatListScreen extends StatefulWidget {
-  const DirectChatListScreen({super.key});
+  final VoidCallback? onBack;
+  const DirectChatListScreen({super.key, this.onBack});
 
   @override
   State<DirectChatListScreen> createState() => _DirectChatListScreenState();
@@ -44,12 +45,12 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
   List<ChatThreadItem> threads = [];
   List<ChatThreadItem> searchResults = [];
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color surfaceWhite = Color(0xFFF8F9FE);
+  static const Color textDark = Color(0xFF1E293B);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   Timer? _refreshTimer;
 
@@ -261,7 +262,13 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
             color: textDark,
             size: 20,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            if (widget.onBack != null) {
+              widget.onBack!();
+            } else if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+          },
         ),
         title: Text(
           "${context.l10n.directMessages} 💬",
@@ -280,7 +287,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
-              cursorColor: primaryPink,
+              cursorColor: brandPrimary,
               style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -319,7 +326,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: primaryPink, width: 1.5),
+                  borderSide: const BorderSide(color: brandPrimary, width: 1.5),
                 ),
               ),
             ),
@@ -330,7 +337,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
             child: isLoading
                 ? const Center(
                     child: CircularProgressIndicator(
-                      color: primaryPink,
+                      color: brandPrimary,
                       strokeWidth: 2.5,
                     ),
                   )
@@ -342,12 +349,12 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
                         Container(
                           padding: const EdgeInsets.all(24),
                           decoration: const BoxDecoration(
-                            color: lightPinkBg,
+                            color: cardSurface,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.chat_bubble_outline_rounded,
-                            color: primaryPink,
+                            color: brandPrimary,
                             size: 48,
                           ),
                         ),
@@ -375,7 +382,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
                     ),
                   )
                 : RefreshIndicator(
-                    color: primaryPink,
+                    color: brandPrimary,
                     onRefresh: _fetchExistingChatThreads,
                     child: ListView.separated(
                       padding: const EdgeInsets.symmetric(
@@ -417,7 +424,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
         children: [
           CircleAvatar(
             radius: 24,
-            backgroundColor: lightPinkBg,
+            backgroundColor: cardSurface,
             backgroundImage: item.peerAvatar.isNotEmpty
                 ? NetworkImage(item.peerAvatar)
                 : null,
@@ -425,7 +432,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
                 ? Text(
                     item.peerName.isNotEmpty ? item.peerName[0] : 'U',
                     style: const TextStyle(
-                      color: primaryPink,
+                      color: brandPrimary,
                       fontWeight: FontWeight.bold,
                       fontSize: 18,
                     ),
@@ -462,13 +469,13 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
             decoration: BoxDecoration(
-              color: lightPinkBg,
+              color: cardSurface,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Text(
               item.role,
               style: const TextStyle(
-                color: primaryPink,
+                color: brandPrimary,
                 fontSize: 9,
                 fontWeight: FontWeight.bold,
               ),
@@ -507,7 +514,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
             Container(
               padding: const EdgeInsets.all(6),
               decoration: const BoxDecoration(
-                color: primaryPink,
+                color: brandPrimary,
                 shape: BoxShape.circle,
               ),
               child: Text(

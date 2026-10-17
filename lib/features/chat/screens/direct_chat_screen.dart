@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/language_service.dart';
+import '../../../core/services/cloudflare_storage_service.dart';
+import '../../../core/utils/app_media_picker.dart';
 import '../../feed/screens/reels_viewer_screen.dart';
 
 enum MessageStatus { sending, sent, delivered, read }
@@ -51,17 +54,18 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
 
   bool isLoading = true;
   bool isSending = false;
+  bool isUploadingMedia = false;
   bool showEmojiPicker = false;
   List<DirectChatMessage> messages = [];
   RealtimeChannel? _chatChannel;
   DirectChatMessage? replyingToMessage;
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color surfaceWhite = Color(0xFFF8F9FE);
+  static const Color textDark = Color(0xFF1E293B);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   final List<String> quickEmojis = ["❤️", "🔥", "👍", "🚀", "😍", "🎯", "👏", "💡"];
 
@@ -386,6 +390,130 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     }
   }
 
+  Future<void> _sendAttachment(File file, {bool isVideo = false}) async {
+    final user = supabase.auth.currentUser;
+    if (user == null || isSending || isUploadingMedia) return;
+
+    setState(() => isUploadingMedia = true);
+    try {
+      final ext = isVideo ? 'mp4' : 'jpg';
+      final fileName = "chat_${DateTime.now().millisecondsSinceEpoch}.$ext";
+      final bytes = await file.readAsBytes();
+
+      // آپلود مستقیم به کلودفلر R2
+      final uploadedUrl = await CloudflareStorageService.instance.upload(
+        bucket: "safiacademy-media",
+        path: "chat/$fileName",
+        bytes: bytes,
+        contentType: isVideo ? 'video/mp4' : 'image/jpeg',
+      );
+
+      final inserted = await supabase
+          .from("direct_messages")
+          .insert({
+            'sender_id': user.id,
+            'receiver_id': widget.peerId,
+            'message_text': isVideo ? '🎥 Video' : '📷 Photo',
+            'attachment_url': uploadedUrl,
+            'attachment_type': isVideo ? 'video' : 'image',
+            'is_delivered': true,
+          })
+          .select()
+          .single();
+
+      if (mounted) {
+        setState(() {
+          messages.add(DirectChatMessage(
+            id: inserted['id'].toString(),
+            senderId: user.id,
+            text: inserted['message_text'] ?? '',
+            attachmentUrl: inserted['attachment_url'],
+            attachmentType: inserted['attachment_type']?.toString(),
+            createdAt: inserted['created_at'] ?? DateTime.now().toIso8601String(),
+            isMe: true,
+            status: MessageStatus.sent,
+          ));
+          isUploadingMedia = false;
+        });
+        _scrollToBottom();
+      }
+    } catch (e) {
+      debugPrint("Error sending attachment via Cloudflare R2: $e");
+      if (mounted) {
+        setState(() => isUploadingMedia = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Failed to upload attachment: $e"), backgroundColor: Colors.redAccent),
+        );
+      }
+    }
+  }
+
+  void _showAttachmentOptions() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: cardSurface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Send Media (Cloudflare R2)",
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: textDark),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _attachmentButton(Icons.camera_alt_rounded, "Camera", () async {
+                    Navigator.pop(ctx);
+                    final f = await AppMediaPicker.instance.pickImage(source: ImageSource.camera);
+                    if (f != null) _sendAttachment(f);
+                  }),
+                  _attachmentButton(Icons.photo_library_rounded, "Gallery", () async {
+                    Navigator.pop(ctx);
+                    final f = await AppMediaPicker.instance.pickImage(source: ImageSource.gallery);
+                    if (f != null) _sendAttachment(f);
+                  }),
+                  _attachmentButton(Icons.video_library_rounded, "Video", () async {
+                    Navigator.pop(ctx);
+                    final f = await AppMediaPicker.instance.pickVideo();
+                    if (f != null) _sendAttachment(f, isVideo: true);
+                  }),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _attachmentButton(IconData icon, String label, VoidCallback onTap) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: brandPrimary.withOpacity(0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: brandPrimary, size: 26),
+          ),
+          const SizedBox(height: 8),
+          Text(label, style: const TextStyle(color: textDark, fontWeight: FontWeight.bold, fontSize: 12)),
+        ],
+      ),
+    );
+  }
+
   String _formatTime(String dateStr) {
     try {
       final dt = DateTime.parse(dateStr);
@@ -414,10 +542,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               children: [
                 CircleAvatar(
                   radius: 18,
-                  backgroundColor: lightPinkBg,
+                  backgroundColor: cardSurface,
                   backgroundImage: widget.peerAvatar.isNotEmpty ? NetworkImage(widget.peerAvatar) : null,
                   child: widget.peerAvatar.isEmpty
-                      ? Text(widget.peerName.isNotEmpty ? widget.peerName[0] : 'U', style: const TextStyle(color: primaryPink, fontWeight: FontWeight.bold))
+                      ? Text(widget.peerName.isNotEmpty ? widget.peerName[0] : 'U', style: const TextStyle(color: brandPrimary, fontWeight: FontWeight.bold))
                       : null,
                 ),
                 Positioned(
@@ -456,7 +584,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           // ================= لیست پیام‌ها =================
           Expanded(
             child: isLoading
-                ? const Center(child: CircularProgressIndicator(color: primaryPink, strokeWidth: 2.5))
+                ? const Center(child: CircularProgressIndicator(color: brandPrimary, strokeWidth: 2.5))
                 : ListView.builder(
                     controller: _scrollController,
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -491,7 +619,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFF3F4F6),
+                color: const Color(0x336366F1),
                 border: Border(
                   top: BorderSide(color: cardBorder, width: 1),
                   bottom: BorderSide(color: cardBorder, width: 1),
@@ -503,7 +631,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                     width: 3,
                     height: 32,
                     decoration: BoxDecoration(
-                      color: primaryPink,
+                      color: brandPrimary,
                       borderRadius: BorderRadius.circular(2),
                     ),
                   ),
@@ -515,7 +643,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                         Text(
                           "${context.l10n.replyingTo} ${replyingToMessage!.isMe ? context.l10n.yourself : widget.peerName}",
                           style: const TextStyle(
-                            color: primaryPink,
+                            color: brandPrimary,
                             fontSize: 11,
                             fontWeight: FontWeight.bold,
                           ),
@@ -596,7 +724,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                             Expanded(
                               child: ElevatedButton(
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: primaryPink,
+                                  backgroundColor: brandPrimary,
                                   foregroundColor: Colors.white,
                                   elevation: 0,
                                   padding: const EdgeInsets.symmetric(vertical: 10),
@@ -626,10 +754,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: const BoxDecoration(
-                            color: lightPinkBg,
+                            color: cardSurface,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.hourglass_top_rounded, color: primaryPink, size: 18),
+                          child: const Icon(Icons.hourglass_top_rounded, color: brandPrimary, size: 18),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -655,12 +783,12 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                        color: lightPinkBg,
+                        color: cardSurface,
                         child: const Text(
                           "ℹ️ You don't mutually follow each other. You can send 1 message request.",
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: primaryPink,
+                            color: brandPrimary,
                             fontSize: 10.5,
                             fontWeight: FontWeight.bold,
                           ),
@@ -678,6 +806,16 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                             icon: Icon(showEmojiPicker ? Icons.keyboard_rounded : Icons.emoji_emotions_outlined, color: textGrey, size: 22),
                             onPressed: () => setState(() => showEmojiPicker = !showEmojiPicker),
                           ),
+                          IconButton(
+                            icon: isUploadingMedia
+                                ? const SizedBox(
+                                    width: 18,
+                                    height: 18,
+                                    child: CircularProgressIndicator(color: brandPrimary, strokeWidth: 2),
+                                  )
+                                : const Icon(Icons.attach_file_rounded, color: textGrey, size: 22),
+                            onPressed: isUploadingMedia ? null : _showAttachmentOptions,
+                          ),
                           Expanded(
                             child: TextField(
                               controller: _messageController,
@@ -690,7 +828,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: cardBorder)),
                                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: cardBorder)),
-                                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: primaryPink, width: 1.5)),
+                                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(20), borderSide: const BorderSide(color: brandPrimary, width: 1.5)),
                               ),
                               onSubmitted: (_) => _sendMessage(),
                             ),
@@ -700,7 +838,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                             onTap: _sendMessage,
                             child: Container(
                               padding: const EdgeInsets.all(12),
-                              decoration: const BoxDecoration(color: primaryPink, shape: BoxShape.circle),
+                              decoration: const BoxDecoration(color: brandPrimary, shape: BoxShape.circle),
                               child: const Icon(Icons.send_rounded, color: Colors.white, size: 18),
                             ),
                           ),
@@ -783,7 +921,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               bottomRight: Radius.circular(isMe ? 4 : 20),
             ),
             border: Border.all(
-              color: primaryPink.withValues(alpha: 0.4),
+              color: brandPrimary.withValues(alpha: 0.4),
               width: 1.2,
             ),
             boxShadow: [
@@ -801,17 +939,17 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: primaryPink.withValues(alpha: 0.15),
+                  color: brandPrimary.withValues(alpha: 0.15),
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.video_collection_rounded, color: primaryPink, size: 16),
+                    const Icon(Icons.video_collection_rounded, color: brandPrimary, size: 16),
                     const SizedBox(width: 6),
                     Text(
                       context.l10n.educationalReel,
                       style: const TextStyle(
-                        color: primaryPink,
+                        color: brandPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -841,7 +979,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                       width: double.infinity,
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: primaryPink,
+                          backgroundColor: brandPrimary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           shape: RoundedRectangleBorder(
@@ -931,7 +1069,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width * 0.75),
           decoration: BoxDecoration(
-            color: isMe ? primaryPink : lightPinkBg,
+            color: isMe ? brandPrimary : cardSurface,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(20),
               topRight: const Radius.circular(20),
@@ -949,15 +1087,50 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                msg.text,
-                style: TextStyle(
-                  color: isMe ? Colors.white : textDark,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  height: 1.4,
+              if (msg.attachmentUrl != null && msg.attachmentUrl!.isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: msg.attachmentType == 'video'
+                      ? Container(
+                          height: 180,
+                          width: double.infinity,
+                          color: Colors.black87,
+                          child: const Center(
+                            child: Icon(Icons.play_circle_fill_rounded, color: Colors.white, size: 48),
+                          ),
+                        )
+                      : Image.network(
+                          msg.attachmentUrl!,
+                          fit: BoxFit.cover,
+                          height: 180,
+                          width: double.infinity,
+                          loadingBuilder: (ctx, child, progress) {
+                            if (progress == null) return child;
+                            return Container(
+                              height: 180,
+                              color: Colors.black12,
+                              child: const Center(child: CircularProgressIndicator(color: brandPrimary, strokeWidth: 2)),
+                            );
+                          },
+                          errorBuilder: (context, error, stackTrace) => Container(
+                            height: 120,
+                            color: Colors.black12,
+                            child: const Center(child: Icon(Icons.broken_image_rounded, color: Colors.grey)),
+                          ),
+                        ),
                 ),
-              ),
+                const SizedBox(height: 8),
+              ],
+              if (msg.text.isNotEmpty)
+                Text(
+                  msg.text,
+                  style: TextStyle(
+                    color: isMe ? Colors.white : textDark,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    height: 1.4,
+                  ),
+                ),
               const SizedBox(height: 4),
               Row(
                 mainAxisSize: MainAxisSize.min,

@@ -1,10 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- مجوزهای اینترنت و وضعیت شبکه برای ارتباط با سرور و AdMob -->
+    <!-- مجوزهای اینترنت و وضعیت شبکه برای ارتباط با سرور و تبلیغات -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
 
-    <!-- شناسه تبلیغاتی گوگل برای اندروید 13 و بالاتر (کاملاً اجباری برای Google AdMob) -->
+    <!-- شناسه تبلیغاتی برای اندروید 13 و بالاتر (Unity Ads Monetization) -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
 
     <!-- حذف و سلب قطعی مجوزهای برودکست گالری و حافظه بر اساس قوانین جدید گوگل پلی (Google Play Photo and Video Permissions Policy) -->
@@ -79,16 +79,6 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-
-        <!-- Google AdMob Application ID -->
-        <meta-data
-            android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-6551903544426492~7497879858"/>
-
-        <!-- Disable AdMob Native Ad Validator popup on test devices -->
-        <meta-data
-            android:name="com.google.android.gms.ads.flag.NATIVE_AD_DEBUGGER_ENABLED"
-            android:value="false" />
     </application>
 
     <queries>

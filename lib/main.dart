@@ -58,7 +58,7 @@ Future<void> main() async {
       DeepLinkService().init(appNavigatorKey);
     } catch (_) {}
 
-    // مقداردهی اولیه سرویس تبلیغات گوگل بدون کند کردن شروع برنامه
+    // مقداردهی اولیه سرویس تبلیغات یونیتی (Unity Ads) بدون کند کردن شروع برنامه
     try {
       AdService.instance.initialize();
     } catch (_) {}

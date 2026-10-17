@@ -85,7 +85,7 @@ class FastCachedImage extends StatelessWidget {
           height: 20,
           child: CircularProgressIndicator(
             strokeWidth: 2.0,
-            color: Color(0xFFF494AC),
+            color: Color(0xFF6366F1),
           ),
         ),
       ),
@@ -137,7 +137,7 @@ class FastCircleAvatar extends StatelessWidget {
     this.radius = 20,
     this.fallbackText = 'U',
     this.backgroundColor = const Color(0xFFFAF4F6),
-    this.textColor = const Color(0xFFF494AC),
+    this.textColor = const Color(0xFF6366F1),
     this.border,
     this.onTap,
   });

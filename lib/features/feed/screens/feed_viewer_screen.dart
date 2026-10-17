@@ -2,15 +2,12 @@ import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../../chat/screens/direct_chat_list_screen.dart';
-import 'reels_viewer_screen.dart';
-import '../../notifications/screens/activity_notifications_screen.dart';
 import '../../../core/services/ad_service.dart';
 import '../widgets/feed_ad_card.dart';
-import '../../../core/widgets/auth_required_modal.dart';
 import '../../../core/widgets/fast_cached_image.dart';
 import '../widgets/feed_post_card.dart';
 import '../widgets/feed_stories_tray.dart';
+import '../../../core/utils/text_direction_helper.dart';
 
 export '../widgets/feed_post_card.dart' show FeedPostItem;
 export '../widgets/feed_stories_tray.dart' show ActiveFriendStory;
@@ -26,7 +23,8 @@ typedef AdminFeedScreen = FeedViewerScreen;
 /// 3. Modular architecture with isolated widgets (FeedPostCard, FeedStoriesTray).
 /// 4. Instagram Explore dynamic ranking algorithm with smart refresh rotation.
 class FeedViewerScreen extends StatefulWidget {
-  const FeedViewerScreen({super.key});
+  final VoidCallback? onBack;
+  const FeedViewerScreen({super.key, this.onBack});
 
   @override
   State<FeedViewerScreen> createState() => _FeedViewerScreenState();
@@ -46,12 +44,12 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
   final ScrollController _scrollController = ScrollController();
   bool _isScrolled = false;
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color surfaceWhite = Color(0xFFF8F9FE);
+  static const Color textDark = Color(0xFF1E293B);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   @override
   void initState() {
@@ -444,6 +442,14 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
     }
   }
 
+  void _handleExit() {
+    if (widget.onBack != null) {
+      widget.onBack!();
+    } else if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+    }
+  }
+
   Future<void> _editPostModal(FeedPostItem post) async {
     final TextEditingController titleController = TextEditingController(
       text: post.cleanTitle,
@@ -466,87 +472,95 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
           top: 24,
           bottom: MediaQuery.of(context).viewInsets.bottom + 24,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              "Edit Post ✏️",
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                color: textDark,
-              ),
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: titleController,
-              cursorColor: primaryPink,
-              decoration: _inputDecoration("Title"),
-              style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-                color: textDark,
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: contentController,
-              cursorColor: primaryPink,
-              maxLines: 5,
-              decoration: _inputDecoration("Content"),
-              style: const TextStyle(fontSize: 14, color: textDark),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryPink,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                "Edit Post ✏️",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: textDark,
                 ),
-                onPressed: () async {
-                  try {
-                    String finalTitleToSave =
-                        "[${post.moodTag}] ${titleController.text.trim()}";
-                    await supabase
-                        .from("discussion_posts")
-                        .update({
-                          'title': finalTitleToSave,
-                          'content': contentController.text.trim(),
-                        })
-                        .eq("id", post.id);
+              ),
+              const SizedBox(height: 20),
+              TextField(
+                controller: titleController,
+                cursorColor: brandPrimary,
+                textDirection:
+                    TextDirectionHelper.getDirection(titleController.text),
+                textAlign: TextDirectionHelper.getAlign(titleController.text),
+                decoration: _inputDecoration("Title"),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: textDark,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: contentController,
+                cursorColor: brandPrimary,
+                textDirection:
+                    TextDirectionHelper.getDirection(contentController.text),
+                textAlign: TextDirectionHelper.getAlign(contentController.text),
+                maxLines: 5,
+                decoration: _inputDecoration("Content"),
+                style: const TextStyle(fontSize: 14, color: textDark),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: brandPrimary,
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  onPressed: () async {
+                    try {
+                      String finalTitleToSave =
+                          "[${post.moodTag}] ${titleController.text.trim()}";
+                      await supabase
+                          .from("discussion_posts")
+                          .update({
+                            'title': finalTitleToSave,
+                            'content': contentController.text.trim(),
+                          })
+                          .eq("id", post.id);
 
-                    if (mounted) {
-                      Navigator.pop(context);
-                      _fetchFeedPosts();
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("Post updated successfully!"),
-                        ),
-                      );
+                      if (mounted) {
+                        Navigator.pop(context);
+                        _fetchFeedPosts();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text("Post updated successfully!"),
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text("Error updating post: $e")),
+                        );
+                      }
                     }
-                  } catch (e) {
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text("Error updating post: $e")),
-                      );
-                    }
-                  }
-                },
-                child: const Text(
-                  "UPDATE POST",
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
+                  },
+                  child: const Text(
+                    "UPDATE POST",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w900,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -614,7 +628,7 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: primaryPink, width: 1.5),
+        borderSide: const BorderSide(color: brandPrimary, width: 1.5),
       ),
     );
   }
@@ -623,265 +637,182 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
   Widget build(BuildContext context) {
     final double topPadding = MediaQuery.of(context).padding.top;
 
-    return Scaffold(
-      backgroundColor: surfaceWhite,
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              const Color(0xFFFFF0F5),
-              surfaceWhite,
-              lightPinkBg.withOpacity(0.2),
-            ],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: Stack(
-          children: [
-            RefreshIndicator(
-              color: primaryPink,
-              onRefresh: () async {
-                await Future.wait([
-                  _fetchFeedPosts(),
-                  _fetchActiveFriendStories(),
-                ]);
-              },
-              child: isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        color: primaryPink,
-                        strokeWidth: 3,
-                      ),
-                    )
-                  : filteredPosts.isEmpty
-                  ? ListView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      children: [
-                        SizedBox(height: topPadding + 220),
-                        Center(
-                          child: Column(
-                            children: [
-                              Icon(
-                                Icons.search_off_rounded,
-                                size: 60,
-                                color: textGrey.withOpacity(0.5),
-                              ),
-                              const SizedBox(height: 16),
-                              const Text(
-                                "No posts found.",
-                                style: TextStyle(
-                                  color: textGrey,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
+    return PopScope(
+      canPop: widget.onBack == null && Navigator.canPop(context),
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _handleExit();
+      },
+      child: Scaffold(
+        backgroundColor: surfaceWhite,
+        body: Container(
+          color: surfaceWhite,
+          child: Stack(
+            children: [
+              RefreshIndicator(
+                color: brandPrimary,
+                onRefresh: () async {
+                  await Future.wait([
+                    _fetchFeedPosts(),
+                    _fetchActiveFriendStories(),
+                  ]);
+                },
+                child: isLoading
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: brandPrimary,
+                          strokeWidth: 3,
                         ),
-                      ],
-                    )
-                  : ListView.separated(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(
-                        parent: BouncingScrollPhysics(),
-                      ),
-                      padding: EdgeInsets.only(
-                        top: topPadding + (_isScrolled ? 80 : 215),
-                        bottom: 100,
-                      ),
-                      itemCount: AdService.instance.calculateTotalCount(
-                        filteredPosts.length,
-                        AdService.feedAdInterval,
-                      ),
-                      separatorBuilder: (_, _) => const SizedBox(height: 16),
-                      itemBuilder: (context, index) {
-                        if (AdService.instance.isAdPosition(
-                          index,
-                          AdService.feedAdInterval,
-                        )) {
-                          return const FeedAdCard();
-                        }
-                        final rawIndex = AdService.instance.getRawItemIndex(
-                          index,
-                          AdService.feedAdInterval,
-                        );
-                        if (rawIndex >= filteredPosts.length) {
-                          return const SizedBox.shrink();
-                        }
-                        final post = filteredPosts[rawIndex];
-                        return FeedPostCard(
-                          key: ValueKey(post.id),
-                          post: post,
-                          onDelete: () => _showDeleteConfirmation(post.id),
-                          onEdit: () => _editPostModal(post),
-                          onCommentsUpdated: _fetchFeedPosts,
-                        );
-                      },
-                    ),
-            ),
-
-            // Top Bar with Stories Tray and Search
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeInOut,
-              top: 0,
-              left: 0,
-              right: 0,
-              height: topPadding + (_isScrolled ? 70 : 210),
-              child: ClipRRect(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
-                  child: Container(
-                    padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 8),
-                    decoration: BoxDecoration(
-                      color: surfaceWhite.withOpacity(0.85),
-                      border: const Border(
-                        bottom: BorderSide(color: cardBorder, width: 1.5),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              "Academy Feed",
-                              style: TextStyle(
-                                color: textDark,
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: -0.5,
-                              ),
-                            ),
-                            Row(
+                      )
+                    : filteredPosts.isEmpty
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          SizedBox(height: topPadding + 225),
+                          Center(
+                            child: Column(
                               children: [
-                                // Direct Messages
-                                GestureDetector(
-                                  onTap: () {
-                                    final user = supabase.auth.currentUser;
-                                    if (user == null) {
-                                      AuthRequiredModal.show(
-                                        context,
-                                        actionName: "open direct messages",
-                                      );
-                                      return;
-                                    }
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            const DirectChatListScreen(),
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: const BoxDecoration(
-                                      color: lightPinkBg,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.send_rounded,
-                                      color: primaryPink,
-                                      size: 18,
-                                    ),
-                                  ),
+                                Icon(
+                                  Icons.search_off_rounded,
+                                  size: 60,
+                                  color: textGrey.withOpacity(0.5),
                                 ),
-                                const SizedBox(width: 8),
-
-                                // Reels
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            const StudentReelsScreen(),
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: const BoxDecoration(
-                                      color: lightPinkBg,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.video_library_rounded,
-                                      color: primaryPink,
-                                      size: 18,
-                                    ),
+                                const SizedBox(height: 16),
+                                const Text(
+                                  "No posts found.",
+                                  style: TextStyle(
+                                    color: textGrey,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
                                   ),
-                                ),
-                                const SizedBox(width: 8),
-
-                                AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 200),
-                                  child: _isScrolled
-                                      ? GestureDetector(
-                                          key: const ValueKey('search_btn'),
-                                          onTap: _scrollToTopAndSearch,
-                                          child: Container(
-                                            padding: const EdgeInsets.all(8),
-                                            decoration: const BoxDecoration(
-                                              color: primaryPink,
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: const Icon(
-                                              Icons.search_rounded,
-                                              color: Colors.white,
-                                              size: 20,
-                                            ),
-                                          ),
-                                        )
-                                      : GestureDetector(
-                                          key: const ValueKey('notif_btn'),
-                                          onTap: () {
-                                            final user =
-                                                supabase.auth.currentUser;
-                                            if (user == null) {
-                                              AuthRequiredModal.show(
-                                                context,
-                                                actionName:
-                                                    "view notifications",
-                                              );
-                                              return;
-                                            }
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    const ActivityNotificationsScreen(),
-                                              ),
-                                            );
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.all(8),
-                                            decoration: const BoxDecoration(
-                                              color: lightPinkBg,
-                                              shape: BoxShape.circle,
-                                            ),
-                                            child: const Icon(
-                                              Icons.favorite_rounded,
-                                              color: primaryPink,
-                                              size: 20,
-                                            ),
-                                          ),
-                                        ),
                                 ),
                               ],
                             ),
-                          ],
+                          ),
+                        ],
+                      )
+                    : ListView.separated(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(
+                          parent: BouncingScrollPhysics(),
                         ),
+                        padding: EdgeInsets.only(
+                          top: topPadding + (_isScrolled ? 80 : 218),
+                          bottom: 100,
+                        ),
+                        itemCount: AdService.instance.calculateTotalCount(
+                          filteredPosts.length,
+                          AdService.feedAdInterval,
+                        ),
+                        separatorBuilder: (_, _) => const SizedBox(height: 16),
+                        itemBuilder: (context, index) {
+                          if (AdService.instance.isAdPosition(
+                            index,
+                            AdService.feedAdInterval,
+                          )) {
+                            return const FeedAdCard();
+                          }
+                          final rawIndex = AdService.instance.getRawItemIndex(
+                            index,
+                            AdService.feedAdInterval,
+                          );
+                          if (rawIndex >= filteredPosts.length) {
+                            return const SizedBox.shrink();
+                          }
+                          final post = filteredPosts[rawIndex];
+                          return FeedPostCard(
+                            key: ValueKey(post.id),
+                            post: post,
+                            onDelete: () => _showDeleteConfirmation(post.id),
+                            onEdit: () => _editPostModal(post),
+                            onCommentsUpdated: _fetchFeedPosts,
+                          );
+                        },
+                      ),
+              ),
+
+              // Top Bar with Stories Tray and Search
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeInOut,
+                top: 0,
+                left: 0,
+                right: 0,
+                height: topPadding + (_isScrolled ? 70 : 210),
+                child: ClipRRect(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+                    child: Container(
+                      padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 8),
+                      decoration: BoxDecoration(
+                        color: surfaceWhite.withOpacity(0.85),
+                        border: const Border(
+                          bottom: BorderSide(color: cardBorder, width: 1.5),
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.03),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: SingleChildScrollView(
+                        physics: const NeverScrollableScrollPhysics(),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Row(
+                              children: [
+                                GestureDetector(
+                                  onTap: _handleExit,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(8),
+                                    margin: const EdgeInsetsDirectional.only(
+                                        end: 10),
+                                    decoration: const BoxDecoration(
+                                      color: cardSurface,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.arrow_back_ios_new_rounded,
+                                      color: brandPrimary,
+                                      size: 18,
+                                    ),
+                                  ),
+                                ),
+                                const Expanded(
+                                  child: Text(
+                                    "Academy Feed",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: textDark,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: -0.5,
+                                    ),
+                                  ),
+                                ),
+                                if (_isScrolled)
+                                  GestureDetector(
+                                    key: const ValueKey('search_btn'),
+                                    onTap: _scrollToTopAndSearch,
+                                    child: Container(
+                                      padding: const EdgeInsets.all(8),
+                                      decoration: const BoxDecoration(
+                                        color: brandPrimary,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: const Icon(
+                                        Icons.search_rounded,
+                                        color: Colors.white,
+                                        size: 20,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                         if (!_isScrolled) ...[
                           const SizedBox(height: 8),
                           FeedStoriesTray(
@@ -897,7 +828,7 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
                             child: TextField(
                               controller: _searchController,
                               onChanged: _onSearchChanged,
-                              cursorColor: primaryPink,
+                              cursorColor: brandPrimary,
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
@@ -930,7 +861,7 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
                                       )
                                     : null,
                                 filled: true,
-                                fillColor: const Color(0xFFF3F4F6),
+                                fillColor: const Color(0x336366F1),
                                 contentPadding: const EdgeInsets.symmetric(
                                   vertical: 0,
                                   horizontal: 14,
@@ -942,7 +873,7 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
                                 focusedBorder: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(16),
                                   borderSide: const BorderSide(
-                                    color: primaryPink,
+                                    color: brandPrimary,
                                     width: 1.5,
                                   ),
                                 ),
@@ -956,9 +887,11 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
+    ),
+  ),
+);
   }
 }

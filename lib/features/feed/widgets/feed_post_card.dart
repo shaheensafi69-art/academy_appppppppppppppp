@@ -5,6 +5,7 @@ import '../../../core/widgets/fast_cached_image.dart';
 import '../../chat/screens/direct_chat_screen.dart';
 import '../screens/user_profile_screen.dart';
 import 'feed_comments_sheet.dart';
+import '../../../core/utils/text_direction_helper.dart';
 
 class FeedPostItem {
   final String id;
@@ -104,12 +105,12 @@ class FeedPostCard extends StatefulWidget {
 class _FeedPostCardState extends State<FeedPostCard> {
   final supabase = Supabase.instance.client;
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color surfaceWhite = Color(0xFFFFFFFF);
+  static const Color textDark = Color(0xFF1E293B);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   late bool isLiked;
   late bool isSaved;
@@ -299,7 +300,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
             ),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(Icons.edit_outlined, color: primaryPink),
+              leading: const Icon(Icons.edit_outlined, color: brandPrimary),
               title: const Text(
                 "Edit Post",
                 style: TextStyle(fontWeight: FontWeight.bold),
@@ -364,7 +365,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                       ? post.authorName[0]
                       : 'U',
                   border: Border.all(
-                    color: primaryPink.withOpacity(0.2),
+                    color: brandPrimary.withOpacity(0.2),
                     width: 2,
                   ),
                   onTap: () => Navigator.push(
@@ -420,7 +421,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                   IconButton(
                     icon: const Icon(
                       Icons.chat_bubble_outline_rounded,
-                      color: primaryPink,
+                      color: brandPrimary,
                       size: 20,
                     ),
                     tooltip: "Message Author",
@@ -452,13 +453,13 @@ class _FeedPostCardState extends State<FeedPostCard> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: lightPinkBg,
+                color: cardSurface,
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
                 post.moodTag,
                 style: const TextStyle(
-                  color: primaryPink,
+                  color: brandPrimary,
                   fontSize: 11,
                   fontWeight: FontWeight.w900,
                 ),
@@ -471,11 +472,14 @@ class _FeedPostCardState extends State<FeedPostCard> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (post.cleanTitle.isNotEmpty) ...[
                   Text(
                     post.cleanTitle,
+                    textDirection:
+                        TextDirectionHelper.getDirection(post.cleanTitle),
+                    textAlign: TextDirectionHelper.getAlign(post.cleanTitle),
                     style: const TextStyle(
                       color: textDark,
                       fontWeight: FontWeight.w900,
@@ -486,6 +490,9 @@ class _FeedPostCardState extends State<FeedPostCard> {
                 ],
                 Text(
                   post.content,
+                  textDirection:
+                      TextDirectionHelper.getDirection(post.content),
+                  textAlign: TextDirectionHelper.getAlign(post.content),
                   style: const TextStyle(
                     color: Color(0xFF374151),
                     fontSize: 14,
@@ -533,7 +540,7 @@ class _FeedPostCardState extends State<FeedPostCard> {
                         Container(
                           padding: const EdgeInsets.all(4),
                           decoration: const BoxDecoration(
-                            color: primaryPink,
+                            color: brandPrimary,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -582,26 +589,29 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     borderRadius: BorderRadius.circular(12),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            isLiked
-                                ? Icons.thumb_up_rounded
-                                : Icons.thumb_up_outlined,
-                            color: isLiked ? primaryPink : textGrey,
-                            size: 19,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            "Like",
-                            style: TextStyle(
-                              color: isLiked ? primaryPink : textGrey,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              isLiked
+                                  ? Icons.thumb_up_rounded
+                                  : Icons.thumb_up_outlined,
+                              color: isLiked ? brandPrimary : textGrey,
+                              size: 19,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Text(
+                              "Like",
+                              style: TextStyle(
+                                color: isLiked ? brandPrimary : textGrey,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -612,24 +622,27 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     borderRadius: BorderRadius.circular(12),
                     child: const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            color: textGrey,
-                            size: 19,
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            "Comment",
-                            style: TextStyle(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.chat_bubble_outline_rounded,
                               color: textGrey,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
+                              size: 19,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 4),
+                            Text(
+                              "Comment",
+                              style: TextStyle(
+                                color: textGrey,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -640,26 +653,29 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     borderRadius: BorderRadius.circular(12),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            isSaved
-                                ? Icons.bookmark_rounded
-                                : Icons.bookmark_border_rounded,
-                            color: isSaved ? primaryPink : textGrey,
-                            size: 19,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            "Save",
-                            style: TextStyle(
-                              color: isSaved ? primaryPink : textGrey,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              isSaved
+                                  ? Icons.bookmark_rounded
+                                  : Icons.bookmark_border_rounded,
+                              color: isSaved ? brandPrimary : textGrey,
+                              size: 19,
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 4),
+                            Text(
+                              "Save",
+                              style: TextStyle(
+                                color: isSaved ? brandPrimary : textGrey,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -670,24 +686,27 @@ class _FeedPostCardState extends State<FeedPostCard> {
                     borderRadius: BorderRadius.circular(12),
                     child: const Padding(
                       padding: EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.share_outlined,
-                            color: textGrey,
-                            size: 19,
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            "Share",
-                            style: TextStyle(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.share_outlined,
                               color: textGrey,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 12,
+                              size: 19,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 4),
+                            Text(
+                              "Share",
+                              style: TextStyle(
+                                color: textGrey,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

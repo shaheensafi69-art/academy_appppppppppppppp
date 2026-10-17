@@ -60,7 +60,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
   final TextEditingController _replyController = TextEditingController();
   final FocusNode _replyFocusNode = FocusNode();
 
-  static const Color primaryPink = Color(0xFFF494AC);
+  static const Color brandPrimary = Color(0xFF6366F1);
 
   @override
   void initState() {
@@ -309,7 +309,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text("Your reply was sent successfully! ✉️"),
-            backgroundColor: primaryPink,
+            backgroundColor: brandPrimary,
             duration: Duration(seconds: 2),
           ),
         );
@@ -457,7 +457,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
     if (isLoading) {
       return const Scaffold(
         backgroundColor: Colors.black,
-        body: Center(child: CircularProgressIndicator(color: primaryPink)),
+        body: Center(child: CircularProgressIndicator(color: brandPrimary)),
       );
     }
 
@@ -495,7 +495,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                           )
                         : const Center(
                             child: CircularProgressIndicator(
-                              color: primaryPink,
+                              color: brandPrimary,
                             ),
                           ))
                   : Image.network(
@@ -510,7 +510,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                           return child;
                         }
                         return const Center(
-                          child: CircularProgressIndicator(color: primaryPink),
+                          child: CircularProgressIndicator(color: brandPrimary),
                         );
                       },
                       errorBuilder: (_, _, _) {
@@ -599,7 +599,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                     backgroundImage: widget.userAvatar.isNotEmpty
                         ? NetworkImage(widget.userAvatar)
                         : null,
-                    backgroundColor: primaryPink,
+                    backgroundColor: brandPrimary,
                     child: widget.userAvatar.isEmpty
                         ? Text(
                             widget.userName.isNotEmpty
@@ -777,12 +777,12 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
                         height: 48,
                         decoration: BoxDecoration(
                           color: isLiked
-                              ? primaryPink
+                              ? brandPrimary
                               : Colors.white.withOpacity(0.18),
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isLiked
-                                ? primaryPink
+                                ? brandPrimary
                                 : Colors.white.withOpacity(0.25),
                             width: 1,
                           ),

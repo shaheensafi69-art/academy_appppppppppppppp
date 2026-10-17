@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 import '../../../core/services/ad_service.dart';
 import '../../../core/theme/app_theme_service.dart';
 
@@ -12,17 +12,14 @@ class SponsoredStoryScreen extends StatefulWidget {
 }
 
 class _SponsoredStoryScreenState extends State<SponsoredStoryScreen> {
-  NativeAd? _nativeAd;
-  bool _isAdLoaded = false;
-
   Timer? _timer;
   double _progress = 0.0;
   static const int _durationSeconds = 6;
+  bool _bannerFailed = false;
 
   @override
   void initState() {
     super.initState();
-    _loadAd();
     _startTimer();
   }
 
@@ -44,62 +41,9 @@ class _SponsoredStoryScreenState extends State<SponsoredStoryScreen> {
     });
   }
 
-  void _loadAd() {
-    if (!AdService.instance.isPlatformSupported) return;
-
-    final adUnitId = AdService.instance.nativeAdUnitId;
-
-    _nativeAd = NativeAd(
-      adUnitId: adUnitId,
-      request: const AdRequest(),
-      nativeTemplateStyle: NativeTemplateStyle(
-        templateType: TemplateType.medium,
-        mainBackgroundColor: const Color(0xFF1E293B),
-        cornerRadius: 24.0,
-        callToActionTextStyle: NativeTemplateTextStyle(
-          textColor: Colors.white,
-          backgroundColor: const Color(0xFFF494AC),
-          style: NativeTemplateFontStyle.bold,
-          size: 14.0,
-        ),
-        primaryTextStyle: NativeTemplateTextStyle(
-          textColor: Colors.white,
-          style: NativeTemplateFontStyle.bold,
-          size: 15.0,
-        ),
-        secondaryTextStyle: NativeTemplateTextStyle(
-          textColor: const Color(0xFF94A3B8),
-          style: NativeTemplateFontStyle.normal,
-          size: 13.0,
-        ),
-      ),
-      listener: NativeAdListener(
-        onAdLoaded: (ad) {
-          if (mounted) {
-            setState(() {
-              _isAdLoaded = true;
-            });
-          }
-        },
-        onAdFailedToLoad: (ad, error) {
-          debugPrint('[SponsoredStoryScreen] Ad failed: ${error.message}');
-          try {
-            ad.dispose();
-          } catch (_) {}
-          if (mounted) {
-            setState(() {
-              _isAdLoaded = false;
-            });
-          }
-        },
-      ),
-    )..load();
-  }
-
   @override
   void dispose() {
     _timer?.cancel();
-    _nativeAd?.dispose();
     super.dispose();
   }
 
@@ -193,21 +137,36 @@ class _SponsoredStoryScreenState extends State<SponsoredStoryScreen> {
                 ),
               ),
 
-              // Center: Native Ad or Sponsored Card
+              // Center: Unity Banner Ad or Sponsored Card
               Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: _isAdLoaded && _nativeAd != null
-                      ? ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minWidth: 320,
-                            minHeight: 340,
-                            maxWidth: 380,
-                            maxHeight: 400,
+                  child: (AdService.instance.isPlatformSupported && !_bannerFailed)
+                      ? Container(
+                          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: palette.surface,
+                            borderRadius: BorderRadius.circular(28),
+                            border: Border.all(color: palette.cardBorder),
+                            boxShadow: [
+                              BoxShadow(
+                                color: palette.primary.withValues(alpha: 0.15),
+                                blurRadius: 30,
+                              ),
+                            ],
                           ),
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(24),
-                            child: AdWidget(ad: _nativeAd!),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              UnityBannerAd(
+                                placementId: AdService.instance.bannerPlacementId,
+                                onLoad: (id) => debugPrint('[SponsoredStory] Banner loaded: $id'),
+                                onFailed: (id, error, message) {
+                                  debugPrint('[SponsoredStory] Banner failed: $id ($error)');
+                                  if (mounted) setState(() => _bannerFailed = true);
+                                },
+                              ),
+                            ],
                           ),
                         )
                       : _buildSponsoredCard(palette),
@@ -232,12 +191,9 @@ class _SponsoredStoryScreenState extends State<SponsoredStoryScreen> {
                       elevation: 8,
                     ),
                     onPressed: () {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('پیشنهاد ویژه حامی مالی اکادمی صفی'),
-                          backgroundColor: Colors.blue,
-                        ),
-                      );
+                      if (AdService.instance.isPlatformSupported) {
+                        AdService.instance.showInterstitialAd();
+                      }
                     },
                     icon: const Icon(Icons.open_in_new, size: 18),
                     label: const Text(

@@ -7,9 +7,7 @@ import '../services/auth_helper.dart';
 import '../services/notification_service.dart';
 import '../services/security_service.dart';
 import '../../features/auth/screens/welcome_screen.dart';
-import '../../features/admin/screens/admin_main_layout.dart';
-import '../../features/dashboard/screens/student_main_layout.dart';
-import '../../features/teacher/screens/teacher_main_layout.dart';
+import '../../features/student/screens/student_main_layout.dart';
 
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
@@ -23,7 +21,7 @@ class _AuthGateState extends State<AuthGate> {
   bool _isLoading = true;
   Widget _targetScreen = const WelcomeScreen();
 
-  static const Color primaryPink = Color(0xFFF494AC);
+  static const Color primaryPink = Color(0xFF6366F1);
 
   @override
   void initState() {
@@ -88,13 +86,7 @@ class _AuthGateState extends State<AuthGate> {
         }
 
         // ج: اگر به دلیل اینترنت ضعیف سشن هنوز نرسیده، مستقیماً لایوت با نقش کش‌شده لود شود تا کاربر به صفحه ولکام پرتاب نشود!
-        final role = prefs.getString(AuthHelper.keyCachedUserRole) ?? 'student';
-        Widget dest = const StudentMainLayout();
-        if (role == 'super_admin' || role == 'admin') {
-          dest = const AdminMainLayout();
-        } else if (role == 'teacher') {
-          dest = const TeacherMainLayout();
-        }
+        const dest = StudentMainLayout();
 
         if (mounted) {
           setState(() {
@@ -138,7 +130,8 @@ class _AuthGateState extends State<AuthGate> {
       } else {
         // نوسان موقت شبکه حین توکن رفرش است؛ سشن پایدار کاربر را تخریب نکن
         debugPrint(
-            "Temporary signedOut event ignored because user did not explicitly log out");
+          "Temporary signedOut event ignored because user did not explicitly log out",
+        );
       }
     } catch (_) {
       _showFallbackScreen();
@@ -157,16 +150,7 @@ class _AuthGateState extends State<AuthGate> {
 
       // اگر کاربر وارد شده و خروج دستی نزده، هرگز به صفحه خوش‌آمدگویی پرتاب نشود
       if ((user != null || isUserLoggedIn) && !isExplicit) {
-        final uid = user?.id ?? '';
-        final role = prefs.getString('cached_user_role_$uid') ??
-            prefs.getString(AuthHelper.keyCachedUserRole) ??
-            'student';
-        Widget dest = const StudentMainLayout();
-        if (role == 'super_admin' || role == 'admin') {
-          dest = const AdminMainLayout();
-        } else if (role == 'teacher') {
-          dest = const TeacherMainLayout();
-        }
+        const dest = StudentMainLayout();
         if (mounted) {
           setState(() {
             _targetScreen = dest;
@@ -199,13 +183,7 @@ class _AuthGateState extends State<AuthGate> {
           await _showFallbackScreen();
         } else {
           // اگر وضعیت لاگین مثبت است اما یوزر لود نشده، از کش برای هدایت استفاده شود
-          final role = prefs.getString(AuthHelper.keyCachedUserRole) ?? 'student';
-          Widget destination = const StudentMainLayout();
-          if (role == 'super_admin' || role == 'admin') {
-            destination = const AdminMainLayout();
-          } else if (role == 'teacher') {
-            destination = const TeacherMainLayout();
-          }
+          const destination = StudentMainLayout();
           if (mounted) {
             setState(() {
               _targetScreen = destination;
@@ -220,7 +198,8 @@ class _AuthGateState extends State<AuthGate> {
       await prefs.setBool(AuthHelper.keyUserLoggedIn, true);
 
       // ۲. گرفتن نقش کاربر از جدول profiles با کش در SharedPreferences
-      String userRole = prefs.getString('cached_user_role_${user.id}') ??
+      String userRole =
+          prefs.getString('cached_user_role_${user.id}') ??
           prefs.getString(AuthHelper.keyCachedUserRole) ??
           'student';
 
@@ -242,15 +221,8 @@ class _AuthGateState extends State<AuthGate> {
 
       if (!mounted) return;
 
-      // ۳. هدایت به پنل مربوطه
-      Widget destination;
-      if (userRole == 'super_admin' || userRole == 'admin') {
-        destination = const AdminMainLayout();
-      } else if (userRole == 'teacher') {
-        destination = const TeacherMainLayout();
-      } else {
-        destination = const StudentMainLayout();
-      }
+      // ۳. هدایت به پنل شاگرد
+      const destination = StudentMainLayout();
 
       // ذخیره و آپدیت توکن FCM در دیتابیس سوپابیس برای کاربر فعال
       try {
@@ -279,16 +251,7 @@ class _AuthGateState extends State<AuthGate> {
         if (user != null) {
           // اگر سشن معتبر وجود دارد هرگز به صفحه لاگین بازنگردد
           try {
-            final prefs = await SharedPreferences.getInstance();
-            final role = prefs.getString('cached_user_role_${user.id}') ??
-                prefs.getString(AuthHelper.keyCachedUserRole) ??
-                'student';
-            Widget fallback = const StudentMainLayout();
-            if (role == 'super_admin' || role == 'admin') {
-              fallback = const AdminMainLayout();
-            } else if (role == 'teacher') {
-              fallback = const TeacherMainLayout();
-            }
+            const fallback = StudentMainLayout();
             setState(() {
               _targetScreen = fallback;
               _isLoading = false;

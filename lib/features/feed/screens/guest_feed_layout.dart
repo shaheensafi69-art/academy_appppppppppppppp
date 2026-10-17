@@ -15,10 +15,10 @@ class GuestFeedLayout extends StatefulWidget {
 class _GuestFeedLayoutState extends State<GuestFeedLayout> {
   late int _currentIndex;
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color brandPrimary = Color(0xFF6366F1);
+  static const Color surfaceWhite = Color(0xFF090D16);
+  static const Color textGrey = Color(0xFF94A3B8);
+  static const Color cardBorder = Color(0x336366F1);
 
   @override
   void initState() {
@@ -95,22 +95,22 @@ class _GuestFeedLayoutState extends State<GuestFeedLayout> {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: primaryPink.withOpacity(0.12),
+                      color: brandPrimary.withOpacity(0.12),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: primaryPink.withOpacity(0.3),
+                        color: brandPrimary.withOpacity(0.3),
                         width: 1,
                       ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: const [
-                        Icon(Icons.login_rounded, size: 16, color: primaryPink),
+                        Icon(Icons.login_rounded, size: 16, color: brandPrimary),
                         SizedBox(width: 6),
                         Text(
                           "Sign In",
                           style: TextStyle(
-                            color: primaryPink,
+                            color: brandPrimary,
                             fontSize: 12,
                             fontWeight: FontWeight.bold,
                           ),
@@ -134,7 +134,7 @@ class _GuestFeedLayoutState extends State<GuestFeedLayout> {
     required bool isDark,
   }) {
     final isSelected = _currentIndex == index;
-    final activeColor = primaryPink;
+    final activeColor = brandPrimary;
     final inactiveColor = isDark ? Colors.white60 : textGrey;
 
     return InkWell(
@@ -145,7 +145,7 @@ class _GuestFeedLayoutState extends State<GuestFeedLayout> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected
-              ? primaryPink.withOpacity(isDark ? 0.2 : 0.1)
+              ? brandPrimary.withOpacity(isDark ? 0.2 : 0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(16),
         ),

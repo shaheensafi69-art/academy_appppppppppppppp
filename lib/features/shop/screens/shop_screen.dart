@@ -428,7 +428,7 @@ class _ShopScreenState extends State<ShopScreen> {
               ),
             ),
 
-            // Google AdMob Shop Banner
+            // Unity Ads Shop Banner
             const SliverToBoxAdapter(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),

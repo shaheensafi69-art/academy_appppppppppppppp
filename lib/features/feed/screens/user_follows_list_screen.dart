@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:safi_academy_app/features/feed/screens/user_profile_screen.dart';
-import 'package:safi_academy_app/features/chat/screens/direct_chat_screen.dart';
+import 'user_profile_screen.dart';
+import '../../chat/screens/direct_chat_screen.dart';
 
 class UserFollowsListScreen extends StatefulWidget {
   final String targetUserId;
@@ -32,12 +32,12 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
   String searchQuery = '';
   final TextEditingController _searchController = TextEditingController();
 
-  static const Color primaryPink = Color(0xFFFF2B85);
-  static const Color lightPinkBg = Color(0xFFFFF0F5);
-  static const Color surfaceWhite = Colors.white;
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color surfaceWhite = Color(0xFFFFFFFF);
   static const Color textDark = Color(0xFF1E293B);
   static const Color textGrey = Color(0xFF64748B);
-  static const Color cardBorder = Color(0xFFF1F5F9);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   @override
   void initState() {
@@ -210,7 +210,7 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: const Color(0xFFF8F9FE),
       appBar: AppBar(
         backgroundColor: surfaceWhite,
         elevation: 0,
@@ -238,9 +238,9 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
             ),
             child: TabBar(
               controller: _tabController,
-              indicatorColor: primaryPink,
+              indicatorColor: brandPrimary,
               indicatorWeight: 3,
-              labelColor: primaryPink,
+              labelColor: brandPrimary,
               unselectedLabelColor: textGrey,
               labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
@@ -263,6 +263,7 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
               decoration: BoxDecoration(
                 color: const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: cardBorder, width: 1.2),
               ),
               child: TextField(
                 controller: _searchController,
@@ -289,7 +290,7 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
 
           Expanded(
             child: isLoading
-                ? const Center(child: CircularProgressIndicator(color: primaryPink))
+                ? const Center(child: CircularProgressIndicator(color: brandPrimary))
                 : TabBarView(
                     controller: _tabController,
                     children: [
@@ -323,13 +324,13 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: const BoxDecoration(
-                  color: lightPinkBg,
+                  color: Color(0xFFF1F5F9),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   isFollowersTab ? Icons.people_outline_rounded : Icons.person_search_rounded,
                   size: 48,
-                  color: primaryPink,
+                  color: brandPrimary,
                 ),
               ),
               const SizedBox(height: 16),
@@ -359,7 +360,7 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
     }
 
     return RefreshIndicator(
-      color: primaryPink,
+      color: brandPrimary,
       onRefresh: _loadData,
       child: ListView.separated(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -377,9 +378,9 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
           return Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: surfaceWhite,
+              color: cardSurface,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: cardBorder),
+              border: Border.all(color: cardBorder, width: 1.2),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.02),
@@ -395,10 +396,10 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
                   onTap: () => _navigateToProfile(uid),
                   child: CircleAvatar(
                     radius: 24,
-                    backgroundColor: lightPinkBg,
+                    backgroundColor: const Color(0xFFF1F5F9),
                     backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
                     child: avatarUrl.isEmpty
-                        ? const Icon(Icons.person_rounded, color: primaryPink, size: 26)
+                        ? const Icon(Icons.person_rounded, color: brandPrimary, size: 26)
                         : null,
                   ),
                 ),
@@ -432,7 +433,7 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
                                     ? Colors.blue.withValues(alpha: 0.1)
                                     : (role == 'ADMIN'
                                         ? Colors.purple.withValues(alpha: 0.1)
-                                        : lightPinkBg),
+                                        : const Color(0xFFF1F5F9)),
                                 borderRadius: BorderRadius.circular(6),
                               ),
                               child: Text(
@@ -442,7 +443,7 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
                                       ? Colors.blue.shade700
                                       : (role == 'ADMIN'
                                           ? Colors.purple.shade700
-                                          : primaryPink),
+                                          : brandPrimary),
                                   fontSize: 10,
                                   fontWeight: FontWeight.w800,
                                 ),
@@ -483,9 +484,9 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: isFollowing ? const Color(0xFFF1F5F9) : primaryPink,
+                        color: isFollowing ? const Color(0xFFF1F5F9) : brandPrimary,
                         borderRadius: BorderRadius.circular(12),
-                        border: isFollowing ? Border.all(color: const Color(0xFFCBD5E1)) : null,
+                        border: isFollowing ? Border.all(color: cardBorder, width: 1.2) : null,
                       ),
                       child: Text(
                         isFollowing ? "Following" : "Follow",

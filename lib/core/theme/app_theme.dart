@@ -8,7 +8,8 @@ class AppTheme {
   static const Color darkGlassBorder = Color(0x33FFFFFF);
 
   // Glowing Accent Colors
-  static const Color brandRose = Color(0xFFF494AC);
+  static const Color brandIndigo = Color(0xFF6366F1);
+  static const Color brandRose = Color(0xFF6366F1); // Replaced pink with Royal Indigo
   static const Color brandGold = Color(0xFFF59E0B);
   static const Color brandCyan = Color(0xFF06B6D4);
   static const Color brandBlue = Color(0xFF3B82F6);
@@ -19,21 +20,21 @@ class AppTheme {
   static const Color textMutedDark = Color(0xFF94A3B8);
 
   // Legacy Light Theme Support
-  static const Color primary = Color(0xFF0284C7);
-  static const Color backgroundLight = Color(0xFFF8FAFC);
-  static const Color surfaceLight = Colors.white;
-  static const Color textDark = Color(0xFF0F172A);
-  static const Color textMuted = Color(0xFF64748B);
-  static const Color borderLight = Color(0xFFE2E8F0);
+  static const Color primary = Color(0xFF6366F1);
+  static const Color backgroundLight = Color(0xFF090D16);
+  static const Color surfaceLight = Color(0xFF111827);
+  static const Color textDark = Color(0xFFF8FAFC);
+  static const Color textMuted = Color(0xFF94A3B8);
+  static const Color borderLight = Color(0x336366F1);
 
   // Ultra-Premium Dark Theme Data
   static ThemeData darkTheme = ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
-    primaryColor: brandRose,
+    primaryColor: brandIndigo,
     scaffoldBackgroundColor: darkBackground,
     colorScheme: const ColorScheme.dark(
-      primary: brandRose,
+      primary: brandIndigo,
       secondary: brandCyan,
       surface: darkSurface,
       onPrimary: Colors.white,

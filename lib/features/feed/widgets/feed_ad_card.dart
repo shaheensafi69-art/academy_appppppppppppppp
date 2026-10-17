@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:unity_ads_plugin/unity_ads_plugin.dart';
 import '../../../core/services/ad_service.dart';
 import '../../../core/services/language_service.dart';
 
-/// A non-intrusive in-feed Native Ad Card that matches Safi Academy post styling
+/// A non-intrusive in-feed Unity Ad Card that matches Safi Academy post styling
 class FeedAdCard extends StatefulWidget {
   const FeedAdCard({super.key});
 
@@ -12,110 +12,15 @@ class FeedAdCard extends StatefulWidget {
 }
 
 class _FeedAdCardState extends State<FeedAdCard> {
-  NativeAd? _nativeAd;
-  bool _isAdLoaded = false;
   bool _hasError = false;
 
-  static const Color primaryPink = Color(0xFFF494AC);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
   static const Color surfaceWhite = Colors.white;
-  static const Color cardBorder = Color(0xFFF1F5F9);
-
-  @override
-  void initState() {
-    super.initState();
-    _initAd();
-  }
-
-  void _initAd() {
-    // ۱. بررسی فوری استخر کش: آیا ادز از قبل در رم بارگذاری شده است؟
-    final preloadedAd = AdService.instance.getPreloadedFeedAd();
-    if (preloadedAd != null) {
-      _nativeAd = preloadedAd;
-      _isAdLoaded = true;
-      return; // ⚡ بدون ۱ میلی‌ثانیه لودینگ رندر می‌شود!
-    }
-
-    // ۲. در صورتی که پلتفرم اندروید یا iOS باشد و هنوز در کش نباشد، تازه لود کن
-    if (AdService.instance.isPlatformSupported) {
-      _loadFreshNativeAd();
-    }
-  }
-
-  void _loadFreshNativeAd() {
-    try {
-      final adUnitId = AdService.instance.nativeAdUnitId;
-      if (adUnitId.isEmpty) return;
-
-      _nativeAd = NativeAd(
-        adUnitId: adUnitId,
-        request: const AdRequest(),
-        nativeTemplateStyle: NativeTemplateStyle(
-          templateType: TemplateType.medium,
-          mainBackgroundColor: Colors.white,
-          cornerRadius: 24.0,
-          callToActionTextStyle: NativeTemplateTextStyle(
-            textColor: Colors.white,
-            backgroundColor: primaryPink,
-            style: NativeTemplateFontStyle.bold,
-            size: 14.0,
-          ),
-          primaryTextStyle: NativeTemplateTextStyle(
-            textColor: const Color(0xFF1E293B),
-            style: NativeTemplateFontStyle.bold,
-            size: 15.0,
-          ),
-          secondaryTextStyle: NativeTemplateTextStyle(
-            textColor: const Color(0xFF64748B),
-            style: NativeTemplateFontStyle.normal,
-            size: 13.0,
-          ),
-        ),
-        listener: NativeAdListener(
-          onAdLoaded: (ad) {
-            if (mounted) {
-              setState(() {
-                _isAdLoaded = true;
-                _hasError = false;
-              });
-            }
-          },
-          onAdFailedToLoad: (ad, error) {
-            debugPrint(
-              '[FeedAdCard] Ad failed to load: ${error.message} (Code: ${error.code})',
-            );
-            try {
-              ad.dispose();
-            } catch (_) {}
-            if (mounted) {
-              setState(() {
-                _isAdLoaded = false;
-                _hasError = true;
-              });
-            }
-          },
-        ),
-      );
-
-      _nativeAd?.load();
-    } catch (e) {
-      debugPrint('[FeedAdCard] _loadFreshNativeAd catch: $e');
-      if (mounted) setState(() => _hasError = true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _nativeAd?.dispose();
-    super.dispose();
-  }
+  static const Color cardBorder = Color(0xFFEDF2F7);
 
   @override
   Widget build(BuildContext context) {
-    // اگر در پلتفرم دسکتاپ یا خطای بارگذاری گوگل باشد، کارت تبلیغاتی تضمینی را نشان بده
-    if (!AdService.instance.isPlatformSupported ||
-        !_isAdLoaded ||
-        _nativeAd == null ||
-        _hasError) {
+    if (!AdService.instance.isPlatformSupported || _hasError) {
       return _buildDesktopPreviewCard();
     }
 
@@ -136,7 +41,7 @@ class _FeedAdCardState extends State<FeedAdCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Sponsor Badge + Google Ads tag
+          // Header: Sponsor Badge + Ad tag
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
             child: Row(
@@ -147,10 +52,10 @@ class _FeedAdCardState extends State<FeedAdCard> {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: primaryPink.withOpacity(0.12),
+                    color: brandPrimary.withOpacity(0.12),
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
-                      color: primaryPink.withOpacity(0.3),
+                      color: brandPrimary.withOpacity(0.3),
                       width: 1,
                     ),
                   ),
@@ -160,13 +65,13 @@ class _FeedAdCardState extends State<FeedAdCard> {
                       const Icon(
                         Icons.campaign_rounded,
                         size: 14,
-                        color: primaryPink,
+                        color: brandPrimary,
                       ),
                       const SizedBox(width: 4),
                       Text(
                         context.l10n.sponsored,
                         style: const TextStyle(
-                          color: primaryPink,
+                          color: brandPrimary,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -175,35 +80,64 @@ class _FeedAdCardState extends State<FeedAdCard> {
                   ),
                 ),
                 const Spacer(),
-                const Text(
-                  "Google Ads",
-                  style: TextStyle(
-                    color: Color(0xFF64748B),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w500,
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.04),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Text(
+                    "Ad",
+                    style: TextStyle(
+                      color: Color(0xFF64748B),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
 
-          // In-feed Native Template Ad widget (rendered instantly with zero wait)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: SizedBox(
-              width: double.infinity,
-              height: 365,
-              child: AdWidget(ad: _nativeAd!),
+          // Unity Banner Ad display
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: UnityBannerAd(
+                placementId: AdService.instance.bannerPlacementId,
+                onLoad: (placementId) {
+                  if (mounted) {
+                    setState(() {
+                      _hasError = false;
+                    });
+                  }
+                },
+                onClick: (placementId) {
+                  debugPrint('[FeedAdCard] Unity Banner clicked: $placementId');
+                },
+                onFailed: (placementId, error, message) {
+                  debugPrint(
+                    '[FeedAdCard] Unity Banner failed: $placementId - $error ($message)',
+                  );
+                  if (mounted) {
+                    setState(() {
+                      _hasError = true;
+                    });
+                  }
+                },
+              ),
             ),
           ),
-
-          const SizedBox(height: 10),
+          const SizedBox(height: 6),
         ],
       ),
     );
   }
 
-  /// کارت پیش‌نمایش زیبا برای حالت تست روی دسکتاپ مک
+  /// کارت پیش‌نمایش زیبا برای حالت تست روی دسکتاپ مک یا محیط وب
   Widget _buildDesktopPreviewCard() {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -231,9 +165,9 @@ class _FeedAdCardState extends State<FeedAdCard> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: primaryPink.withOpacity(0.12),
+                  color: brandPrimary.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: primaryPink.withOpacity(0.3)),
+                  border: Border.all(color: brandPrimary.withOpacity(0.3)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -241,13 +175,13 @@ class _FeedAdCardState extends State<FeedAdCard> {
                     const Icon(
                       Icons.campaign_rounded,
                       size: 14,
-                      color: primaryPink,
+                      color: brandPrimary,
                     ),
                     const SizedBox(width: 4),
                     Text(
                       context.l10n.sponsored,
                       style: const TextStyle(
-                        color: primaryPink,
+                        color: brandPrimary,
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                       ),
@@ -280,13 +214,13 @@ class _FeedAdCardState extends State<FeedAdCard> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: primaryPink.withOpacity(0.15),
+                  color: brandPrimary.withOpacity(0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Center(
                   child: Icon(
                     Icons.school_rounded,
-                    color: primaryPink,
+                    color: brandPrimary,
                     size: 24,
                   ),
                 ),
@@ -328,14 +262,18 @@ class _FeedAdCardState extends State<FeedAdCard> {
             height: 42,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryPink,
+                backgroundColor: brandPrimary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
                 elevation: 0,
               ),
-              onPressed: () {},
+              onPressed: () {
+                if (AdService.instance.isPlatformSupported) {
+                  AdService.instance.showInterstitialAd();
+                }
+              },
               child: Text(
                 context.l10n.learnMore,
                 style: const TextStyle(

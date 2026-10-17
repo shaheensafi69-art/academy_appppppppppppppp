@@ -47,10 +47,10 @@ class LanguageSelectorSheet extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF494AC).withValues(alpha: 0.15),
+                        color: const Color(0xFF6366F1).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Icon(Icons.translate_rounded, color: Color(0xFFF494AC), size: 22),
+                      child: const Icon(Icons.translate_rounded, color: Color(0xFF6366F1), size: 22),
                     ),
                     const SizedBox(width: 14),
                     Text(
@@ -98,7 +98,7 @@ class LanguageSelectorSheet extends StatelessWidget {
                         borderRadius: BorderRadius.circular(18),
                         border: Border.all(
                           color: isSelected
-                              ? const Color(0xFFF494AC)
+                              ? const Color(0xFF6366F1)
                               : Colors.white.withValues(alpha: 0.08),
                           width: isSelected ? 1.5 : 1,
                         ),

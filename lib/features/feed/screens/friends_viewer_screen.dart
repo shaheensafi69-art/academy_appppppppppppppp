@@ -28,12 +28,12 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
   String searchQuery = "";
   final TextEditingController _searchController = TextEditingController();
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color surfaceWhite = Color(0xFFF8F9FE);
+  static const Color textDark = Color(0xFF1E293B);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   @override
   void initState() {
@@ -285,7 +285,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
             SnackBar(
               content: Text("Following $targetName! ✨"),
               duration: const Duration(seconds: 2),
-              backgroundColor: primaryPink,
+              backgroundColor: brandPrimary,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
             ),
@@ -376,17 +376,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
       child: Scaffold(
         backgroundColor: surfaceWhite,
         body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                const Color(0xFFFFF0F5),
-                surfaceWhite,
-                lightPinkBg.withOpacity(0.3),
-              ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-          ),
+          color: surfaceWhite,
           child: SafeArea(
             child: SingleChildScrollView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -401,18 +391,18 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [surfaceWhite, lightPinkBg.withOpacity(0.6)],
+                          colors: [surfaceWhite, cardSurface.withOpacity(0.6)],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(
-                          color: primaryPink.withOpacity(0.15),
+                          color: brandPrimary.withOpacity(0.15),
                           width: 1.5,
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: primaryPink.withOpacity(0.06),
+                            color: brandPrimary.withOpacity(0.06),
                             blurRadius: 20,
                             offset: const Offset(0, 8),
                           ),
@@ -424,14 +414,14 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [primaryPink, Color(0xFFFF85A2)],
+                                colors: [brandPrimary, Color(0xFFFF85A2)],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
                               borderRadius: BorderRadius.circular(18),
                               boxShadow: [
                                 BoxShadow(
-                                  color: primaryPink.withOpacity(0.35),
+                                  color: brandPrimary.withOpacity(0.35),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
@@ -472,7 +462,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                           // دکمه رفرش
                           IconButton(
                             onPressed: _fetchSocialData,
-                            icon: const Icon(Icons.refresh_rounded, color: primaryPink),
+                            icon: const Icon(Icons.refresh_rounded, color: brandPrimary),
                             tooltip: "Refresh",
                           ),
                         ],
@@ -525,7 +515,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                     TextField(
                       controller: _searchController,
                       onChanged: (val) => setState(() => searchQuery = val),
-                      cursorColor: primaryPink,
+                      cursorColor: brandPrimary,
                       style: const TextStyle(
                         color: textDark,
                         fontSize: 14,
@@ -540,7 +530,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                         ),
                         prefixIcon: const Icon(
                           Icons.search_rounded,
-                          color: primaryPink,
+                          color: brandPrimary,
                           size: 22,
                         ),
                         suffixIcon: searchQuery.isNotEmpty
@@ -565,7 +555,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(
-                            color: primaryPink,
+                            color: brandPrimary,
                             width: 1.5,
                           ),
                         ),
@@ -623,7 +613,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                                           shape: BoxShape.circle,
                                           gradient: const LinearGradient(
                                             colors: [
-                                              primaryPink,
+                                              brandPrimary,
                                               Color(0xFFFF85A2),
                                               Color(0xFFBA68C8),
                                             ],
@@ -636,7 +626,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                                           backgroundColor: surfaceWhite,
                                           child: CircleAvatar(
                                             radius: 23,
-                                            backgroundColor: lightPinkBg,
+                                            backgroundColor: cardSurface,
                                             backgroundImage: avatar.isNotEmpty
                                                 ? NetworkImage(avatar)
                                                 : null,
@@ -644,7 +634,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                                                 ? Text(
                                                     name.isNotEmpty ? name[0].toUpperCase() : 'S',
                                                     style: const TextStyle(
-                                                      color: primaryPink,
+                                                      color: brandPrimary,
                                                       fontWeight: FontWeight.bold,
                                                       fontSize: 18,
                                                     ),
@@ -754,7 +744,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                                             height: 34,
                                             child: ElevatedButton(
                                               style: ElevatedButton.styleFrom(
-                                                backgroundColor: isFollowing ? cardBorder : primaryPink,
+                                                backgroundColor: isFollowing ? cardBorder : brandPrimary,
                                                 foregroundColor: isFollowing ? textDark : Colors.white,
                                                 elevation: 0,
                                                 shape: RoundedRectangleBorder(
@@ -792,7 +782,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                                             height: 34,
                                             width: 34,
                                             decoration: BoxDecoration(
-                                              color: lightPinkBg,
+                                              color: cardSurface,
                                               borderRadius: BorderRadius.circular(12),
                                             ),
                                             child: IconButton(
@@ -800,7 +790,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                                               icon: const Icon(
                                                 Icons.chat_bubble_outline_rounded,
                                                 size: 16,
-                                                color: primaryPink,
+                                                color: brandPrimary,
                                               ),
                                               onPressed: () => Navigator.push(
                                                 context,
@@ -880,8 +870,8 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
         label = "TEACHER";
         break;
       default:
-        bg = primaryPink.withOpacity(0.12);
-        fg = primaryPink;
+        bg = brandPrimary.withOpacity(0.12);
+        fg = brandPrimary;
         label = "STUDENT";
         break;
     }
@@ -918,12 +908,12 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? primaryPink : cardBorder.withOpacity(0.8),
+          color: isSelected ? brandPrimary : cardBorder.withOpacity(0.8),
           borderRadius: BorderRadius.circular(16),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: primaryPink.withOpacity(0.3),
+                    color: brandPrimary.withOpacity(0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -979,7 +969,7 @@ class AcademyLoadingOverlay extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const CircularProgressIndicator(
-                  color: Color(0xFFF494AC),
+                  color: Color(0xFF6366F1),
                   strokeWidth: 3,
                 ),
                 const SizedBox(height: 20),

@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/cloudflare_storage_service.dart';
 import '../../../core/services/media_processing_service.dart';
 import '../../../core/utils/app_media_picker.dart';
+import '../../../core/utils/text_direction_helper.dart';
 
 class CreatePostScreen extends StatefulWidget {
   final VoidCallback? onPostSuccess;
@@ -28,20 +29,34 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   final TextEditingController _contentController = TextEditingController();
   final TextEditingController _tagsController = TextEditingController();
 
+  bool? _manualRtlOverride;
+
+  bool get _isTitleRtl {
+    if (_manualRtlOverride != null) return _manualRtlOverride!;
+    return TextDirectionHelper.isRtl(_titleController.text);
+  }
+
+  bool get _isContentRtl {
+    if (_manualRtlOverride != null) return _manualRtlOverride!;
+    return TextDirectionHelper.isRtl(_contentController.text);
+  }
+
   String selectedMood = "🚀 Excited";
   final List<String> moods = ["🚀 Excited", "🌟 Explore", "💡 Learning", "📊 Analysis", "🔥 Motivated", "📢 Announcement"];
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color surfaceWhite = Color(0xFFF8F9FE);
+  static const Color textDark = Color(0xFF1E293B);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   @override
   void initState() {
     super.initState();
     _fetchCurrentUserProfile();
+    _titleController.addListener(() => setState(() {}));
+    _contentController.addListener(() => setState(() {}));
   }
 
   @override
@@ -158,7 +173,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   Widget build(BuildContext context) {
     String authorName = "Academy Member";
     String roleLabel = "Public Post 🌍";
-    Color roleColor = primaryPink;
+    Color roleColor = brandPrimary;
     
     if (userProfile != null) {
       authorName = "${userProfile!['first_name'] ?? ''} ${userProfile!['last_name'] ?? ''}".trim();
@@ -174,10 +189,20 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     }
     String avatarUrl = userProfile?['avatar_url'] ?? '';
 
-    return AcademyLoadingOverlay(
-      isLoading: isPosting,
-      message: "PUBLISHING POST...",
-      child: Scaffold(
+    return PopScope(
+      canPop: widget.onCancel == null && Navigator.canPop(context),
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (widget.onCancel != null) {
+          widget.onCancel!();
+        } else if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
+      },
+      child: AcademyLoadingOverlay(
+        isLoading: isPosting,
+        message: "PUBLISHING POST...",
+        child: Scaffold(
         backgroundColor: surfaceWhite,
         appBar: AppBar(
           backgroundColor: surfaceWhite,
@@ -201,10 +226,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: primaryPink,
+                  backgroundColor: brandPrimary,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  shadowColor: primaryPink.withOpacity(0.4),
+                  shadowColor: brandPrimary.withOpacity(0.4),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                 ),
@@ -215,13 +240,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           ],
         ),
         body: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [const Color(0xFFFFF0F5).withOpacity(0.4), surfaceWhite],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-            ),
-          ),
+          color: surfaceWhite,
           child: SafeArea(
             child: Center(
               child: ConstrainedBox(
@@ -248,10 +267,10 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                 children: [
                                   CircleAvatar(
                                     radius: 26,
-                                    backgroundColor: lightPinkBg,
+                                    backgroundColor: cardSurface,
                                     backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
                                     child: avatarUrl.isEmpty
-                                        ? Text(authorName.isNotEmpty ? authorName[0] : 'U', style: const TextStyle(color: primaryPink, fontWeight: FontWeight.bold, fontSize: 18))
+                                        ? Text(authorName.isNotEmpty ? authorName[0] : 'U', style: const TextStyle(color: brandPrimary, fontWeight: FontWeight.bold, fontSize: 18))
                                         : null,
                                   ),
                                   const SizedBox(width: 14),
@@ -286,7 +305,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                     return ChoiceChip(
                                       label: Text(m, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: isSelected ? Colors.white : textDark)),
                                       selected: isSelected,
-                                      selectedColor: primaryPink,
+                                      selectedColor: brandPrimary,
                                       backgroundColor: cardBorder,
                                       onSelected: (selected) => setState(() => selectedMood = m),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -301,11 +320,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                               // فیلد عنوان با کرسرصورتی و متن تیره
                               TextField(
                                 controller: _titleController,
-                                cursorColor: primaryPink,
+                                cursorColor: brandPrimary,
+                                textDirection: _isTitleRtl ? TextDirection.rtl : TextDirection.ltr,
+                                textAlign: _isTitleRtl ? TextAlign.right : TextAlign.left,
                                 style: const TextStyle(color: textDark, fontSize: 18, fontWeight: FontWeight.w900),
-                                decoration: const InputDecoration(
-                                  hintText: "Give your post a catching title...",
-                                  hintStyle: TextStyle(color: textGrey, fontSize: 18, fontWeight: FontWeight.w600),
+                                decoration: InputDecoration(
+                                  hintText: _isTitleRtl ? "عنوان جذاب برای پست خود بنویسید..." : "Give your post a catching title...",
+                                  hintStyle: const TextStyle(color: textGrey, fontSize: 18, fontWeight: FontWeight.w600),
                                   border: InputBorder.none,
                                   isDense: true,
                                 ),
@@ -315,13 +336,15 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                               // فیلد متن اصلی با کرسر صورتی و متن خوانا
                               TextField(
                                 controller: _contentController,
-                                cursorColor: primaryPink,
+                                cursorColor: brandPrimary,
                                 maxLines: null,
                                 minLines: 6,
+                                textDirection: _isContentRtl ? TextDirection.rtl : TextDirection.ltr,
+                                textAlign: _isContentRtl ? TextAlign.right : TextAlign.left,
                                 style: const TextStyle(color: textDark, fontSize: 14, fontWeight: FontWeight.w500, height: 1.6),
-                                decoration: const InputDecoration(
-                                  hintText: "What's on your mind? Share trading setups, ideas, or questions with the academy...",
-                                  hintStyle: TextStyle(color: textGrey, fontSize: 14, height: 1.6),
+                                decoration: InputDecoration(
+                                  hintText: _isContentRtl ? "در چه فکری هستید؟ تحلیل‌ها، ایده‌ها یا سوالات خود را بنویسید..." : "What's on your mind? Share trading setups, ideas, or questions with the academy...",
+                                  hintStyle: const TextStyle(color: textGrey, fontSize: 14, height: 1.6),
                                   border: InputBorder.none,
                                 ),
                               ),
@@ -392,19 +415,19 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                             child: Container(
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                               decoration: BoxDecoration(
-                                color: lightPinkBg,
+                                color: cardSurface,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: primaryPink.withOpacity(0.2), width: 1.2),
+                                border: Border.all(color: brandPrimary.withOpacity(0.2), width: 1.2),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.add_photo_alternate_rounded, color: primaryPink, size: 22),
+                                  const Icon(Icons.add_photo_alternate_rounded, color: brandPrimary, size: 22),
                                   const SizedBox(width: 8),
                                   Text(
                                     _selectedImageFile != null ? "Change Image" : "Add Image (File)",
                                     style: const TextStyle(
-                                      color: primaryPink,
+                                      color: brandPrimary,
                                       fontSize: 13,
                                       fontWeight: FontWeight.w900,
                                     ),
@@ -413,22 +436,55 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                               ),
                             ),
                           ),
-                          // دکمه تگ‌های آکادمی
-                          IconButton(
-                            icon: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEFF6FF),
-                                borderRadius: BorderRadius.circular(12),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // دکمه تغییر جهت متن (RTL / LTR)
+                              IconButton(
+                                icon: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: (_manualRtlOverride ?? _isContentRtl)
+                                        ? brandPrimary.withOpacity(0.15)
+                                        : const Color(0xFFEFF6FF),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Icon(
+                                    (_manualRtlOverride ?? _isContentRtl)
+                                        ? Icons.format_textdirection_r_to_l_rounded
+                                        : Icons.format_textdirection_l_to_r_rounded,
+                                    color: (_manualRtlOverride ?? _isContentRtl)
+                                        ? brandPrimary
+                                        : Colors.blueAccent,
+                                    size: 22,
+                                  ),
+                                ),
+                                onPressed: () {
+                                  setState(() {
+                                    final current = _manualRtlOverride ?? _isContentRtl;
+                                    _manualRtlOverride = !current;
+                                  });
+                                },
+                                tooltip: "تغییر جهت متن (راست‌چین / چپ‌چین)",
                               ),
-                              child: const Icon(Icons.tag_rounded, color: Colors.blueAccent, size: 22),
-                            ),
-                            onPressed: () {
-                              if (!_contentController.text.contains("#SafiAcademy")) {
-                                _contentController.text += " #SafiAcademy #Trading ";
-                              }
-                            },
-                            tooltip: "Add Tags",
+                              // دکمه تگ‌های آکادمی
+                              IconButton(
+                                icon: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFEFF6FF),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: const Icon(Icons.tag_rounded, color: Colors.blueAccent, size: 22),
+                                ),
+                                onPressed: () {
+                                  if (!_contentController.text.contains("#SafiAcademy")) {
+                                    _contentController.text += " #SafiAcademy #Trading ";
+                                  }
+                                },
+                                tooltip: "Add Tags",
+                              ),
+                            ],
                           ),
                         ],
                       ),
@@ -440,8 +496,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 class AcademyLoadingOverlay extends StatelessWidget {
@@ -463,7 +520,7 @@ class AcademyLoadingOverlay extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const CircularProgressIndicator(color: Color(0xFFF494AC), strokeWidth: 3),
+                const CircularProgressIndicator(color: Color(0xFF6366F1), strokeWidth: 3),
                 const SizedBox(height: 20),
                 Text(
                   message,

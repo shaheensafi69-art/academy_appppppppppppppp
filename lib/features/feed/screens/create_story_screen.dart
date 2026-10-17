@@ -30,12 +30,12 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
     "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=800&q=80",
   ];
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color surfaceWhite = Color(0xFFF8F9FE);
+  static const Color textDark = Color(0xFF1E293B);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   @override
   void dispose() {
@@ -168,7 +168,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
             padding: const EdgeInsets.only(right: 12),
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryPink,
+                backgroundColor: brandPrimary,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
@@ -207,13 +207,13 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: lightPinkBg.withValues(alpha: 0.6),
+                color: cardSurface.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: primaryPink.withValues(alpha: 0.2)),
+                border: Border.all(color: brandPrimary.withValues(alpha: 0.2)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.timer_outlined, color: primaryPink, size: 24),
+                  const Icon(Icons.timer_outlined, color: brandPrimary, size: 24),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -247,7 +247,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                   child: ChoiceChip(
                     label: const Center(child: Text("📷 Image")),
                     selected: mediaType == 'image',
-                    selectedColor: primaryPink,
+                    selectedColor: brandPrimary,
                     labelStyle: TextStyle(
                       color: mediaType == 'image' ? Colors.white : textDark,
                       fontWeight: FontWeight.bold,
@@ -262,7 +262,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                   child: ChoiceChip(
                     label: const Center(child: Text("🎥 Video")),
                     selected: mediaType == 'video',
-                    selectedColor: primaryPink,
+                    selectedColor: brandPrimary,
                     labelStyle: TextStyle(
                       color: mediaType == 'video' ? Colors.white : textDark,
                       fontWeight: FontWeight.bold,
@@ -285,10 +285,10 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                   horizontal: 16,
                 ),
                 decoration: BoxDecoration(
-                  color: primaryPink.withValues(alpha: 0.08),
+                  color: brandPrimary.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: primaryPink.withValues(alpha: 0.3),
+                    color: brandPrimary.withValues(alpha: 0.3),
                     width: 1.5,
                   ),
                 ),
@@ -298,7 +298,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                       mediaType == 'image'
                           ? Icons.photo_library_rounded
                           : Icons.video_library_rounded,
-                      color: primaryPink,
+                      color: brandPrimary,
                       size: 24,
                     ),
                     const SizedBox(width: 12),
@@ -310,7 +310,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                                   ? context.l10n.mediaUploaded
                                   : context.l10n.chooseMediaFromGallery),
                         style: const TextStyle(
-                          color: primaryPink,
+                          color: brandPrimary,
                           fontWeight: FontWeight.bold,
                           fontSize: 13,
                         ),
@@ -321,7 +321,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
-                          color: primaryPink,
+                          color: brandPrimary,
                           strokeWidth: 2,
                         ),
                       ),
@@ -355,7 +355,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: primaryPink, width: 1.5),
+                  borderSide: const BorderSide(color: brandPrimary, width: 1.5),
                 ),
               ),
             ),
@@ -394,7 +394,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                         ),
                         border: Border.all(
                           color: _mediaUrlController.text == url
-                              ? primaryPink
+                              ? brandPrimary
                               : Colors.transparent,
                           width: 2,
                         ),
@@ -431,7 +431,7 @@ class _CreateStoryScreenState extends State<CreateStoryScreen> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: primaryPink, width: 1.5),
+                  borderSide: const BorderSide(color: brandPrimary, width: 1.5),
                 ),
               ),
             ),

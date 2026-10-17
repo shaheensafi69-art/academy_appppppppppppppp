@@ -13,7 +13,7 @@ class AuthRequiredModal extends StatelessWidget {
     this.customMessage,
   });
 
-  static const Color primaryPink = Color(0xFFF494AC);
+  static const Color primaryPink = Color(0xFF6366F1);
   static const Color lightPinkBg = Color(0xFFFAF4F6);
   static const Color surfaceWhite = Colors.white;
   static const Color textDark = Color(0xFF111827);

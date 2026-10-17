@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/widgets/auth_required_modal.dart';
 import '../../../core/widgets/fast_cached_image.dart';
+import '../../../core/utils/text_direction_helper.dart';
 
 /// Modular, high-performance comments modal sheet for Feed Posts.
 class FeedCommentsSheet extends StatefulWidget {
@@ -46,7 +47,7 @@ class _FeedCommentsSheetState extends State<FeedCommentsSheet> {
   String? replyingToCommentId;
   String? replyingToName;
 
-  static const Color primaryPink = Color(0xFFF494AC);
+  static const Color brandPrimary = Color(0xFF6366F1);
 
   @override
   void initState() {
@@ -262,6 +263,12 @@ class _FeedCommentsSheetState extends State<FeedCommentsSheet> {
                           const SizedBox(height: 4),
                           Text(
                             c['comment_text'] ?? '',
+                            textDirection: TextDirectionHelper.getDirection(
+                              c['comment_text']?.toString(),
+                            ),
+                            textAlign: TextDirectionHelper.getAlign(
+                              c['comment_text']?.toString(),
+                            ),
                             style: const TextStyle(
                               fontSize: 13,
                               color: Color(0xFF374151),
@@ -291,7 +298,7 @@ class _FeedCommentsSheetState extends State<FeedCommentsSheet> {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
-                              color: primaryPink,
+                              color: brandPrimary,
                             ),
                           ),
                         ),
@@ -343,7 +350,7 @@ class _FeedCommentsSheetState extends State<FeedCommentsSheet> {
           Expanded(
             child: isLoading
                 ? const Center(
-                    child: CircularProgressIndicator(color: primaryPink),
+                    child: CircularProgressIndicator(color: brandPrimary),
                   )
                 : comments.isEmpty
                 ? const Center(
@@ -395,7 +402,7 @@ class _FeedCommentsSheetState extends State<FeedCommentsSheet> {
                           "Replying to $replyingToName",
                           style: const TextStyle(
                             fontSize: 12,
-                            color: primaryPink,
+                            color: brandPrimary,
                             fontWeight: FontWeight.w900,
                           ),
                         ),
@@ -416,7 +423,14 @@ class _FeedCommentsSheetState extends State<FeedCommentsSheet> {
                       child: TextField(
                         controller: _commentController,
                         focusNode: _commentFocusNode,
-                        cursorColor: primaryPink,
+                        cursorColor: brandPrimary,
+                        textDirection: TextDirectionHelper.getDirection(
+                          _commentController.text,
+                        ),
+                        textAlign: TextDirectionHelper.getAlign(
+                          _commentController.text,
+                        ),
+                        onChanged: (_) => setState(() {}),
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
@@ -431,7 +445,7 @@ class _FeedCommentsSheetState extends State<FeedCommentsSheet> {
                             fontSize: 13,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF3F4F6),
+                          fillColor: const Color(0x336366F1),
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 12,
@@ -446,7 +460,7 @@ class _FeedCommentsSheetState extends State<FeedCommentsSheet> {
                     const SizedBox(width: 12),
                     Container(
                       decoration: const BoxDecoration(
-                        color: primaryPink,
+                        color: brandPrimary,
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(

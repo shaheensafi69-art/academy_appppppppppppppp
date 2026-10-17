@@ -25,9 +25,9 @@ class FeedStoriesTray extends StatelessWidget {
   final List<ActiveFriendStory> activeFriendStories;
   final VoidCallback onStoryCreated;
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color surfaceWhite = Color(0xFFFFFFFF);
+  static const Color textDark = Color(0xFF1E293B);
 
   const FeedStoriesTray({
     super.key,
@@ -38,11 +38,11 @@ class FeedStoriesTray extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 105,
+      height: 84,
       child: ListView(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
         children: [
           // دکمه افزودن استوری
           GestureDetector(
@@ -68,16 +68,16 @@ class FeedStoriesTray extends StatelessWidget {
                         width: 50,
                         height: 50,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFAF4F6),
+                          color: const Color(0xFF161F36),
                           shape: BoxShape.circle,
                           border: Border.all(
-                            color: primaryPink.withOpacity(0.3),
+                            color: brandPrimary.withOpacity(0.3),
                             width: 1.5,
                           ),
                         ),
                         child: const Icon(
                           Icons.camera_alt_outlined,
-                          color: primaryPink,
+                          color: brandPrimary,
                           size: 22,
                         ),
                       ),
@@ -87,7 +87,7 @@ class FeedStoriesTray extends StatelessWidget {
                         child: Container(
                           padding: const EdgeInsets.all(2),
                           decoration: const BoxDecoration(
-                            color: primaryPink,
+                            color: brandPrimary,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -184,7 +184,7 @@ class FeedStoriesTray extends StatelessWidget {
                       padding: const EdgeInsets.all(2.5),
                       decoration: const BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [primaryPink, Color(0xFFFF4081)],
+                          colors: [brandPrimary, Color(0xFFFF4081)],
                         ),
                         shape: BoxShape.circle,
                       ),
@@ -195,7 +195,7 @@ class FeedStoriesTray extends StatelessWidget {
                             ? story.userName[0]
                             : 'U',
                         backgroundColor: surfaceWhite,
-                        textColor: primaryPink,
+                        textColor: brandPrimary,
                       ),
                     ),
                     const SizedBox(height: 4),

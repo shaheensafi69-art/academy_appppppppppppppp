@@ -18,7 +18,7 @@ class SafiAcademyVideoWatermark extends StatelessWidget {
     this.showBorder = true,
   });
 
-  static const Color primaryPink = Color(0xFFF494AC);
+  static const Color primaryPink = Color(0xFF6366F1);
 
   @override
   Widget build(BuildContext context) {
