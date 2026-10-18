@@ -378,61 +378,81 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
         body: Container(
           color: surfaceWhite,
           child: SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              physics: const BouncingScrollPhysics(),
+            child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 800),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // --- هدر مدرن و شیک بدون متن نتورک (Instagram Style Header) ---
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [surfaceWhite, cardSurface.withOpacity(0.6)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: brandPrimary.withOpacity(0.15),
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: brandPrimary.withOpacity(0.06),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
+                constraints: const BoxConstraints(maxWidth: 750),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // --- هدر مدرن و شیک بدون متن نتورک (Instagram Style Header) ---
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [cardSurface, cardSurface.withOpacity(0.8)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
                           ),
-                        ],
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [brandPrimary, Color(0xFFFF85A2)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(18),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: brandPrimary.withOpacity(0.35),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: brandPrimary.withOpacity(0.15),
+                            width: 1.5,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: brandPrimary.withOpacity(0.06),
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            if (Navigator.canPop(context)) ...[
+                              GestureDetector(
+                                onTap: () => Navigator.pop(context),
+                                child: Container(
+                                  padding: const EdgeInsets.all(10),
+                                  margin: const EdgeInsetsDirectional.only(end: 12),
+                                  decoration: BoxDecoration(
+                                    color: surfaceWhite,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: cardBorder),
+                                  ),
+                                  child: const Icon(
+                                    Icons.arrow_back_ios_new_rounded,
+                                    color: brandPrimary,
+                                    size: 18,
+                                  ),
                                 ),
-                              ],
+                              ),
+                            ],
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [brandPrimary, Color(0xFFFF85A2)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: brandPrimary.withOpacity(0.35),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: const Icon(
+                                Icons.explore_rounded,
+                                color: Colors.white,
+                                size: 26,
+                              ),
                             ),
-                            child: const Icon(
-                              Icons.explore_rounded,
-                              color: Colors.white,
-                              size: 26,
-                            ),
-                          ),
                           const SizedBox(width: 16),
                           Expanded(
                             child: Column(
@@ -583,7 +603,7 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
                               return Container(
                                 padding: const EdgeInsets.all(14),
                                 decoration: BoxDecoration(
-                                  color: surfaceWhite,
+                                  color: cardSurface,
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
                                     color: cardBorder,
@@ -849,7 +869,8 @@ class _FriendsViewerScreenState extends State<FriendsViewerScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildRoleBadge(String role) {

@@ -15,12 +15,16 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
   bool _isLoading = true;
   List<ActivityLogEntry> _logs = [];
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
+  // Modern Coursee / Safi Academy Design System Palette
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color brandAccent = Color(0xFF4F46E5);
+  static const Color bgLight = Color(0xFFF8F9FE);
   static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
+  static const Color textDark = Color(0xFF0F172A);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
+  static const Color emeraldGreen = Color(0xFF10B981);
+  static const Color dangerRed = Color(0xFFEF4444);
 
   @override
   void initState() {
@@ -58,11 +62,16 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
 
   IconData _getDeviceIcon(String model, String os) {
     final lower = (model + os).toLowerCase();
-    if (lower.contains('iphone') || lower.contains('android') || lower.contains('samsung') || lower.contains('xiaomi')) {
+    if (lower.contains('iphone') ||
+        lower.contains('android') ||
+        lower.contains('samsung') ||
+        lower.contains('xiaomi')) {
       return Icons.phone_iphone_rounded;
     } else if (lower.contains('ipad') || lower.contains('tablet')) {
       return Icons.tablet_mac_rounded;
-    } else if (lower.contains('mac') || lower.contains('windows') || lower.contains('pc')) {
+    } else if (lower.contains('mac') ||
+        lower.contains('windows') ||
+        lower.contains('pc')) {
       return Icons.laptop_mac_rounded;
     }
     return Icons.devices_rounded;
@@ -74,7 +83,7 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
     final pastSessions = _logs.where((l) => !l.isCurrent).toList();
 
     return Scaffold(
-      backgroundColor: surfaceWhite,
+      backgroundColor: bgLight,
       appBar: AppBar(
         backgroundColor: surfaceWhite,
         elevation: 0,
@@ -85,171 +94,273 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
             color: textDark,
             fontSize: 16,
             fontWeight: FontWeight.w900,
+            letterSpacing: -0.3,
           ),
         ),
-        iconTheme: const IconThemeData(color: textDark),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: textDark, size: 18),
+          onPressed: () => Navigator.pop(context),
+        ),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: textGrey),
-            tooltip: context.l10n.refresh,
-            onPressed: () => _loadLogs(forceSync: true),
+          Container(
+            margin: const EdgeInsets.only(right: 14),
+            child: IconButton(
+              icon: const Icon(Icons.refresh_rounded, color: brandPrimary, size: 22),
+              tooltip: context.l10n.refresh,
+              onPressed: () => _loadLogs(forceSync: true),
+            ),
           ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(color: cardBorder, height: 1),
+        ),
       ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: primaryPink))
-          : RefreshIndicator(
-              color: primaryPink,
-              onRefresh: () => _loadLogs(forceSync: true),
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // ================= بنر معرفی لاگ =================
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: lightPinkBg,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: primaryPink.withValues(alpha: 0.25), width: 1.5),
-                      ),
-                      child: Row(
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              const Color(0xFFEEF2FF).withValues(alpha: 0.6),
+              bgLight,
+              surfaceWhite,
+            ],
+          ),
+        ),
+        child: _isLoading
+            ? const Center(
+                child: CircularProgressIndicator(color: brandPrimary, strokeWidth: 2.5),
+              )
+            : RefreshIndicator(
+                color: brandPrimary,
+                backgroundColor: surfaceWhite,
+                onRefresh: () => _loadLogs(forceSync: true),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(
+                    parent: BouncingScrollPhysics(),
+                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 680),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // ================= بنر معرفی لاگ امنیت =================
                           Container(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.all(20),
                             decoration: BoxDecoration(
-                              color: surfaceWhite,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: primaryPink.withValues(alpha: 0.3)),
+                              gradient: LinearGradient(
+                                colors: [
+                                  brandPrimary.withValues(alpha: 0.08),
+                                  brandAccent.withValues(alpha: 0.04),
+                                ],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                color: brandPrimary.withValues(alpha: 0.22),
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: brandPrimary.withValues(alpha: 0.04),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
                             ),
-                            child: const Icon(Icons.security_rounded, color: primaryPink, size: 24),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
                               children: [
-                                Text(
-                                  context.l10n.loginActivity,
-                                  style: const TextStyle(
-                                    color: textDark,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w900,
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      colors: [brandPrimary, brandAccent],
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                    ),
+                                    borderRadius: BorderRadius.circular(16),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: brandPrimary.withValues(alpha: 0.3),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.shield_rounded,
+                                    color: Colors.white,
+                                    size: 24,
                                   ),
                                 ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  context.l10n.activeSessions,
-                                  style: const TextStyle(
-                                    color: textGrey,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.3,
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        context.l10n.loginActivity,
+                                        style: const TextStyle(
+                                          color: textDark,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: -0.2,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Text(
+                                        context.l10n.activeSessions,
+                                        style: const TextStyle(
+                                          color: textGrey,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ],
                             ),
                           ),
+                          const SizedBox(height: 24),
+
+                          // ================= نشست فعلی (این گوشی) =================
+                          Row(
+                            children: [
+                              Container(
+                                width: 8,
+                                height: 8,
+                                decoration: BoxDecoration(
+                                  color: emeraldGreen,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: emeraldGreen.withValues(alpha: 0.6),
+                                      blurRadius: 6,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                context.l10n.currentDevice,
+                                style: const TextStyle(
+                                  color: textDark,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+
+                          if (currentSession.isNotEmpty)
+                            _buildSessionCard(currentSession.first, isCurrent: true)
+                          else if (_logs.isNotEmpty)
+                            _buildSessionCard(_logs.first, isCurrent: true),
+
+                          const SizedBox(height: 28),
+
+                          // ================= نشست‌ها و ورودهای قبلی =================
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                "${context.l10n.pastSessions} (${pastSessions.length})",
+                                style: const TextStyle(
+                                  color: textDark,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.2,
+                                ),
+                              ),
+                              if (pastSessions.isNotEmpty)
+                                TextButton.icon(
+                                  icon: const Icon(
+                                    Icons.delete_sweep_rounded,
+                                    color: dangerRed,
+                                    size: 16,
+                                  ),
+                                  label: Text(
+                                    context.l10n.clear,
+                                    style: const TextStyle(
+                                      color: dangerRed,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  onPressed: () async {
+                                    final user = supabase.auth.currentUser;
+                                    if (user != null) {
+                                      await ActivityLogService.instance.clearLogs(user.id);
+                                      _loadLogs();
+                                    }
+                                  },
+                                ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+
+                          if (pastSessions.isEmpty)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: surfaceWhite,
+                                borderRadius: BorderRadius.circular(22),
+                                border: Border.all(color: cardBorder, width: 1.5),
+                              ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(14),
+                                    decoration: BoxDecoration(
+                                      color: brandPrimary.withValues(alpha: 0.08),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.devices_other_rounded,
+                                      color: brandPrimary,
+                                      size: 32,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  Text(
+                                    context.l10n.noOtherActiveSessions,
+                                    style: const TextStyle(
+                                      color: textGrey,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            )
+                          else
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: pastSessions.length,
+                              separatorBuilder: (_, _) => const SizedBox(height: 12),
+                              itemBuilder: (context, index) =>
+                                  _buildSessionCard(pastSessions[index]),
+                            ),
+
+                          const SizedBox(height: 40),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
-
-                    // ================= نشست فعلی (این گوشی) =================
-                    Row(
-                      children: [
-                        Container(
-                          width: 8,
-                          height: 8,
-                          decoration: const BoxDecoration(
-                            color: Colors.green,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          context.l10n.currentDevice,
-                          style: const TextStyle(
-                            color: textDark,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    if (currentSession.isNotEmpty)
-                      _buildSessionCard(currentSession.first, isCurrent: true)
-                    else if (_logs.isNotEmpty)
-                      _buildSessionCard(_logs.first, isCurrent: true),
-
-                    const SizedBox(height: 28),
-
-                    // ================= نشست‌ها و ورودهای قبلی =================
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(
-                          "${context.l10n.pastSessions} (${pastSessions.length})",
-                          style: const TextStyle(
-                            color: textDark,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        if (pastSessions.isNotEmpty)
-                          TextButton(
-                            onPressed: () async {
-                              final user = supabase.auth.currentUser;
-                              if (user != null) {
-                                await ActivityLogService.instance.clearLogs(user.id);
-                                _loadLogs();
-                              }
-                            },
-                            child: Text(
-                              context.l10n.clear,
-                              style: const TextStyle(
-                                color: Colors.redAccent,
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    if (pastSessions.isEmpty)
-                      Container(
-                        padding: const EdgeInsets.all(24),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: surfaceWhite,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: cardBorder, width: 1.5),
-                        ),
-                        child: Text(
-                          context.l10n.noOtherActiveSessions,
-                          style: const TextStyle(color: textGrey, fontSize: 12, fontWeight: FontWeight.bold),
-                        ),
-                      )
-                    else
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: pastSessions.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 10),
-                        itemBuilder: (context, index) => _buildSessionCard(pastSessions[index]),
-                      ),
-
-                    const SizedBox(height: 40),
-                  ],
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 
@@ -262,27 +373,40 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
         color: surfaceWhite,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: isCurrent ? primaryPink.withValues(alpha: 0.4) : cardBorder,
+          color: isCurrent ? brandPrimary.withValues(alpha: 0.35) : cardBorder,
           width: isCurrent ? 1.5 : 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isCurrent ? 0.04 : 0.02),
-            blurRadius: 10,
+            color: isCurrent
+                ? brandPrimary.withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.02),
+            blurRadius: isCurrent ? 16 : 8,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isCurrent ? lightPinkBg : cardBorder,
-              borderRadius: BorderRadius.circular(14),
+              color: isCurrent
+                  ? brandPrimary.withValues(alpha: 0.1)
+                  : cardBorder.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: isCurrent
+                    ? brandPrimary.withValues(alpha: 0.2)
+                    : Colors.transparent,
+              ),
             ),
-            child: Icon(icon, color: isCurrent ? primaryPink : textGrey, size: 22),
+            child: Icon(
+              icon,
+              color: isCurrent ? brandPrimary : textGrey,
+              size: 22,
+            ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -298,6 +422,7 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
                           color: textDark,
                           fontSize: 14,
                           fontWeight: FontWeight.w900,
+                          letterSpacing: -0.2,
                         ),
                       ),
                     ),
@@ -305,40 +430,64 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                          color: Colors.green.withValues(alpha: 0.12),
+                          color: emeraldGreen.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: Colors.green.withValues(alpha: 0.3)),
-                        ),
-                        child: Text(
-                          context.l10n.activeNow,
-                          style: const TextStyle(
-                            color: Colors.green,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w900,
+                          border: Border.all(
+                            color: emeraldGreen.withValues(alpha: 0.3),
                           ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 5,
+                              height: 5,
+                              decoration: const BoxDecoration(
+                                color: emeraldGreen,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              context.l10n.activeNow,
+                              style: const TextStyle(
+                                color: emeraldGreen,
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                   ],
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Icon(Icons.location_on_outlined, color: textGrey, size: 12),
+                    const Icon(Icons.location_on_outlined, color: textGrey, size: 13),
                     const SizedBox(width: 4),
                     Text(
                       entry.location,
-                      style: const TextStyle(color: textGrey, fontSize: 11, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: textGrey,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Row(
                   children: [
-                    const Icon(Icons.access_time_rounded, color: textGrey, size: 12),
+                    const Icon(Icons.access_time_rounded, color: textGrey, size: 13),
                     const SizedBox(width: 4),
                     Text(
                       _formatDateTime(entry.timestamp),
-                      style: const TextStyle(color: textGrey, fontSize: 10, fontWeight: FontWeight.w500),
+                      style: const TextStyle(
+                        color: textGrey,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),
@@ -347,7 +496,7 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
           ),
           if (!isCurrent)
             IconButton(
-              icon: const Icon(Icons.logout_rounded, color: Colors.redAccent, size: 20),
+              icon: const Icon(Icons.logout_rounded, color: dangerRed, size: 20),
               tooltip: "Log out device",
               onPressed: () => _confirmRemoveSession(entry),
             ),
@@ -360,35 +509,51 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: surfaceWhite,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
         title: const Row(
           children: [
-            Icon(Icons.logout_rounded, color: Colors.redAccent, size: 22),
-            SizedBox(width: 8),
+            Icon(Icons.logout_rounded, color: dangerRed, size: 22),
+            SizedBox(width: 10),
             Text(
               "Log Out Device",
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w900,
+                color: textDark,
+              ),
             ),
           ],
         ),
         content: Text(
           "Are you sure you want to log out from ${entry.deviceModel}?\nThis session will be revoked.",
-          style: const TextStyle(fontSize: 13, color: textGrey),
+          style: const TextStyle(fontSize: 13, color: textGrey, height: 1.4),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: Text(context.l10n.cancel, style: const TextStyle(color: textGrey)),
+            child: Text(
+              context.l10n.cancel,
+              style: const TextStyle(
+                color: textGrey,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
+              backgroundColor: dangerRed,
               foregroundColor: Colors.white,
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text("Log Out"),
+            child: const Text(
+              "Log Out",
+              style: TextStyle(fontWeight: FontWeight.w900),
+            ),
           ),
         ],
       ),
@@ -402,7 +567,11 @@ class _ActivityLogScreenState extends State<ActivityLogScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text("${entry.deviceModel} logged out successfully"),
-              backgroundColor: Colors.green,
+              backgroundColor: emeraldGreen,
+              behavior: SnackBarBehavior.floating,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           );
           _loadLogs();

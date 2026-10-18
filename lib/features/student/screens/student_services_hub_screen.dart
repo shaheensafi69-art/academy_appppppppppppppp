@@ -21,11 +21,18 @@ class StudentServicesHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isTablet = screenWidth >= 750;
+    final gridCount = isTablet ? (screenWidth >= 1100 ? 4 : 3) : 2;
+    final cardAspect = isTablet ? 1.55 : 1.45;
 
     return Scaffold(
       backgroundColor: StudentColors.bgDark,
       body: SafeArea(
-        child: CustomScrollView(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: CustomScrollView(
           physics: const BouncingScrollPhysics(),
           slivers: [
             // Top App Bar
@@ -184,10 +191,10 @@ class StudentServicesHubScreen extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               sliver: SliverGrid.count(
-                crossAxisCount: 2,
+                crossAxisCount: gridCount,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 1.45,
+                childAspectRatio: cardAspect,
                 children: [
                   _buildHubTile(
                     title: l10n.assignments,
@@ -249,10 +256,10 @@ class StudentServicesHubScreen extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               sliver: SliverGrid.count(
-                crossAxisCount: 2,
+                crossAxisCount: gridCount,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 1.45,
+                childAspectRatio: cardAspect,
                 children: [
                   _buildHubTile(
                     title: l10n.walletReferral,
@@ -300,10 +307,10 @@ class StudentServicesHubScreen extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               sliver: SliverGrid.count(
-                crossAxisCount: 2,
+                crossAxisCount: gridCount,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 1.45,
+                childAspectRatio: cardAspect,
                 children: [
                   _buildHubTile(
                     title: context.isRtl ? 'فید آکادمی' : 'Academy Feed',
@@ -372,24 +379,24 @@ class StudentServicesHubScreen extends StatelessWidget {
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               sliver: SliverGrid.count(
-                crossAxisCount: 2,
+                crossAxisCount: gridCount,
                 crossAxisSpacing: 10,
                 mainAxisSpacing: 10,
-                childAspectRatio: 1.45,
+                childAspectRatio: cardAspect,
                 children: [
                   _buildHubTile(
                     title: l10n.supportTickets,
-                    subtitle: l10n.supportTickets,
+                    subtitle: context.isRtl ? 'ارتباط با ادمین آکادمی' : 'Contact Administration',
                     icon: Icons.support_agent_rounded,
                     color: Colors.blueAccent,
-                    onTap: () => onNavigateToTab(18),
+                    onTap: () => onNavigateToTab(17),
                   ),
                   _buildHubTile(
-                    title: context.isRtl ? 'گفتگوی زنده با پشتیبانی' : 'Live Support Chat',
-                    subtitle: context.isRtl ? 'پاسخگویی سریع ۲۴ ساعته' : '24/7 Fast Response',
-                    icon: Icons.chat_rounded,
-                    color: Colors.tealAccent,
-                    onTap: () => onNavigateToTab(18),
+                    title: context.isRtl ? 'دستیار هوش مصنوعی' : 'AI Study Assistant',
+                    subtitle: context.isRtl ? 'پاسخگویی هوشمند و رفع اشکال' : 'Smart Gemini Tutor',
+                    icon: Icons.auto_awesome_rounded,
+                    color: const Color(0xFF6C5CE7),
+                    onTap: () => onNavigateToTab(16),
                   ),
                   _buildHubTile(
                     title: AppTranslations.t(context, 'teachWithUs'),
@@ -412,7 +419,7 @@ class StudentServicesHubScreen extends StatelessWidget {
             // Logout Button (Elevated well above floating bottom nav)
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 120),
+                padding: EdgeInsets.fromLTRB(16, 20, 16, isTablet ? 40 : 120),
                 child: SizedBox(
                   width: double.infinity,
                   height: 52,
@@ -436,8 +443,10 @@ class StudentServicesHubScreen extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
+    ),
+  ),
+);
+}
 
   Widget _buildHubTile({
     required String title,

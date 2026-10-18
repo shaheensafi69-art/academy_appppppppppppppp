@@ -60,7 +60,7 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
   final TextEditingController _replyController = TextEditingController();
   final FocusNode _replyFocusNode = FocusNode();
 
-  static const Color brandPrimary = Color(0xFF6366F1);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
 
   @override
   void initState() {
@@ -466,8 +466,11 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
 
     return Scaffold(
       backgroundColor: Colors.black,
-      body: GestureDetector(
-        onTapDown: (details) {
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 500),
+          child: GestureDetector(
+            onTapDown: (details) {
           final width = MediaQuery.of(context).size.width;
           if (details.globalPosition.dx < width * 0.3) {
             _previousStory();
@@ -800,6 +803,8 @@ class _StoryViewerScreenState extends State<StoryViewerScreen>
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

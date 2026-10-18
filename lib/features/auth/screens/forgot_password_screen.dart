@@ -17,13 +17,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   bool _isSuccess = false;
   String? _errorMessage;
 
-  // پالت رنگی هماهنگ با اپلیکیشن
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
+  // Modern Coursee / Safi Academy Design System Palette
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color brandAccent = Color(0xFF4F46E5);
+  static const Color bgLight = Color(0xFFF8F9FE);
   static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFE5E7EB);
+  static const Color textDark = Color(0xFF0F172A);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
+  static const Color inputBg = Color(0xFFF8FAFC);
+  static const Color emeraldGreen = Color(0xFF10B981);
+  static const Color dangerRed = Color(0xFFEF4444);
 
   @override
   void dispose() {
@@ -53,7 +57,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     } on AuthException catch (e) {
       if (mounted) {
         setState(() {
-          // اگر ارور SMTP بدهد، پیام تمیزتری نشان می‌دهیم
           if (e.message.contains('Error sending recovery email')) {
             _errorMessage = 'Server email configuration error. Please contact support.';
           } else {
@@ -79,16 +82,16 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: surfaceWhite,
+      backgroundColor: bgLight,
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
               surfaceWhite,
-              lightPinkBg.withOpacity(0.35),
-              surfaceWhite,
+              bgLight,
+              Color(0xFFEDE9FE),
             ],
           ),
         ),
@@ -103,78 +106,78 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                    // دکمه برگشت
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: surfaceWhite,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: cardBorder),
-                          boxShadow: [
-                            BoxShadow(
-                              color: textDark.withOpacity(0.04),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          color: textDark,
-                          size: 18,
-                        ),
-                      ),
-                    ),
-                    
-                    const Spacer(),
-
-                    // فرم اصلی
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 400),
+                      // دکمه برگشت مدرن
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
                         child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(32),
+                          padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
                             color: surfaceWhite,
-                            borderRadius: BorderRadius.circular(32),
-                            border: Border.all(color: cardBorder, width: 1.5),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: cardBorder),
                             boxShadow: [
                               BoxShadow(
-                                color: primaryPink.withOpacity(0.06),
-                                blurRadius: 24,
-                                offset: const Offset(0, 10),
+                                color: brandPrimary.withValues(alpha: 0.06),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
                               ),
                             ],
                           ),
-                          child: _isSuccess ? _buildSuccessState() : _buildFormState(),
+                          child: const Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            color: textDark,
+                            size: 18,
+                          ),
                         ),
                       ),
-                    ),
+                      
+                      const Spacer(),
 
-                    const Spacer(flex: 2),
-
-                    // پاورقی امنیت
-                    Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.security_rounded, color: primaryPink, size: 16),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Secured by Safi Ecosystem',
-                            style: TextStyle(
-                              color: textGrey.withOpacity(0.8),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                      // فرم اصلی
+                      Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 440),
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.all(32),
+                            decoration: BoxDecoration(
+                              color: surfaceWhite,
+                              borderRadius: BorderRadius.circular(32),
+                              border: Border.all(color: cardBorder, width: 1.2),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: brandPrimary.withValues(alpha: 0.08),
+                                  blurRadius: 28,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
                             ),
+                            child: _isSuccess ? _buildSuccessState() : _buildFormState(),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 20),
+
+                      const Spacer(flex: 2),
+
+                      // پاورقی امنیت
+                      Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.security_rounded, color: brandPrimary, size: 16),
+                            const SizedBox(width: 8),
+                            const Text(
+                              'Secured by Safi Ecosystem',
+                              style: TextStyle(
+                                color: textGrey,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 20),
                     ],
                   ),
                 ),
@@ -198,11 +201,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: lightPinkBg,
+              color: brandPrimary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: primaryPink.withOpacity(0.2)),
+              border: Border.all(color: brandPrimary.withValues(alpha: 0.2)),
             ),
-            child: const Icon(Icons.vpn_key_rounded, color: primaryPink, size: 32),
+            child: const Icon(Icons.vpn_key_rounded, color: brandPrimary, size: 32),
           ),
           const SizedBox(height: 24),
           
@@ -210,7 +213,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             context.l10n.resetPassword,
             style: const TextStyle(
               color: textDark,
-              fontSize: 26,
+              fontSize: 24,
               fontWeight: FontWeight.w900,
               letterSpacing: -0.5,
             ),
@@ -226,7 +229,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
 
           // فیلد ایمیل
           Text(
@@ -242,14 +245,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           TextFormField(
             controller: _emailController,
             keyboardType: TextInputType.emailAddress,
-            cursorColor: primaryPink,
+            cursorColor: brandPrimary,
             style: const TextStyle(color: textDark, fontSize: 14, fontWeight: FontWeight.bold),
             decoration: InputDecoration(
               hintText: 'student@example.com',
-              hintStyle: TextStyle(color: textGrey.withOpacity(0.5)),
-              prefixIcon: const Icon(Icons.email_outlined, color: primaryPink, size: 20),
+              hintStyle: TextStyle(color: textGrey.withValues(alpha: 0.5)),
+              prefixIcon: const Icon(Icons.email_outlined, color: brandPrimary, size: 20),
               filled: true,
-              fillColor: cardBorder.withOpacity(0.3),
+              fillColor: inputBg,
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -261,7 +264,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: const BorderSide(color: primaryPink, width: 1.5),
+                borderSide: const BorderSide(color: brandPrimary, width: 1.5),
               ),
             ),
             validator: (value) {
@@ -278,18 +281,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: Colors.redAccent.withOpacity(0.08),
+                color: dangerRed.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.redAccent.withOpacity(0.3)),
+                border: Border.all(color: dangerRed.withValues(alpha: 0.3)),
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.error_outline, color: Colors.redAccent, size: 16),
+                  const Icon(Icons.error_outline, color: dangerRed, size: 16),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       _errorMessage!,
-                      style: const TextStyle(color: Colors.redAccent, fontSize: 11, fontWeight: FontWeight.bold),
+                      style: const TextStyle(color: dangerRed, fontSize: 11, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -297,18 +300,33 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             ),
           ],
 
-          const SizedBox(height: 32),
+          const SizedBox(height: 28),
 
-          // دکمه ارسال
-          SizedBox(
+          // دکمه ارسال با گرادینت برند
+          Container(
             width: double.infinity,
-            height: 52,
+            height: 50,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [brandPrimary, brandAccent],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: brandPrimary.withValues(alpha: 0.35),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
             child: ElevatedButton(
               onPressed: _isLoading ? null : _handleResetPassword,
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryPink,
+                backgroundColor: Colors.transparent,
                 foregroundColor: Colors.white,
-                elevation: 0,
+                shadowColor: Colors.transparent,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
               ),
               child: _isLoading
@@ -322,7 +340,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w900,
-                        letterSpacing: 1.2,
+                        letterSpacing: 0.8,
                       ),
                     ),
             ),
@@ -340,18 +358,18 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           width: 80,
           height: 80,
           decoration: BoxDecoration(
-            color: Colors.green.withOpacity(0.1),
+            color: emeraldGreen.withValues(alpha: 0.1),
             shape: BoxShape.circle,
-            border: Border.all(color: Colors.green.withOpacity(0.3)),
+            border: Border.all(color: emeraldGreen.withValues(alpha: 0.3)),
           ),
-          child: const Icon(Icons.mark_email_read_rounded, color: Colors.green, size: 36),
+          child: const Icon(Icons.mark_email_read_rounded, color: emeraldGreen, size: 36),
         ),
         const SizedBox(height: 24),
         Text(
           context.l10n.checkYourInbox,
           style: const TextStyle(
             color: textDark,
-            fontSize: 24,
+            fontSize: 22,
             fontWeight: FontWeight.w900,
           ),
         ),
@@ -368,25 +386,26 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ),
         const SizedBox(height: 16),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: lightPinkBg.withOpacity(0.5),
-            borderRadius: BorderRadius.circular(8),
+            color: brandPrimary.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: brandPrimary.withValues(alpha: 0.15)),
           ),
           child: Text(
             context.l10n.checkSpamFolder,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: primaryPink,
+              color: brandPrimary,
               fontSize: 11,
               fontWeight: FontWeight.bold,
             ),
           ),
         ),
-        const SizedBox(height: 32),
+        const SizedBox(height: 28),
         SizedBox(
           width: double.infinity,
-          height: 52,
+          height: 48,
           child: OutlinedButton(
             onPressed: () {
               setState(() {
@@ -403,7 +422,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             child: Text(
               context.l10n.retry.toUpperCase(),
               style: const TextStyle(
-                color: textGrey,
+                color: textDark,
                 fontSize: 12,
                 fontWeight: FontWeight.w900,
                 letterSpacing: 1.2,

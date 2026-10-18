@@ -29,13 +29,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   final PageController _pageController = PageController();
   int _currentIndex = 0;
 
-  // پالت رنگی هماهنگ با دیزاین مرجع LearnHub / Safi Academy
-  Color get primaryPink => const Color(0xFF6C5CE7);
-  Color get lightPinkBg => const Color(0xFFF8F9FE);
-  Color get surfaceWhite => const Color(0xFFFFFFFF);
-  Color get textDark => const Color(0xFF1E293B);
-  Color get textGrey => const Color(0xFF64748B);
-  Color get cardBorder => const Color(0xFFE2E8F0);
+  // Modern Coursee / Safi Academy Design System Palette
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color brandAccent = Color(0xFF4F46E5);
+  static const Color bgLight = Color(0xFFF8F9FE);
+  static const Color surfaceWhite = Colors.white;
+  static const Color textDark = Color(0xFF0F172A);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   List<OnboardingItem> _getPages(BuildContext context) => [
     OnboardingItem(
@@ -123,435 +124,461 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
 
     return Scaffold(
       body: Container(
-        // پس‌زمینه گرادینت ملایم مشابه دیزاین مرجع
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              const Color(0xFFFFF0F5),
+              Color(0xFFEDE9FE),
               surfaceWhite,
-              lightPinkBg.withOpacity(0.3),
+              bgLight,
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
         ),
         child: SafeArea(
-          child: Column(
-            children: [
-              // هدر بالای صفحه (برند، انتخاب زبان و دکمه Skip)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 14,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(
-                            color: surfaceWhite,
-                            borderRadius: BorderRadius.circular(12),
-                            boxShadow: [
-                              BoxShadow(
-                                color: primaryPink.withOpacity(0.1),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            Icons.school_rounded,
-                            color: primaryPink,
-                            size: 18,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Text(
-                          "SAFI ACADEMY",
-                          style: TextStyle(
-                            color: textDark,
-                            fontWeight: FontWeight.w900,
-                            fontSize: 12,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-                      ],
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 540),
+              child: Column(
+                children: [
+                  // هدر بالای صفحه (برند، انتخاب زبان و دکمه Skip)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 14,
                     ),
-                    Row(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // دکمه انتخاب زبان با پرچم دایره‌ای زیبا
-                        InkWell(
-                          onTap: () => LanguageSelectorSheet.show(context),
-                          borderRadius: BorderRadius.circular(20),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: surfaceWhite,
-                              borderRadius: BorderRadius.circular(20),
-                              border: Border.all(
-                                color: primaryPink.withOpacity(0.35),
-                                width: 1.2,
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: primaryPink.withOpacity(0.08),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                CircularCountryFlag(
-                                  countryCode: LanguageService
-                                      .instance.currentLanguage.countryCode,
-                                  size: 16,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  LanguageService
-                                      .instance.currentLanguage.code
-                                      .toUpperCase(),
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w900,
-                                    color: textDark,
-                                  ),
-                                ),
-                                const SizedBox(width: 2),
-                                Icon(
-                                  Icons.keyboard_arrow_down_rounded,
-                                  color: textGrey,
-                                  size: 16,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        if (_currentIndex < totalPages - 1)
-                          TextButton(
-                            onPressed: _navigateToGuestFeed,
-                            style: TextButton.styleFrom(foregroundColor: textGrey),
-                            child: Text(
-                              context.l10n.skipToFeed,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              // بدنه اصلی (PageView)
-              Expanded(
-                child: PageView.builder(
-                  controller: _pageController,
-                  itemCount: totalPages,
-                  onPageChanged: (index) {
-                    setState(() => _currentIndex = index);
-                  },
-                  itemBuilder: (context, index) {
-                    if (index == pages.length) {
-                      // صفحه نهایی (Welcome / Login / Register)
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 28.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        Row(
                           children: [
                             Container(
-                              width: 130,
-                              height: 130,
+                              padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: surfaceWhite,
-                                borderRadius: BorderRadius.circular(36),
+                                borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: primaryPink.withOpacity(0.2),
-                                  width: 1.5,
+                                  color: brandPrimary.withValues(alpha: 0.15),
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: primaryPink.withOpacity(0.15),
-                                    blurRadius: 35,
-                                    offset: const Offset(0, 15),
+                                    color: brandPrimary.withValues(alpha: 0.1),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
                                   ),
                                 ],
                               ),
-                              alignment: Alignment.center,
-                              child: Icon(
+                              child: const Icon(
                                 Icons.school_rounded,
-                                size: 64,
-                                color: primaryPink,
+                                color: brandPrimary,
+                                size: 18,
                               ),
                             ),
-                            const SizedBox(height: 36),
-                            Text(
-                              context.l10n.readyToBegin,
+                            const SizedBox(width: 10),
+                            const Text(
+                              "SAFI ACADEMY",
                               style: TextStyle(
                                 color: textDark,
-                                fontSize: 26,
                                 fontWeight: FontWeight.w900,
-                                letterSpacing: -0.5,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              context.l10n.readyToBeginDesc,
-                              style: TextStyle(
-                                color: textGrey,
                                 fontSize: 13,
-                                height: 1.6,
-                                fontWeight: FontWeight.w500,
+                                letterSpacing: 1.2,
                               ),
-                              textAlign: TextAlign.center,
                             ),
                           ],
                         ),
-                      );
-                    }
-
-                    // صفحات اسلایدر میانی
-                    final item = pages[index];
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 28.0),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Container(
-                                width: 220,
-                                height: 220,
+                        Row(
+                          children: [
+                            // دکمه انتخاب زبان با پرچم دایره‌ای
+                            InkWell(
+                              onTap: () => LanguageSelectorSheet.show(context),
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 5,
+                                ),
                                 decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
+                                  color: surfaceWhite,
+                                  borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: primaryPink.withOpacity(0.15),
-                                    width: 1.5,
+                                    color: brandPrimary.withValues(alpha: 0.25),
+                                    width: 1.2,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: brandPrimary.withValues(alpha: 0.06),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CircularCountryFlag(
+                                      countryCode: LanguageService
+                                          .instance.currentLanguage.countryCode,
+                                      size: 16,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      LanguageService
+                                          .instance.currentLanguage.code
+                                          .toUpperCase(),
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w900,
+                                        color: textDark,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 2),
+                                    const Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      color: textGrey,
+                                      size: 16,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            if (_currentIndex < totalPages - 1) ...[
+                              const SizedBox(width: 6),
+                              TextButton(
+                                onPressed: _navigateToGuestFeed,
+                                style: TextButton.styleFrom(foregroundColor: textGrey),
+                                child: Text(
+                                  context.l10n.skipToFeed,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
-                              Container(
-                                width: 175,
-                                height: 175,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: primaryPink.withOpacity(0.06),
-                                ),
-                              ),
-                              Container(
-                                width: 130,
-                                height: 130,
-                                decoration: BoxDecoration(
-                                  color: surfaceWhite,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: primaryPink.withOpacity(0.2),
-                                      blurRadius: 30,
-                                      offset: const Offset(0, 10),
+                            ],
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  // بدنه اصلی (PageView)
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _pageController,
+                      itemCount: totalPages,
+                      onPageChanged: (index) {
+                        setState(() => _currentIndex = index);
+                      },
+                      itemBuilder: (context, index) {
+                        if (index == pages.length) {
+                          // صفحه نهایی (Welcome / Login / Register)
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 28.0),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Container(
+                                  width: 120,
+                                  height: 120,
+                                  decoration: BoxDecoration(
+                                    color: surfaceWhite,
+                                    borderRadius: BorderRadius.circular(32),
+                                    border: Border.all(
+                                      color: brandPrimary.withValues(alpha: 0.2),
+                                      width: 1.5,
                                     ),
-                                  ],
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: brandPrimary.withValues(alpha: 0.15),
+                                        blurRadius: 30,
+                                        offset: const Offset(0, 12),
+                                      ),
+                                    ],
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: const Icon(
+                                    Icons.school_rounded,
+                                    size: 58,
+                                    color: brandPrimary,
+                                  ),
                                 ),
+                                const SizedBox(height: 32),
+                                Text(
+                                  context.l10n.readyToBegin,
+                                  style: const TextStyle(
+                                    color: textDark,
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w900,
+                                    letterSpacing: -0.5,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const SizedBox(height: 10),
+                                Text(
+                                  context.l10n.readyToBeginDesc,
+                                  style: const TextStyle(
+                                    color: textGrey,
+                                    fontSize: 13,
+                                    height: 1.6,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ],
+                            ),
+                          );
+                        }
+
+                        // صفحات اسلایدر میانی
+                        final item = pages[index];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 28.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Stack(
                                 alignment: Alignment.center,
-                                child: Icon(
-                                  item.iconData,
-                                  size: 58,
-                                  color: primaryPink,
+                                children: [
+                                  Container(
+                                    width: 200,
+                                    height: 200,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: brandPrimary.withValues(alpha: 0.12),
+                                        width: 1.5,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 160,
+                                    height: 160,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: brandPrimary.withValues(alpha: 0.06),
+                                    ),
+                                  ),
+                                  Container(
+                                    width: 120,
+                                    height: 120,
+                                    decoration: BoxDecoration(
+                                      color: surfaceWhite,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: brandPrimary.withValues(alpha: 0.18),
+                                          blurRadius: 28,
+                                          offset: const Offset(0, 8),
+                                        ),
+                                      ],
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Icon(
+                                      item.iconData,
+                                      size: 52,
+                                      color: brandPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 36),
+                              Text(
+                                item.title,
+                                style: const TextStyle(
+                                  color: textDark,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: -0.5,
                                 ),
+                                textAlign: TextAlign.center,
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                item.subtitle,
+                                style: const TextStyle(
+                                  color: textGrey,
+                                  fontSize: 13,
+                                  height: 1.6,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                                textAlign: TextAlign.center,
                               ),
                             ],
                           ),
-                          const SizedBox(height: 44),
-                          Text(
-                            item.title,
-                            style: TextStyle(
-                              color: textDark,
-                              fontSize: 24,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: -0.5,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          const SizedBox(height: 14),
-                          Text(
-                            item.subtitle,
-                            style: TextStyle(
-                              color: textGrey,
-                              fontSize: 13,
-                              height: 1.6,
-                              fontWeight: FontWeight.w500,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              // فوتر پایین صفحه (نشانگرها و دکمه‌ها)
-              Padding(
-                padding: const EdgeInsets.all(28.0),
-                child: Column(
-                  children: [
-                    // نشانگرهای صفحات (Dots Indicator)
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(
-                        totalPages,
-                        (index) => AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          margin: const EdgeInsets.symmetric(horizontal: 4),
-                          width: _currentIndex == index ? 28 : 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            color: _currentIndex == index
-                                ? primaryPink
-                                : cardBorder,
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                        ),
-                      ),
+                        );
+                      },
                     ),
-                    const SizedBox(height: 32),
+                  ),
 
-                    // دکمه‌های صفحه آخر یا دکمه Continue مراحل
-                    if (_currentIndex == totalPages - 1) ...[
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryPink,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            shadowColor: primaryPink.withOpacity(0.4),
-                          ),
-                          onPressed: _navigateToLogin,
-                          child: Text(
-                            context.l10n.loginToAccount,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: OutlinedButton(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: primaryPink,
-                            side: BorderSide(
-                              color: primaryPink,
-                              width: 1.5,
-                            ),
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                          ),
-                          onPressed: _navigateToRegister,
-                          child: Text(
-                            context.l10n.createNewAccount,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.8,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 12),
-                      SizedBox(
-                        width: double.infinity,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: lightPinkBg,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: primaryPink.withOpacity(0.4),
-                              width: 1.5,
-                            ),
-                          ),
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              onTap: _navigateToGuestFeed,
-                              borderRadius: BorderRadius.circular(16),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.explore_rounded,
-                                      color: primaryPink,
-                                      size: 18,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      context.l10n.exploreFeedAsGuest,
-                                      style: TextStyle(
-                                        color: textDark,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w900,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                  // فوتر پایین صفحه (نشانگرها و دکمه‌ها)
+                  Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: Column(
+                      children: [
+                        // نشانگرهای صفحات (Dots Indicator)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(
+                            totalPages,
+                            (index) => AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              width: _currentIndex == index ? 28 : 8,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: _currentIndex == index
+                                    ? brandPrimary
+                                    : cardBorder,
+                                borderRadius: BorderRadius.circular(4),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ] else ...[
-                      SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: primaryPink,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(
+                        const SizedBox(height: 24),
+
+                        // دکمه‌های صفحه آخر یا دکمه Continue مراحل
+                        if (_currentIndex == totalPages - 1) ...[
+                          Container(
+                            width: double.infinity,
+                            height: 50,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [brandPrimary, brandAccent],
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                              ),
                               borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: brandPrimary.withValues(alpha: 0.35),
+                                  blurRadius: 14,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                foregroundColor: Colors.white,
+                                shadowColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              onPressed: _navigateToLogin,
+                              child: Text(
+                                context.l10n.loginToAccount,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
                             ),
                           ),
-                          onPressed: () => _onNext(totalPages),
-                          child: Text(
-                            context.l10n.continueText,
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 0.8,
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: brandPrimary,
+                                side: const BorderSide(
+                                  color: brandPrimary,
+                                  width: 1.5,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              onPressed: _navigateToRegister,
+                              child: Text(
+                                context.l10n.createNewAccount,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 48,
+                            child: OutlinedButton.icon(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: textDark,
+                                side: const BorderSide(
+                                  color: cardBorder,
+                                  width: 1.2,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              onPressed: _navigateToGuestFeed,
+                              icon: const Icon(
+                                Icons.explore_rounded,
+                                color: brandPrimary,
+                                size: 18,
+                              ),
+                              label: Text(
+                                context.l10n.exploreFeedAsGuest,
+                                style: const TextStyle(
+                                  color: textDark,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ] else ...[
+                          Container(
+                            width: double.infinity,
+                            height: 50,
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [brandPrimary, brandAccent],
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: brandPrimary.withValues(alpha: 0.3),
+                                  blurRadius: 14,
+                                  offset: const Offset(0, 6),
+                                ),
+                              ],
+                            ),
+                            child: ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                foregroundColor: Colors.white,
+                                shadowColor: Colors.transparent,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              onPressed: () => _onNext(totalPages),
+                              child: Text(
+                                context.l10n.continueText,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),

@@ -573,14 +573,20 @@ Answer in the exact language the user prompts. Strictly answer queries related t
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isTablet = screenWidth >= 750;
+
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(color: backgroundLight),
         child: SafeArea(
           bottom: false,
-          child: Column(
-            children: [
-              // ================= Header (Glassmorphism) =================
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1000),
+              child: Column(
+                children: [
+                  // ================= Header (Glassmorphism) =================
               ClipRRect(
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
@@ -879,7 +885,7 @@ Answer in the exact language the user prompts. Strictly answer queries related t
                               padding: const EdgeInsets.all(14),
                               constraints: BoxConstraints(
                                 maxWidth:
-                                    MediaQuery.of(context).size.width * 0.8,
+                                    isTablet ? 650 : screenWidth * 0.78,
                               ),
                               decoration: BoxDecoration(
                                 color: bubbleBgColor,
@@ -1106,6 +1112,8 @@ Answer in the exact language the user prompts. Strictly answer queries related t
                   ),
                 ),
             ], // Column children
+          ),
+            ),
           ),
         ),
       ), // Container

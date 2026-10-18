@@ -531,6 +531,7 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
     }
 
     final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final isTablet = MediaQuery.of(context).size.width >= 850;
 
     return AcademyLoadingOverlay(
       isLoading: isLoading,
@@ -564,14 +565,186 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
             const SizedBox(width: 8),
           ],
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          physics: const BouncingScrollPhysics(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ================= ۱. بنر پیش‌نمایش ویدیو با دکمه پلی در مرکز (Screen 3) =================
-              Stack(
+        body: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: isTablet ? 24 : 20,
+                vertical: isTablet ? 20 : 12,
+              ),
+              physics: const BouncingScrollPhysics(),
+              child: isTablet
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Left Column (flex: 6): Video, Title, Description, Tabs & Content, Reviews
+                        Expanded(
+                          flex: 6,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildVideoPreview(),
+                              const SizedBox(height: 18),
+                              _buildTitleAndRating(isRtl),
+                              const SizedBox(height: 20),
+                              _buildDescription(),
+                              const SizedBox(height: 20),
+                              _buildTabsHeader(),
+                              const SizedBox(height: 18),
+                              _buildActiveTabContent(),
+                              const SizedBox(height: 32),
+                              _buildCourseReviewsSection(),
+                              const SizedBox(height: 40),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 28),
+                        // Right Column (flex: 4): Executive Specs & Registration Form
+                        Expanded(
+                          flex: 4,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildTabletSidebarCard(instructorOptions, isRtl),
+                              if (showRegistrationForm && !isAlreadyEnrolled) ...[
+                                const SizedBox(height: 20),
+                                _buildRegistrationFormCard(instructorOptions, isRtl),
+                              ],
+                              const SizedBox(height: 40),
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildVideoPreview(),
+                        const SizedBox(height: 18),
+                        _buildTitleAndRating(isRtl),
+                        const SizedBox(height: 20),
+                        _buildQuickSpecs(isRtl),
+                        const SizedBox(height: 20),
+                        _buildDescription(),
+                        const SizedBox(height: 20),
+                        _buildTabsHeader(),
+                        const SizedBox(height: 18),
+                        _buildActiveTabContent(),
+                        const SizedBox(height: 20),
+                        if (!isAlreadyEnrolled)
+                          _buildToggleRegistrationButton(),
+                        if (showRegistrationForm && !isAlreadyEnrolled) ...[
+                          const SizedBox(height: 20),
+                          _buildRegistrationFormCard(instructorOptions, isRtl),
+                        ],
+                        const SizedBox(height: 32),
+                        _buildCourseReviewsSection(),
+                        const SizedBox(height: 40),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+        bottomNavigationBar: isTablet
+            ? null
+            : Container(
+                padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + MediaQuery.of(context).padding.bottom),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 16,
+                      offset: const Offset(0, -4),
+                    ),
+                  ],
+                ),
+                child: _buildActionButton(isRtl),
+              ),
+      ),
+    );
+  }
+
+  Widget _buildTabletSidebarCard(List<String> instructorOptions, bool isRtl) {
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        color: surfaceWhite,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: cardBorder, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            isRtl ? "مشخصات دوره" : "Course Specifications",
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+              color: textDark,
+            ),
+          ),
+          const SizedBox(height: 16),
+          _buildQuickSpecs(isRtl),
+          const SizedBox(height: 20),
+          const Divider(color: cardBorder, height: 1),
+          const SizedBox(height: 20),
+          _buildActionButton(isRtl),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActionButton(bool isRtl) {
+    return SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: brandPrimary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  onPressed: () {
+                    if (isAlreadyEnrolled) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("You are actively enrolled in this course! 🎉"),
+                          backgroundColor: Colors.green,
+                        ),
+                      );
+                    } else {
+                      setState(() => showRegistrationForm = true);
+                    }
+                  },
+                  child: Text(
+                    isAlreadyEnrolled
+                        ? (isRtl ? "ورود به دوره و صنف 🎓" : "Continue Learning")
+                        : (isRtl ? "ثبت‌نام در دوره" : "Enroll Now"),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ),
+              );
+  }
+
+  Widget _buildVideoPreview() {
+    return Stack(
                 alignment: Alignment.center,
                 children: [
                   ClipRRect(
@@ -644,11 +817,11 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 18),
+              );
+  }
 
-              // ================= ۲. عنوان و امتیاز دوره (Screen 3) =================
-              Row(
+  Widget _buildTitleAndRating(bool isRtl) {
+    return Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
@@ -679,11 +852,11 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                     ],
                   ),
                 ],
-              ),
-              const SizedBox(height: 16),
+              );
+  }
 
-              // ================= ۳. مشخصات دو ستونه (Mentor, Duration, Students, Level) =================
-              Row(
+  Widget _buildQuickSpecs(bool isRtl) {
+    return Column(children: [Row(
                 children: [
                   Expanded(
                     child: Row(
@@ -768,11 +941,11 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                     ),
                   ),
                 ],
-              ),
-              const SizedBox(height: 20),
+              ),]);
+  }
 
-              // ================= ۴. توضیحات با قابلیت Read More (Screen 3) =================
-              const Text(
+  Widget _buildDescription() {
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text(
                 "Description",
                 style: TextStyle(
                   fontSize: 16,
@@ -806,11 +979,11 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 20),
+              ),]);
+  }
 
-              // ================= ۵. تب‌های Lesson, Curriculum, Mentor (Screen 3) =================
-              Row(
+  Widget _buildTabsHeader() {
+    return Row(
                 children: [
                   _buildTabHeader(0, "Lesson"),
                   const SizedBox(width: 28),
@@ -818,19 +991,18 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                   const SizedBox(width: 28),
                   _buildTabHeader(2, "Mentor"),
                 ],
-              ),
-              const SizedBox(height: 18),
+              );
+  }
 
-              // ================= ۶. محتوای تب فعال =================
-              if (selectedDetailTab == 0) _buildLessonsTabContent(),
-              if (selectedDetailTab == 1) _buildCurriculumTabContent(),
-              if (selectedDetailTab == 2) _buildMentorTabContent(),
+  Widget _buildActiveTabContent() {
+    if (selectedDetailTab == 0) return _buildLessonsTabContent();
+    if (selectedDetailTab == 1) return _buildCurriculumTabContent();
+    if (selectedDetailTab == 2) return _buildMentorTabContent();
+    return const SizedBox.shrink();
+  }
 
-              const SizedBox(height: 20),
-
-              // دکمه باز کردن فرم رزرو یا انصراف
-              if (!isAlreadyEnrolled)
-                SizedBox(
+  Widget _buildToggleRegistrationButton() {
+    return SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
@@ -846,12 +1018,11 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                       style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 0.8),
                     ),
                   ),
-                ),
+                );
+  }
 
-                  // ================= فرم ثبت‌نام حرفه‌ای =================
-                  if (showRegistrationForm) ...[
-                    const SizedBox(height: 20),
-                    Container(
+  Widget _buildRegistrationFormCard(List<String> instructorOptions, bool isRtl) {
+    return Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         color: surfaceWhite,
@@ -1175,69 +1346,9 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                           ),
                         ],
                       ),
-                    ),
-                  ],
-                  const SizedBox(height: 32),
+                    );
+  }
 
-                  // ================= نظرات و امتیازات دانشجویان (course_reviews) =================
-                  _buildCourseReviewsSection(),
-
-                  const SizedBox(height: 40),
-                ],
-              ),
-            ),
-            bottomNavigationBar: Container(
-              padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + MediaQuery.of(context).padding.bottom),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 16,
-                    offset: const Offset(0, -4),
-                  ),
-                ],
-              ),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: brandPrimary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  onPressed: () {
-                    if (isAlreadyEnrolled) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("You are actively enrolled in this course! 🎉"),
-                          backgroundColor: Colors.green,
-                        ),
-                      );
-                    } else {
-                      setState(() => showRegistrationForm = true);
-                    }
-                  },
-                  child: Text(
-                    isAlreadyEnrolled
-                        ? (isRtl ? "ورود به دوره و صنف 🎓" : "Continue Learning")
-                        : (isRtl ? "ثبت‌نام در دوره" : "Enroll Now"),
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      }
 
   Widget _buildTabHeader(int index, String label) {
     final isSelected = selectedDetailTab == index;

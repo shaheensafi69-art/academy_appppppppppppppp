@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:local_auth/local_auth.dart';
 import '../../../core/services/auth_helper.dart';
@@ -8,6 +9,158 @@ import '../../../core/widgets/language_selector_sheet.dart';
 import '../../../core/widgets/circular_country_flag.dart';
 import '../../auth/screens/activity_log_screen.dart';
 import '../../auth/screens/delete_account_screen.dart';
+import '../../common/screens/app_update_screen.dart';
+
+/// 19-Language Dictionary for Settings Screen Supplementary Strings
+class _SettingsStrings {
+  static String get(String key, String langCode) {
+    final Map<String, Map<String, String>> dict = {
+      'en': {
+        'pageTitle': 'Account Settings',
+        'subtitle': 'Manage your security, preferences & learning experience',
+        'verifiedStudent': 'Verified Scholar',
+        'pointsXP': '{points} XP',
+        'securitySection': 'Security & Protection',
+        'securitySubtitle': 'Multi-factor authentication & device access',
+        'pinActive': 'Active & Encrypted',
+        'pinDisabled': 'Not Configured',
+        'changePin': 'Change PIN',
+        'passwordManagement': 'Password & Credentials',
+        'passwordSubtitle': 'Update your account login password',
+        'showPassword': 'Show Password',
+        'hidePassword': 'Hide Password',
+        'appPreferences': 'App Preferences',
+        'appPreferencesSubtitle': 'Language, alerts & media experience',
+        'hapticFeedback': 'Haptic Feedback',
+        'hapticDesc': 'Vibrations on taps & key interactions',
+        'soundEffects': 'Learning Sounds',
+        'soundDesc': 'Audio feedback on completed lessons & quizzes',
+        'aboutSection': 'About Safi Academy',
+        'aboutSubtitle': 'Mission, version & academic policies',
+        'appVersion': 'Platform Version',
+        'academicMission': 'Global Afghan Girls Education Initiative',
+        'academicMissionDesc': 'Empowering students worldwide with accessible, high-tech education.',
+        'helpCenter': 'Student Support & Help Center',
+        'helpCenterDesc': '24/7 Academic assistance & ticketing',
+        'termsAndPrivacy': 'Terms of Service & Privacy Policy',
+        'dangerZone': 'Account Actions',
+        'logoutConfirmTitle': 'Log Out of Safi Academy?',
+        'logoutConfirmDesc': 'You will need to sign in again to access your enrolled courses, quizzes, and certificates.',
+        'logoutButton': 'Confirm Log Out',
+        'cancel': 'Cancel',
+        'copyUid': 'User ID copied to clipboard',
+      },
+      'fa': {
+        'pageTitle': 'تنظیمات حساب کاربری',
+        'subtitle': 'مدیریت امنیت، ترجیحات و تجربه یادگیری',
+        'verifiedStudent': 'شاگرد رسمی آکادمی',
+        'pointsXP': '{points} امتیاز',
+        'securitySection': 'امنیت و محافظت',
+        'securitySubtitle': 'احراز هویت چندمرحله‌ای و مدیریت دسترسی‌ها',
+        'pinActive': 'فعال و رمزنگاری‌شده',
+        'pinDisabled': 'تنظیم‌نشده',
+        'changePin': 'تغییر پین',
+        'passwordManagement': 'رمز عبور و اعتبارنامه',
+        'passwordSubtitle': 'به‌روزرسانی رمز ورود به حساب کاربری',
+        'showPassword': 'نمایش رمز عبور',
+        'hidePassword': 'مخفی‌سازی رمز عبور',
+        'appPreferences': 'ترجیحات برنامه',
+        'appPreferencesSubtitle': 'زبان، اعلانات و تجربه کاربری',
+        'hapticFeedback': 'بازخورد لمسی (Haptic)',
+        'hapticDesc': 'لرزش ملایم هنگام لمس دکمه‌ها و گزینه‌ها',
+        'soundEffects': 'صداهای آموزشی',
+        'soundDesc': 'پخش صدای تبریک پس از اتمام موفق درس‌ها و کوئیزها',
+        'aboutSection': 'درباره سافی آکادمی',
+        'aboutSubtitle': 'رسالت آموزشی، نسخه برنامه و قوانین',
+        'appVersion': 'نسخه پلتفرم',
+        'academicMission': 'طرح جهانی آموزش دختران افغانستان',
+        'academicMissionDesc': 'توانمندسازی شاگردان در سراسر جهان با آموزش پیشرفته و بدون مرز.',
+        'helpCenter': 'مرکز راهنمایی و پشتیبانی شاگردان',
+        'helpCenterDesc': 'پاسخگویی ۲۴ ساعته به سوالات آموزشی و فنی',
+        'termsAndPrivacy': 'شرایط استفاده و حریم خصوصی',
+        'dangerZone': 'مدیریت و خروج از حساب',
+        'logoutConfirmTitle': 'خروج از حساب کاربری؟',
+        'logoutConfirmDesc': 'برای دسترسی مجدد به دوره‌ها، کوئیزها و سرتیفیکت‌ها باید دوباره وارد حساب خود شوید.',
+        'logoutButton': 'خروج قطعی',
+        'cancel': 'انصراف',
+        'copyUid': 'شناسه کاربری در کلیپ‌بورد کپی شد',
+      },
+      'ps': {
+        'pageTitle': 'د حساب تنظیمات',
+        'subtitle': 'د امنیت، غوره توبونو او زده کړې تجربې اداره کول',
+        'verifiedStudent': 'د اکاډمۍ رسمي زده کوونکی',
+        'pointsXP': '{points} نومرې',
+        'securitySection': 'امنیت او ساتنه',
+        'securitySubtitle': 'څو پړاویز پیژندنه او د وسایلو لاسرسی',
+        'pinActive': 'فعال او کوډ شوی',
+        'pinDisabled': 'نه دی ټاکل شوی',
+        'changePin': 'پین بدلول',
+        'passwordManagement': 'پټنوم او اسناد',
+        'passwordSubtitle': 'د حساب پټنوم تازه کول',
+        'showPassword': 'پټنوم ښودل',
+        'hidePassword': 'پټنوم پټول',
+        'appPreferences': 'د اپلیکیشن غوراوي',
+        'appPreferencesSubtitle': 'ژبه، خبرتیاوې او رسنیزې تجربې',
+        'hapticFeedback': 'لمسي غبرګون (Haptic)',
+        'hapticDesc': 'د بټنو په لمس کولو سره ملایم وایبریشن',
+        'soundEffects': 'تعلیمي غږونه',
+        'soundDesc': 'د درسونو په بشپړیدو سره ځانګړی غږ',
+        'aboutSection': 'د سافي اکاډمۍ په اړه',
+        'aboutSubtitle': 'تعلیمي موخه، نسخه او قوانین',
+        'appVersion': 'د پلیټفارم نسخه',
+        'academicMission': 'د افغان نجونو د نړیوالې زده کړې نوښت',
+        'academicMissionDesc': 'په ټوله نړۍ کې د لوړې کچې زده کړې وړیا چمتو کول.',
+        'helpCenter': 'د ملاتړ او لارښوونې مرکز',
+        'helpCenterDesc': '۲۴ ساعته اکاډمیک ملاتړ',
+        'termsAndPrivacy': 'د کارونې شرایط او محرمیت',
+        'dangerZone': 'د حساب کړنې',
+        'logoutConfirmTitle': 'له حساب څخه وتل غواړئ؟',
+        'logoutConfirmDesc': 'خپلو کورسونو او ازموینو ته د لاسرسي لپاره به بیا ننوتلو ته اړتیا ولرئ.',
+        'logoutButton': 'بشپړ وتل',
+        'cancel': 'لغوه',
+        'copyUid': 'کارن پیژند کاپي شو',
+      },
+      'ar': {
+        'pageTitle': 'إعدادات الحساب',
+        'subtitle': 'إدارة الأمان والتفضيلات وتجربة التعلم',
+        'verifiedStudent': 'طالب معتمد',
+        'pointsXP': '{points} نقطة',
+        'securitySection': 'الأمان والحماية',
+        'securitySubtitle': 'المصادقة المتعددة وإدارة الأجهزة',
+        'pinActive': 'نشط ومشفر',
+        'pinDisabled': 'غير معين',
+        'changePin': 'تغيير رمز PIN',
+        'passwordManagement': 'كلمة المرور والبيانات',
+        'passwordSubtitle': 'تحديث كلمة مرور الدخول لحسابك',
+        'showPassword': 'إظهار كلمة المرور',
+        'hidePassword': 'إخفاء كلمة المرور',
+        'appPreferences': 'تفضيلات التطبيق',
+        'appPreferencesSubtitle': 'اللغة والإشعارات وتجربة الوسائط',
+        'hapticFeedback': 'الاستجابة اللمسية',
+        'hapticDesc': 'اهتزاز لطيف عند النقر على الأزرار',
+        'soundEffects': 'أصوات التعلم',
+        'soundDesc': 'تأثيرات صوتية عند إكمال الدروس والاختبارات',
+        'aboutSection': 'حول أكاديمية صافي',
+        'aboutSubtitle': 'الرسالة التعليمية والإصدار والسياسات',
+        'appVersion': 'إصدار المنصة',
+        'academicMission': 'مبادرة تعليم الفتيات الأفغانيات عالمياً',
+        'academicMissionDesc': 'تمكين الطلاب حول العالم من خلال التعليم التقني المتقدم.',
+        'helpCenter': 'مركز المساعدة والدعم الأكاديمي',
+        'helpCenterDesc': 'دعم على مدار الساعة للطلاب',
+        'termsAndPrivacy': 'شروط الخدمة وسياسة الخصوصية',
+        'dangerZone': 'إجراءات الحساب',
+        'logoutConfirmTitle': 'تسجيل الخروج من الحساب؟',
+        'logoutConfirmDesc': 'ستحتاج لتسجيل الدخول مرة أخرى للوصول إلى دوراتك وشهاداتك.',
+        'logoutButton': 'تسجيل الخروج',
+        'cancel': 'إلغاء',
+        'copyUid': 'تم نسخ معرف المستخدم',
+      },
+    };
+
+    final lang = dict.containsKey(langCode) ? langCode : 'en';
+    return dict[lang]?[key] ?? dict['en']?[key] ?? key;
+  }
+}
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -23,26 +176,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool isLoading = true;
   bool isSaving = false;
 
-  // فیلد رمز عبور جدید
-  final TextEditingController _newPasswordController = TextEditingController();
+  // Profile data
+  Map<String, dynamic>? _userProfile;
 
-  // تنظیمات امنیتی و اپ
+  // Controllers
+  final TextEditingController _newPasswordController = TextEditingController();
+  bool _obscurePassword = true;
+  bool _isPasswordSectionExpanded = false;
+
+  // Security and App settings
   bool _notificationsEnabled = true;
   bool _biometricEnabled = false;
   bool _pinLockEnabled = false;
+  bool _hapticEnabled = true;
+  bool _soundEnabled = true;
   String _userPin = "";
 
+  // Design Tokens
   static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color brandSecondary = Color(0xFF5A49E0);
+  static const Color brandSoft = Color(0xFFF1F0FF);
   static const Color cardSurface = Color(0xFFFFFFFF);
-  static const Color surfaceWhite = Color(0xFFF8F9FE);
-  static const Color textDark = Color(0xFF1E293B);
+  static const Color surfaceWhite = Color(0xFFF8FAFC);
+  static const Color textDark = Color(0xFF0F172A);
   static const Color textGrey = Color(0xFF64748B);
   static const Color cardBorder = Color(0xFFE2E8F0);
+  static const Color emeraldGreen = Color(0xFF10B981);
+  static const Color amberWarning = Color(0xFFF59E0B);
+  static const Color roseDanger = Color(0xFFEF4444);
+  static const Color skyBlue = Color(0xFF0EA5E9);
+
+  String _s(String key) {
+    final langCode = LanguageService.instance.currentLanguage.code;
+    return _SettingsStrings.get(key, langCode);
+  }
 
   @override
   void initState() {
     super.initState();
-    _fetchSecuritySettings();
+    _loadAllSettings();
   }
 
   @override
@@ -51,9 +223,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
     super.dispose();
   }
 
-  // دریافت تنظیمات امنیتی دانشجو از جدول student_security_settings
-  Future<void> _fetchSecuritySettings() async {
+  Future<void> _loadAllSettings() async {
     setState(() => isLoading = true);
+    await Future.wait([
+      _fetchUserProfile(),
+      _fetchSecuritySettings(),
+    ]);
+    if (mounted) setState(() => isLoading = false);
+  }
+
+  Future<void> _fetchUserProfile() async {
+    try {
+      final user = supabase.auth.currentUser;
+      if (user == null) return;
+
+      final res = await supabase
+          .from('profiles')
+          .select('first_name, last_name, avatar_url, total_score, role, email')
+          .eq('id', user.id)
+          .maybeSingle();
+
+      if (mounted && res != null) {
+        setState(() => _userProfile = res);
+      }
+    } catch (e) {
+      debugPrint("Settings profile fetch warning: $e");
+    }
+  }
+
+  Future<void> _fetchSecuritySettings() async {
     try {
       final user = supabase.auth.currentUser;
       if (user == null) return;
@@ -73,12 +271,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     } catch (e) {
       debugPrint("Error fetching security settings: $e");
-    } finally {
-      if (mounted) setState(() => isLoading = false);
     }
   }
 
-  // به‌روزرسانی تنظیمات امنیتی در دیتابیس (اصلاح خطای سینتکس)
   Future<void> _saveSecuritySettingsToDb({String? pin, bool? biometric}) async {
     try {
       final user = supabase.auth.currentUser;
@@ -97,13 +292,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  // تغییر رمز عبور
   Future<void> _changePassword() async {
     if (_newPasswordController.text.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(context.l10n.passwordMinLength),
-          backgroundColor: Colors.redAccent,
+          backgroundColor: roseDanger,
+          behavior: SnackBarBehavior.floating,
         ),
       );
       return;
@@ -118,10 +313,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       FocusScope.of(context).unfocus();
 
       if (mounted) {
+        setState(() => _isPasswordSectionExpanded = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(context.l10n.passwordChangedSuccess),
-            backgroundColor: Colors.green,
+            backgroundColor: emeraldGreen,
+            behavior: SnackBarBehavior.floating,
           ),
         );
       }
@@ -130,7 +327,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text("Error changing password: $e"),
-            backgroundColor: Colors.redAccent,
+            backgroundColor: roseDanger,
+            behavior: SnackBarBehavior.floating,
           ),
         );
       }
@@ -139,8 +337,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  // احراز هویت بیومتریک (اثر انگشت / تشخیص چهره) با اتصال اجباری پین
   Future<void> _toggleBiometric(bool value) async {
+    if (_hapticEnabled) HapticFeedback.lightImpact();
     try {
       if (value) {
         final String? existingPin = await SecurityService.instance.getPinCode();
@@ -150,13 +348,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           return;
         }
 
-        bool canAuthenticate = await SecurityService.instance
-            .canCheckBiometrics();
+        bool canAuthenticate = await SecurityService.instance.canCheckBiometrics();
         if (canAuthenticate) {
-          bool authenticated = await SecurityService.instance
-              .authenticateBiometric(
-                reason: 'Authenticate to enable biometric security',
-              );
+          bool authenticated = await SecurityService.instance.authenticateBiometric(
+            reason: 'Authenticate to enable biometric security',
+          );
           if (authenticated) {
             setState(() {
               _biometricEnabled = true;
@@ -171,7 +367,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(context.l10n.biometricLoginEnabled),
-                  backgroundColor: Colors.green,
+                  backgroundColor: emeraldGreen,
+                  behavior: SnackBarBehavior.floating,
                 ),
               );
             }
@@ -181,7 +378,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 content: Text(context.l10n.biometricsNotSupported),
-                backgroundColor: Colors.redAccent,
+                backgroundColor: roseDanger,
+                behavior: SnackBarBehavior.floating,
               ),
             );
           }
@@ -196,21 +394,199 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
-  // تنظیم پین‌کد امنیتی با دیزاین حرفه‌ای
   void _showSetPinDialog({bool andEnableBiometric = false}) {
-    TextEditingController pinController = TextEditingController();
+    final TextEditingController pinController = TextEditingController();
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: surfaceWhite,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        backgroundColor: cardSurface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
         title: Column(
           children: [
-            const Icon(Icons.dialpad_rounded, color: brandPrimary, size: 40),
-            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: brandPrimary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.dialpad_rounded, color: brandPrimary, size: 36),
+            ),
+            const SizedBox(height: 16),
             Text(
               context.l10n.pinLock,
+              style: const TextStyle(
+                fontWeight: FontWeight.w900,
+                fontSize: 19,
+                color: textDark,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              context.l10n.pinLockDesc,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                color: textGrey,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            TextField(
+              controller: pinController,
+              keyboardType: TextInputType.number,
+              maxLength: 4,
+              obscureText: true,
+              obscuringCharacter: '⬤',
+              textAlign: TextAlign.center,
+              autofocus: true,
+              style: const TextStyle(
+                fontSize: 26,
+                letterSpacing: 20,
+                fontWeight: FontWeight.bold,
+                color: brandPrimary,
+              ),
+              decoration: InputDecoration(
+                hintText: "••••",
+                hintStyle: TextStyle(
+                  color: textGrey.withValues(alpha: 0.4),
+                  letterSpacing: 20,
+                ),
+                filled: true,
+                fillColor: surfaceWhite,
+                counterText: "",
+                contentPadding: const EdgeInsets.symmetric(vertical: 18),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: const BorderSide(color: cardBorder, width: 1.5),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: const BorderSide(color: cardBorder, width: 1.5),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(20),
+                  borderSide: const BorderSide(color: brandPrimary, width: 2),
+                ),
+              ),
+            ),
+          ],
+        ),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        actions: [
+          Row(
+            children: [
+              Expanded(
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(context);
+                    if (!andEnableBiometric) {
+                      setState(() => _pinLockEnabled = false);
+                    }
+                  },
+                  child: Text(
+                    _s('cancel'),
+                    style: const TextStyle(
+                      color: textGrey,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: brandPrimary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  onPressed: () async {
+                    if (pinController.text.length == 4) {
+                      if (_hapticEnabled) HapticFeedback.mediumImpact();
+                      setState(() {
+                        _userPin = pinController.text;
+                        _pinLockEnabled = true;
+                        if (andEnableBiometric) _biometricEnabled = true;
+                      });
+                      await SecurityService.instance.saveSecuritySettings(
+                        enabled: andEnableBiometric || _biometricEnabled,
+                        pin: _userPin,
+                      );
+                      await _saveSecuritySettingsToDb(
+                        pin: _userPin,
+                        biometric: andEnableBiometric ? true : null,
+                      );
+                      if (mounted) {
+                        Navigator.pop(context);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(context.l10n.pinSavedSuccess),
+                            backgroundColor: emeraldGreen,
+                            behavior: SnackBarBehavior.floating,
+                          ),
+                        );
+                      }
+                    } else {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(context.l10n.pinMustBe4Digits),
+                          backgroundColor: roseDanger,
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    }
+                  },
+                  child: Text(
+                    context.l10n.savePin,
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showLogoutConfirmationDialog() {
+    if (_hapticEnabled) HapticFeedback.selectionClick();
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: cardSurface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+        contentPadding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+        title: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: roseDanger.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.logout_rounded, color: roseDanger, size: 36),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              _s('logoutConfirmTitle'),
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 fontWeight: FontWeight.w900,
                 fontSize: 18,
@@ -219,107 +595,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ],
         ),
-        content: TextField(
-          controller: pinController,
-          keyboardType: TextInputType.number,
-          maxLength: 4,
-          obscureText: true,
-          obscuringCharacter: '⬤',
+        content: Text(
+          _s('logoutConfirmDesc'),
           textAlign: TextAlign.center,
           style: const TextStyle(
-            fontSize: 24,
-            letterSpacing: 16,
-            fontWeight: FontWeight.bold,
-            color: textDark,
-          ),
-          decoration: InputDecoration(
-            hintText: "••••",
-            hintStyle: const TextStyle(color: textGrey, letterSpacing: 16),
-            filled: true,
-            fillColor: cardSurface,
-            counterText: "",
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: cardBorder),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: brandPrimary, width: 2),
-            ),
+            color: textGrey,
+            fontSize: 12.5,
+            height: 1.5,
           ),
         ),
-        actionsAlignment: MainAxisAlignment.center,
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(context);
-              setState(
-                () => _pinLockEnabled = false,
-              ); // برگشت به حالت خاموش در صورت انصراف
-            },
-            child: Text(
-              context.l10n.cancel,
-              style: const TextStyle(
-                color: textGrey,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: brandPrimary,
-              foregroundColor: Colors.white,
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            ),
-            onPressed: () async {
-              if (pinController.text.length == 4) {
-                setState(() {
-                  _userPin = pinController.text;
-                  _pinLockEnabled = true;
-                  if (andEnableBiometric) _biometricEnabled = true;
-                });
-                await SecurityService.instance.saveSecuritySettings(
-                  enabled: andEnableBiometric || _biometricEnabled,
-                  pin: _userPin,
-                );
-                await _saveSecuritySettingsToDb(
-                  pin: _userPin,
-                  biometric: andEnableBiometric ? true : null,
-                );
-                if (mounted) {
-                  Navigator.pop(context);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(context.l10n.pinSavedSuccess),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
-                }
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(context.l10n.pinMustBe4Digits),
-                    backgroundColor: Colors.redAccent,
+          Row(
+            children: [
+              Expanded(
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
-                );
-              }
-            },
-            child: Text(
-              context.l10n.savePin,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(
+                    _s('cancel'),
+                    style: const TextStyle(
+                      color: textGrey,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: roseDanger,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  onPressed: () async {
+                    Navigator.pop(context);
+                    await AuthHelper.logout(context);
+                  },
+                  child: Text(
+                    _s('logoutButton'),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
-  }
-
-  void _logout() async {
-    await AuthHelper.logout(context);
   }
 
   @override
@@ -328,650 +658,1069 @@ class _SettingsScreenState extends State<SettingsScreen> {
       return const Scaffold(
         backgroundColor: surfaceWhite,
         body: Center(
-          child: CircularProgressIndicator(color: brandPrimary, strokeWidth: 3),
+          child: CircularProgressIndicator(color: brandPrimary, strokeWidth: 2.5),
         ),
       );
     }
 
     return Scaffold(
       backgroundColor: surfaceWhite,
-      body: Container(
-        color: surfaceWhite,
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            physics: const BouncingScrollPhysics(),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 700),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isTablet = constraints.maxWidth >= 760;
+            final horizontalPadding = isTablet ? 32.0 : 16.0;
+
+            return SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 100),
+              physics: const BouncingScrollPhysics(),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: isTablet ? 1120 : 720),
+                  child: isTablet
+                      ? Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Left Column: Identity & Danger Zone (360px)
+                            SizedBox(
+                              width: 360,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildHeaderBanner(),
+                                  const SizedBox(height: 18),
+                                  _buildProfileIdentityCard(),
+                                  const SizedBox(height: 24),
+                                  _buildDangerZone(),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 24),
+
+                            // Right Column: Security, Preferences, About
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  // SECTION 1: SECURITY
+                                  _buildSectionHeader(
+                                    title: _s('securitySection'),
+                                    subtitle: _s('securitySubtitle'),
+                                    icon: Icons.shield_rounded,
+                                    color: brandPrimary,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  _buildSecurityCard(),
+                                  const SizedBox(height: 24),
+
+                                  // SECTION 2: PREFERENCES
+                                  _buildSectionHeader(
+                                    title: _s('appPreferences'),
+                                    subtitle: _s('appPreferencesSubtitle'),
+                                    icon: Icons.tune_rounded,
+                                    color: skyBlue,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  _buildPreferencesCard(),
+                                  const SizedBox(height: 24),
+
+                                  // SECTION 3: ABOUT & SUPPORT
+                                  _buildSectionHeader(
+                                    title: _s('aboutSection'),
+                                    subtitle: _s('aboutSubtitle'),
+                                    icon: Icons.info_outline_rounded,
+                                    color: emeraldGreen,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  _buildAboutCard(),
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // ================= TOP HEADER =================
+                            _buildHeaderBanner(),
+                            const SizedBox(height: 20),
+
+                            // ================= USER PROFILE CARD =================
+                            _buildProfileIdentityCard(),
+                            const SizedBox(height: 24),
+
+                            // ================= SECTION 1: SECURITY =================
+                            _buildSectionHeader(
+                              title: _s('securitySection'),
+                              subtitle: _s('securitySubtitle'),
+                              icon: Icons.shield_rounded,
+                              color: brandPrimary,
+                            ),
+                            const SizedBox(height: 12),
+                            _buildSecurityCard(),
+                            const SizedBox(height: 24),
+
+                            // ================= SECTION 2: PREFERENCES =================
+                            _buildSectionHeader(
+                              title: _s('appPreferences'),
+                              subtitle: _s('appPreferencesSubtitle'),
+                              icon: Icons.tune_rounded,
+                              color: skyBlue,
+                            ),
+                            const SizedBox(height: 12),
+                            _buildPreferencesCard(),
+                            const SizedBox(height: 24),
+
+                            // ================= SECTION 3: ABOUT & SUPPORT =================
+                            _buildSectionHeader(
+                              title: _s('aboutSection'),
+                              subtitle: _s('aboutSubtitle'),
+                              icon: Icons.info_outline_rounded,
+                              color: emeraldGreen,
+                            ),
+                            const SizedBox(height: 12),
+                            _buildAboutCard(),
+                            const SizedBox(height: 28),
+
+                            // ================= SECTION 4: DANGER ZONE =================
+                            _buildDangerZone(),
+                            const SizedBox(height: 40),
+                          ],
+                        ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 1. TOP HEADER BANNER
+  // ===========================================================================
+  Widget _buildHeaderBanner() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+      decoration: BoxDecoration(
+        color: cardSurface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: cardBorder, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [brandPrimary, brandSecondary],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: brandPrimary.withValues(alpha: 0.3),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const Icon(Icons.settings_suggest_rounded, color: Colors.white, size: 26),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l10n.appSettings,
+                  style: const TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w900,
+                    color: textDark,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _s('subtitle'),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: textGrey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 2. USER PROFILE IDENTITY CARD
+  // ===========================================================================
+  Widget _buildProfileIdentityCard() {
+    final user = supabase.auth.currentUser;
+    final firstName = _userProfile?['first_name']?.toString() ?? '';
+    final lastName = _userProfile?['last_name']?.toString() ?? '';
+    final fullName = (firstName.isEmpty && lastName.isEmpty)
+        ? (user?.email?.split('@').first ?? 'Safi Scholar')
+        : '$firstName $lastName'.trim();
+    final email = _userProfile?['email']?.toString() ?? user?.email ?? '';
+    final avatarUrl = _userProfile?['avatar_url']?.toString();
+    final totalScore = (_userProfile?['total_score'] ?? 0).toString();
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            cardSurface,
+            brandSoft.withValues(alpha: 0.4),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: brandPrimary.withValues(alpha: 0.2), width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: brandPrimary.withValues(alpha: 0.05),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Avatar with gradient border
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                colors: [brandPrimary, skyBlue],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: brandPrimary.withValues(alpha: 0.25),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: CircleAvatar(
+              radius: 30,
+              backgroundColor: cardSurface,
+              backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)
+                  ? NetworkImage(avatarUrl)
+                  : null,
+              child: (avatarUrl == null || avatarUrl.isEmpty)
+                  ? Text(
+                      fullName.isNotEmpty ? fullName[0].toUpperCase() : 'S',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: brandPrimary,
+                      ),
+                    )
+                  : null,
+            ),
+          ),
+          const SizedBox(width: 16),
+          // Info Column
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    // ================= هدر صفحه =================
+                    Flexible(
+                      child: Text(
+                        fullName,
+                        style: const TextStyle(
+                          fontSize: 16.5,
+                          fontWeight: FontWeight.w900,
+                          color: textDark,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Icon(Icons.verified_rounded, color: brandPrimary, size: 17),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  email,
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: textGrey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    // Verified Student Badge
                     Container(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [surfaceWhite, cardSurface.withOpacity(0.4)],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                          color: brandPrimary.withOpacity(0.15),
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: brandPrimary.withOpacity(0.06),
-                            blurRadius: 25,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
+                        color: emeraldGreen.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: cardSurface,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: brandPrimary.withOpacity(0.3),
-                                width: 1.5,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.settings_rounded,
-                              color: brandPrimary,
-                              size: 28,
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  context.l10n.appSettings,
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    fontWeight: FontWeight.w900,
-                                    color: textDark,
-                                    letterSpacing: -0.5,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  context.l10n.preferencesAndLanguage,
-                                  style: const TextStyle(
-                                    fontSize: 11,
-                                    color: textGrey,
-                                    fontWeight: FontWeight.w500,
-                                    height: 1.3,
-                                  ),
-                                ),
-                              ],
+                          const Icon(Icons.school_rounded, color: emeraldGreen, size: 12),
+                          const SizedBox(width: 4),
+                          Text(
+                            _s('verifiedStudent'),
+                            style: const TextStyle(
+                              color: emeraldGreen,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.bold,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 30),
-
-                    // ================= ۱. بخش تغییر رمز عبور =================
-                    Text(
-                      context.l10n.accountSecurity,
-                      style: const TextStyle(
-                        color: textDark,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
+                    // Points XP Badge
                     Container(
-                      padding: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3.5),
                       decoration: BoxDecoration(
-                        color: surfaceWhite,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: cardBorder, width: 1.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.02),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                        color: amberWarning.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Column(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          _buildTextField(
-                            context.l10n.newPassword,
-                            context.l10n.enterStrongPassword,
-                            _newPasswordController,
-                            obscureText: true,
-                            icon: Icons.lock_outline_rounded,
-                          ),
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: brandPrimary,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                                padding: const EdgeInsets.symmetric(
-                                  vertical: 16,
-                                ),
-                              ),
-                              onPressed: isSaving ? null : _changePassword,
-                              child: isSaving
-                                  ? const SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                        strokeWidth: 2,
-                                      ),
-                                    )
-                                  : Text(
-                                      context.l10n.updatePassword,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w900,
-                                        letterSpacing: 0.5,
-                                      ),
-                                    ),
+                          const Icon(Icons.star_rounded, color: amberWarning, size: 13),
+                          const SizedBox(width: 3),
+                          Text(
+                            _s('pointsXP').replaceAll('{points}', totalScore),
+                            style: const TextStyle(
+                              color: Color(0xFFB45309),
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w900,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-                    // ================= ۲. بخش قفل‌های بیومتریک و پین =================
-                    Text(
-                      context.l10n.appLockAndPrivacy,
+  // ===========================================================================
+  // 3. SECTION HEADER HELPER
+  // ===========================================================================
+  Widget _buildSectionHeader({
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(7),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w900,
+                    color: textDark,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    color: textGrey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 4. SECTION 1: SECURITY CARD
+  // ===========================================================================
+  Widget _buildSecurityCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: cardSurface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: cardBorder, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // 1. Biometric Unlock
+          _buildSettingsTile(
+            icon: Icons.fingerprint_rounded,
+            iconColor: brandPrimary,
+            title: context.l10n.biometricAuth,
+            subtitle: context.l10n.biometricAuthDesc,
+            trailing: Switch.adaptive(
+              value: _biometricEnabled,
+              activeColor: brandPrimary,
+              onChanged: _toggleBiometric,
+            ),
+          ),
+          const Divider(color: cardBorder, height: 1, indent: 64, endIndent: 20),
+
+          // 2. 4-Digit Security PIN
+          _buildSettingsTile(
+            icon: Icons.dialpad_rounded,
+            iconColor: emeraldGreen,
+            title: context.l10n.pinLock,
+            subtitle: _pinLockEnabled ? _s('pinActive') : _s('pinDisabled'),
+            statusBadge: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: (_pinLockEnabled ? emeraldGreen : textGrey).withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Text(
+                _pinLockEnabled ? context.l10n.active : context.l10n.pending,
+                style: TextStyle(
+                  color: _pinLockEnabled ? emeraldGreen : textGrey,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_pinLockEnabled) ...[
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: () => _showSetPinDialog(),
+                    child: Text(
+                      _s('changePin'),
                       style: const TextStyle(
-                        color: textDark,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 16,
+                        fontSize: 11,
+                        color: brandPrimary,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: surfaceWhite,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: cardBorder, width: 1.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.02),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          // بیومتریک
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: cardSurface,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Icon(
-                                      Icons.fingerprint_rounded,
-                                      color: brandPrimary,
-                                      size: 20,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        context.l10n.biometricAuth,
-                                        style: const TextStyle(
-                                          color: textDark,
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      Text(
-                                        context.l10n.biometricAuthDesc,
-                                        style: const TextStyle(
-                                          color: textGrey,
-                                          fontSize: 11,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              Switch.adaptive(
-                                value: _biometricEnabled,
-                                activeColor: brandPrimary,
-                                activeTrackColor: cardSurface,
-                                onChanged: _toggleBiometric,
-                              ),
-                            ],
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Divider(color: cardBorder, thickness: 1.5),
-                          ),
-                          // پین‌کد
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: cardBorder,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Icon(
-                                      Icons.dialpad_rounded,
-                                      color: textDark,
-                                      size: 20,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        context.l10n.pinLock,
-                                        style: const TextStyle(
-                                          color: textDark,
-                                          fontWeight: FontWeight.w900,
-                                          fontSize: 14,
-                                        ),
-                                      ),
-                                      Text(
-                                        _pinLockEnabled
-                                            ? context.l10n.active
-                                            : context.l10n.pending,
-                                        style: TextStyle(
-                                          color: _pinLockEnabled
-                                              ? Colors.green
-                                              : textGrey,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                              Switch.adaptive(
-                                value: _pinLockEnabled,
-                                activeColor: brandPrimary,
-                                activeTrackColor: cardSurface,
-                                onChanged: (val) {
-                                  if (val) {
-                                    _showSetPinDialog();
-                                  } else {
-                                    setState(() {
-                                      _pinLockEnabled = false;
-                                      _userPin = "";
-                                    });
-                                    _saveSecuritySettingsToDb(pin: "");
-                                  }
-                                },
-                              ),
-                            ],
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Divider(color: cardBorder, thickness: 1.5),
-                          ),
-                          // لاگ فعالیت‌ها
-                          InkWell(
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => const ActivityLogScreen(),
-                                ),
-                              );
-                            },
-                            borderRadius: BorderRadius.circular(12),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: BoxDecoration(
-                                        color: cardSurface,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: const Icon(
-                                        Icons.devices_rounded,
-                                        color: brandPrimary,
-                                        size: 20,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 14),
-                                    Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          context.l10n.activityLog,
-                                          style: const TextStyle(
-                                            color: textDark,
-                                            fontWeight: FontWeight.w900,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                        Text(
-                                          context.l10n.activeSessions,
-                                          style: const TextStyle(
-                                            color: textGrey,
-                                            fontSize: 11,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                                const Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: textGrey,
-                                  size: 14,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 24),
+                  ),
+                ],
+                Switch.adaptive(
+                  value: _pinLockEnabled,
+                  activeColor: brandPrimary,
+                  onChanged: (val) {
+                    if (val) {
+                      _showSetPinDialog();
+                    } else {
+                      if (_hapticEnabled) HapticFeedback.lightImpact();
+                      setState(() {
+                        _pinLockEnabled = false;
+                        _userPin = "";
+                      });
+                      _saveSecuritySettingsToDb(pin: "");
+                    }
+                  },
+                ),
+              ],
+            ),
+          ),
+          const Divider(color: cardBorder, height: 1, indent: 64, endIndent: 20),
 
-                    // ================= ۳. بخش تنظیمات اپلیکیشن =================
+          // 3. Active Sessions / Activity Log
+          _buildSettingsTile(
+            icon: Icons.devices_rounded,
+            iconColor: skyBlue,
+            title: context.l10n.activityLog,
+            subtitle: context.l10n.activeSessions,
+            onTap: () {
+              if (_hapticEnabled) HapticFeedback.lightImpact();
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ActivityLogScreen()),
+              );
+            },
+            trailing: const Icon(Icons.arrow_forward_ios_rounded, color: textGrey, size: 14),
+          ),
+          const Divider(color: cardBorder, height: 1, indent: 64, endIndent: 20),
+
+          // 4. Expandable Password Management
+          _buildPasswordAccordionTile(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPasswordAccordionTile() {
+    return Column(
+      children: [
+        InkWell(
+          onTap: () {
+            if (_hapticEnabled) HapticFeedback.selectionClick();
+            setState(() => _isPasswordSectionExpanded = !_isPasswordSectionExpanded);
+          },
+          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: amberWarning.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(Icons.lock_reset_rounded, color: amberWarning, size: 20),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        _s('passwordManagement'),
+                        style: const TextStyle(
+                          color: textDark,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13.5,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _s('passwordSubtitle'),
+                        style: const TextStyle(color: textGrey, fontSize: 11),
+                      ),
+                    ],
+                  ),
+                ),
+                AnimatedRotation(
+                  turns: _isPasswordSectionExpanded ? 0.5 : 0.0,
+                  duration: const Duration(milliseconds: 200),
+                  child: const Icon(Icons.keyboard_arrow_down_rounded, color: textGrey, size: 22),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (_isPasswordSectionExpanded) ...[
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Divider(color: cardBorder, height: 1),
+                const SizedBox(height: 16),
+                Text(
+                  context.l10n.newPassword,
+                  style: const TextStyle(
+                    color: textDark,
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: _newPasswordController,
+                  obscureText: _obscurePassword,
+                  style: const TextStyle(color: textDark, fontSize: 13.5, fontWeight: FontWeight.w600),
+                  decoration: InputDecoration(
+                    hintText: context.l10n.enterStrongPassword,
+                    hintStyle: const TextStyle(color: textGrey, fontSize: 12),
+                    filled: true,
+                    fillColor: surfaceWhite,
+                    prefixIcon: const Icon(Icons.password_rounded, color: brandPrimary, size: 20),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                        color: textGrey,
+                        size: 20,
+                      ),
+                      tooltip: _obscurePassword ? _s('showPassword') : _s('hidePassword'),
+                      onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: cardBorder),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: cardBorder),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: brandPrimary, width: 1.5),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: brandPrimary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    ),
+                    onPressed: isSaving ? null : _changePassword,
+                    child: isSaving
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                          )
+                        : Text(
+                            context.l10n.updatePassword,
+                            style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w900),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  // ===========================================================================
+  // 5. SECTION 2: APP PREFERENCES CARD
+  // ===========================================================================
+  Widget _buildPreferencesCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: cardSurface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: cardBorder, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // 1. Language Selector
+          ValueListenableBuilder<Locale>(
+            valueListenable: LanguageService.instance.localeNotifier,
+            builder: (context, locale, child) {
+              final currentLang = LanguageService.instance.currentLanguage;
+              return _buildSettingsTile(
+                icon: Icons.language_rounded,
+                iconColor: brandPrimary,
+                title: context.l10n.language,
+                subtitle: currentLang.englishName,
+                onTap: () {
+                  if (_hapticEnabled) HapticFeedback.lightImpact();
+                  LanguageSelectorSheet.show(context);
+                },
+                trailing: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: surfaceWhite,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: cardBorder),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularCountryFlag(countryCode: currentLang.countryCode, size: 18),
+                      const SizedBox(width: 6),
+                      Text(
+                        currentLang.name,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: textDark,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: textGrey),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+          const Divider(color: cardBorder, height: 1, indent: 64, endIndent: 20),
+
+          // 2. Push Notifications
+          _buildSettingsTile(
+            icon: Icons.notifications_active_rounded,
+            iconColor: amberWarning,
+            title: context.l10n.pushNotifications,
+            subtitle: "Exam reminders, live lectures & announcements",
+            trailing: Switch.adaptive(
+              value: _notificationsEnabled,
+              activeColor: brandPrimary,
+              onChanged: (val) {
+                if (_hapticEnabled) HapticFeedback.lightImpact();
+                setState(() => _notificationsEnabled = val);
+              },
+            ),
+          ),
+          const Divider(color: cardBorder, height: 1, indent: 64, endIndent: 20),
+
+          // 3. Haptic Feedback
+          _buildSettingsTile(
+            icon: Icons.vibration_rounded,
+            iconColor: emeraldGreen,
+            title: _s('hapticFeedback'),
+            subtitle: _s('hapticDesc'),
+            trailing: Switch.adaptive(
+              value: _hapticEnabled,
+              activeColor: brandPrimary,
+              onChanged: (val) {
+                if (val) HapticFeedback.mediumImpact();
+                setState(() => _hapticEnabled = val);
+              },
+            ),
+          ),
+          const Divider(color: cardBorder, height: 1, indent: 64, endIndent: 20),
+
+          // 4. Learning Audio Sounds
+          _buildSettingsTile(
+            icon: Icons.volume_up_rounded,
+            iconColor: skyBlue,
+            title: _s('soundEffects'),
+            subtitle: _s('soundDesc'),
+            trailing: Switch.adaptive(
+              value: _soundEnabled,
+              activeColor: brandPrimary,
+              onChanged: (val) {
+                if (_hapticEnabled) HapticFeedback.lightImpact();
+                setState(() => _soundEnabled = val);
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 6. SECTION 3: ABOUT & SUPPORT CARD
+  // ===========================================================================
+  Widget _buildAboutCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: cardSurface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: cardBorder, width: 1.2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // 1. Academic Mission
+          _buildSettingsTile(
+            icon: Icons.school_rounded,
+            iconColor: brandPrimary,
+            title: _s('academicMission'),
+            subtitle: _s('academicMissionDesc'),
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: brandPrimary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Text(
+                "Global Non-Profit",
+                style: TextStyle(
+                  color: brandPrimary,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ),
+          const Divider(color: cardBorder, height: 1, indent: 64, endIndent: 20),
+
+          // 2. App Version & Build
+          _buildSettingsTile(
+            icon: Icons.auto_awesome_rounded,
+            iconColor: emeraldGreen,
+            title: _s('appVersion'),
+            subtitle: "Safi Academy Mobile Suite • OTA CodePush",
+            onTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AppUpdateScreen(isModal: true),
+                ),
+              );
+            },
+            trailing: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: emeraldGreen.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    "v2.5.0 • OTA",
+                    style: TextStyle(
+                      color: emeraldGreen,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(width: 4),
+                  Icon(Icons.arrow_forward_ios_rounded, color: emeraldGreen, size: 10),
+                ],
+              ),
+            ),
+          ),
+          const Divider(color: cardBorder, height: 1, indent: 64, endIndent: 20),
+
+          // 3. Student Support & Help Center
+          _buildSettingsTile(
+            icon: Icons.headset_mic_rounded,
+            iconColor: skyBlue,
+            title: _s('helpCenter'),
+            subtitle: _s('helpCenterDesc'),
+            onTap: () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("Contact support at: support@safiacademy.org"),
+                  behavior: SnackBarBehavior.floating,
+                  backgroundColor: brandPrimary,
+                ),
+              );
+            },
+            trailing: const Icon(Icons.arrow_forward_ios_rounded, color: textGrey, size: 14),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ===========================================================================
+  // 7. SECTION 4: DANGER ZONE & ACCOUNT MANAGEMENT
+  // ===========================================================================
+  Widget _buildDangerZone() {
+    return Column(
+      children: [
+        // Log Out Button
+        Container(
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: cardSurface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: roseDanger.withValues(alpha: 0.3), width: 1.2),
+            boxShadow: [
+              BoxShadow(
+                color: roseDanger.withValues(alpha: 0.04),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              onTap: _showLogoutConfirmationDialog,
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 20),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: roseDanger.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.logout_rounded, color: roseDanger, size: 18),
+                    ),
+                    const SizedBox(width: 12),
                     Text(
-                      context.l10n.preferencesAndLanguage,
+                      context.l10n.logOut,
                       style: const TextStyle(
-                        color: textDark,
+                        fontSize: 14,
                         fontWeight: FontWeight.w900,
-                        fontSize: 16,
+                        color: roseDanger,
+                        letterSpacing: 0.5,
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: surfaceWhite,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: cardBorder, width: 1.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.02),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: cardBorder,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Icon(
-                                      Icons.language_rounded,
-                                      color: textDark,
-                                      size: 20,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Text(
-                                    context.l10n.language,
-                                    style: const TextStyle(
-                                      color: textDark,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              ValueListenableBuilder<Locale>(
-                                valueListenable:
-                                    LanguageService.instance.localeNotifier,
-                                builder: (context, locale, child) {
-                                  final currentLang =
-                                      LanguageService.instance.currentLanguage;
-                                  return InkWell(
-                                    onTap: () =>
-                                        LanguageSelectorSheet.show(context),
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 8,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: cardBorder.withValues(
-                                          alpha: 0.5,
-                                        ),
-                                        borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: cardBorder,
-                                          width: 1,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          CircularCountryFlag(
-                                            countryCode: currentLang.countryCode,
-                                            size: 18,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            currentLang.name,
-                                            style: const TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                              color: textDark,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 4),
-                                          const Icon(
-                                            Icons.keyboard_arrow_down_rounded,
-                                            size: 18,
-                                            color: textDark,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
-                          ),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 12),
-                            child: Divider(color: cardBorder, thickness: 1.5),
-                          ),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: cardBorder,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: const Icon(
-                                      Icons.notifications_active_rounded,
-                                      color: textDark,
-                                      size: 20,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 14),
-                                  Text(
-                                    context.l10n.pushNotifications,
-                                    style: const TextStyle(
-                                      color: textDark,
-                                      fontWeight: FontWeight.w900,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              Switch.adaptive(
-                                value: _notificationsEnabled,
-                                activeColor: brandPrimary,
-                                activeTrackColor: cardSurface,
-                                onChanged: (val) =>
-                                    setState(() => _notificationsEnabled = val),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 32),
-
-                    // ================= خروج امن =================
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.redAccent.withOpacity(0.12),
-                          foregroundColor: Colors.redAccent,
-                          elevation: 0,
-                          side: BorderSide(
-                            color: Colors.redAccent.withOpacity(0.3),
-                            width: 1.5,
-                          ),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                        ),
-                        icon: const Icon(Icons.logout_rounded, size: 20),
-                        label: Text(
-                          context.l10n.logOut,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        onPressed: _logout,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Center(
-                      child: TextButton.icon(
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.redAccent.withValues(alpha: 0.8),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                        ),
-                        icon: const Icon(Icons.delete_outline_rounded, size: 18),
-                        label: Text(
-                          context.l10n.deleteAccount,
-                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
-                        ),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const DeleteAccountScreen()),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 80), // فاصله برای Bottom Nav
                   ],
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
+        const SizedBox(height: 16),
 
-  // ویجت کمکی برای ساخت تکست‌فیلد
-  Widget _buildTextField(
-    String label,
-    String hint,
-    TextEditingController controller, {
-    bool obscureText = false,
-    IconData? icon,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: textDark,
-            fontSize: 12,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-        const SizedBox(height: 8),
-        TextField(
-          controller: controller,
-          obscureText: obscureText,
-          style: const TextStyle(
-            color: textDark,
-            fontSize: 14,
-            fontWeight: FontWeight.w600,
-          ), // رنگ متن تیره
-          decoration: InputDecoration(
-            hintText: hint,
-            hintStyle: const TextStyle(color: textGrey, fontSize: 13),
-            prefixIcon: icon != null
-                ? Icon(icon, color: textGrey, size: 20)
-                : null,
-            filled: true,
-            fillColor: cardBorder.withOpacity(0.5),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
+        // Delete Account Link
+        Center(
+          child: TextButton.icon(
+            style: TextButton.styleFrom(
+              foregroundColor: textGrey,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: cardBorder, width: 1.5),
+            icon: const Icon(Icons.delete_outline_rounded, size: 16, color: textGrey),
+            label: Text(
+              context.l10n.deleteAccount,
+              style: const TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.bold,
+                decoration: TextDecoration.underline,
+                decorationColor: textGrey,
+              ),
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(16),
-              borderSide: const BorderSide(color: brandPrimary, width: 1.5),
-            ),
+            onPressed: () {
+              if (_hapticEnabled) HapticFeedback.selectionClick();
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const DeleteAccountScreen()),
+              );
+            },
           ),
         ),
       ],
+    );
+  }
+
+  // ===========================================================================
+  // HELPER: GENERIC SETTINGS TILE
+  // ===========================================================================
+  Widget _buildSettingsTile({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    String? subtitle,
+    Widget? statusBadge,
+    Widget? trailing,
+    VoidCallback? onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: iconColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: iconColor, size: 20),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            style: const TextStyle(
+                              color: textDark,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                        ),
+                        if (statusBadge != null) ...[
+                          const SizedBox(width: 8),
+                          statusBadge,
+                        ],
+                      ],
+                    ),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          color: textGrey,
+                          fontSize: 11,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: 10),
+                trailing,
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

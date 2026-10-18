@@ -42,14 +42,23 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   }
 
   String selectedMood = "🚀 Excited";
-  final List<String> moods = ["🚀 Excited", "🌟 Explore", "💡 Learning", "📊 Analysis", "🔥 Motivated", "📢 Announcement"];
+  final List<String> moods = [
+    "🚀 Excited",
+    "🌟 Explore",
+    "💡 Learning",
+    "📊 Analysis",
+    "🔥 Motivated",
+    "📢 Announcement"
+  ];
 
+  // Modern Coursee / Safi Academy Design System Palette
   static const Color brandPrimary = Color(0xFF6C5CE7);
-  static const Color cardSurface = Color(0xFFFFFFFF);
-  static const Color surfaceWhite = Color(0xFFF8F9FE);
-  static const Color textDark = Color(0xFF1E293B);
+  static const Color bgLight = Color(0xFFF8F9FE);
+  static const Color surfaceWhite = Colors.white;
+  static const Color textDark = Color(0xFF0F172A);
   static const Color textGrey = Color(0xFF64748B);
   static const Color cardBorder = Color(0xFFE2E8F0);
+  static const Color emeraldGreen = Color(0xFF10B981);
 
   @override
   void initState() {
@@ -80,7 +89,9 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         if (profile != null && mounted) {
           setState(() {
             userProfile = profile;
-            userName = profile['full_name'] ?? '${profile['first_name'] ?? ''} ${profile['last_name'] ?? ''}'.trim();
+            userName = profile['full_name'] ??
+                '${profile['first_name'] ?? ''} ${profile['last_name'] ?? ''}'
+                    .trim();
             userAvatar = profile['avatar_url'] ?? '';
             userRole = profile['role'] ?? 'Student';
             isLoadingProfile = false;
@@ -109,7 +120,11 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
     if (title.isEmpty || content.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please fill in both title and content fields."), backgroundColor: Colors.redAccent),
+        const SnackBar(
+          content: Text("Please fill in both title and content fields."),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+        ),
       );
       return;
     }
@@ -121,7 +136,6 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
       String? uploadedImageUrl;
       if (_selectedImageFile != null) {
-        // 🖼️ فشرده‌سازی عکس بدون واترمارک جهت اشغال حجم اندک و لود فوری در فید
         final compressedImage = await MediaProcessingService.instance
             .compressFeedImage(_selectedImageFile!);
 
@@ -138,6 +152,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         'student_id': user.id,
         'title': "[$selectedMood] $title",
         'content': content,
+        'created_at': DateTime.now().toIso8601String(),
       };
       if (uploadedImageUrl != null) insertData['image_url'] = uploadedImageUrl;
 
@@ -145,9 +160,13 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Post published successfully! 🎉"), backgroundColor: Colors.green),
+          const SnackBar(
+            content: Text("Post published successfully! 🎉"),
+            backgroundColor: emeraldGreen,
+            behavior: SnackBarBehavior.floating,
+          ),
         );
-        
+
         _titleController.clear();
         _contentController.clear();
         setState(() => _selectedImageFile = null);
@@ -161,7 +180,11 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Failed to publish post: $e"), backgroundColor: Colors.redAccent),
+          SnackBar(
+            content: Text("Failed to publish post: $e"),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+          ),
         );
       }
     } finally {
@@ -174,15 +197,18 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
     String authorName = "Academy Member";
     String roleLabel = "Public Post 🌍";
     Color roleColor = brandPrimary;
-    
+
     if (userProfile != null) {
-      authorName = "${userProfile!['first_name'] ?? ''} ${userProfile!['last_name'] ?? ''}".trim();
+      authorName =
+          "${userProfile!['first_name'] ?? ''} ${userProfile!['last_name'] ?? ''}"
+              .trim();
       if (userProfile!['role'] == 'teacher') {
         roleLabel = "Instructor Post 🎓";
-        roleColor = Colors.blueAccent;
-      } else if (userProfile!['role'] == 'admin' || userProfile!['role'] == 'super_admin') {
+        roleColor = const Color(0xFF3B82F6);
+      } else if (userProfile!['role'] == 'admin' ||
+          userProfile!['role'] == 'super_admin') {
         roleLabel = "Admin Announcement 🛡️";
-        roleColor = Colors.deepPurple;
+        roleColor = const Color(0xFFEF4444);
       } else {
         roleLabel = "Student Post 🌍";
       }
@@ -203,45 +229,68 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         isLoading: isPosting,
         message: "PUBLISHING POST...",
         child: Scaffold(
-        backgroundColor: surfaceWhite,
-        appBar: AppBar(
-          backgroundColor: surfaceWhite,
-          elevation: 0,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20, color: textDark),
-            tooltip: "Back",
-            onPressed: () {
-              if (widget.onCancel != null) {
-                widget.onCancel!();
-              } else if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              }
-            },
-          ),
-          iconTheme: const IconThemeData(color: textDark),
-          title: const Text("Create New Post ✍️", style: TextStyle(color: textDark, fontWeight: FontWeight.w900, fontSize: 17, letterSpacing: -0.5)),
-          centerTitle: true,
-          actions: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: brandPrimary,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shadowColor: brandPrimary.withOpacity(0.4),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                ),
-                onPressed: isPosting ? null : _publishPost,
-                child: const Text("Publish", style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, letterSpacing: 0.5)),
+          backgroundColor: bgLight,
+          appBar: AppBar(
+            backgroundColor: surfaceWhite,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 18,
+                color: textDark,
+              ),
+              tooltip: "Back",
+              onPressed: () {
+                if (widget.onCancel != null) {
+                  widget.onCancel!();
+                } else if (Navigator.canPop(context)) {
+                  Navigator.pop(context);
+                }
+              },
+            ),
+            iconTheme: const IconThemeData(color: textDark),
+            title: const Text(
+              "Create New Post ✍️",
+              style: TextStyle(
+                color: textDark,
+                fontWeight: FontWeight.w900,
+                fontSize: 17,
+                letterSpacing: -0.3,
               ),
             ),
-          ],
-        ),
-        body: Container(
-          color: surfaceWhite,
-          child: SafeArea(
+            centerTitle: true,
+            actions: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: brandPrimary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                  ),
+                  onPressed: isPosting ? null : _publishPost,
+                  child: const Text(
+                    "Publish",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 12.5,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(1),
+              child: Container(color: cardBorder, height: 1),
+            ),
+          ),
+          body: SafeArea(
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 750),
@@ -249,15 +298,21 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                   children: [
                     Expanded(
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(16),
                         physics: const BouncingScrollPhysics(),
                         child: Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
                             color: surfaceWhite,
-                            borderRadius: BorderRadius.circular(28),
+                            borderRadius: BorderRadius.circular(24),
                             border: Border.all(color: cardBorder, width: 1.5),
-                            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 20, offset: const Offset(0, 8))],
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 16,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -266,85 +321,180 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                               Row(
                                 children: [
                                   CircleAvatar(
-                                    radius: 26,
-                                    backgroundColor: cardSurface,
-                                    backgroundImage: avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
+                                    radius: 24,
+                                    backgroundColor: bgLight,
+                                    backgroundImage: avatarUrl.isNotEmpty
+                                        ? NetworkImage(avatarUrl)
+                                        : null,
                                     child: avatarUrl.isEmpty
-                                        ? Text(authorName.isNotEmpty ? authorName[0] : 'U', style: const TextStyle(color: brandPrimary, fontWeight: FontWeight.bold, fontSize: 18))
+                                        ? Text(
+                                            authorName.isNotEmpty
+                                                ? authorName[0].toUpperCase()
+                                                : 'U',
+                                            style: const TextStyle(
+                                              color: brandPrimary,
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 16,
+                                            ),
+                                          )
                                         : null,
                                   ),
                                   const SizedBox(width: 14),
                                   Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(authorName, style: const TextStyle(color: textDark, fontWeight: FontWeight.w900, fontSize: 16)),
-                                      const SizedBox(height: 4),
+                                      Text(
+                                        authorName,
+                                        style: const TextStyle(
+                                          color: textDark,
+                                          fontWeight: FontWeight.w900,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 3),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(color: roleColor.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-                                        child: Text(roleLabel, style: TextStyle(color: roleColor, fontSize: 10, fontWeight: FontWeight.w900)),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 3,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: roleColor.withValues(alpha: 0.1),
+                                          borderRadius: BorderRadius.circular(6),
+                                          border: Border.all(
+                                            color: roleColor.withValues(alpha: 0.25),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          roleLabel,
+                                          style: TextStyle(
+                                            color: roleColor,
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w900,
+                                          ),
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: 20),
 
                               // انتخاب Vibe / Topic
-                              const Text("SELECT VIBE / TOPIC", style: TextStyle(color: textGrey, fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1.2)),
-                              const SizedBox(height: 12),
+                              const Text(
+                                "SELECT VIBE / TOPIC",
+                                style: TextStyle(
+                                  color: textGrey,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w900,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                              const SizedBox(height: 10),
                               SizedBox(
-                                height: 44,
+                                height: 42,
                                 child: ListView.separated(
                                   scrollDirection: Axis.horizontal,
                                   itemCount: moods.length,
-                                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                                  separatorBuilder: (_, _) =>
+                                      const SizedBox(width: 8),
                                   itemBuilder: (context, index) {
                                     final m = moods[index];
                                     bool isSelected = selectedMood == m;
                                     return ChoiceChip(
-                                      label: Text(m, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: isSelected ? Colors.white : textDark)),
+                                      label: Text(
+                                        m,
+                                        style: TextStyle(
+                                          fontSize: 11.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: isSelected
+                                              ? Colors.white
+                                              : textDark,
+                                        ),
+                                      ),
                                       selected: isSelected,
                                       selectedColor: brandPrimary,
-                                      backgroundColor: cardBorder,
-                                      onSelected: (selected) => setState(() => selectedMood = m),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                      side: BorderSide.none,
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                      backgroundColor: bgLight,
+                                      onSelected: (selected) =>
+                                          setState(() => selectedMood = m),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(14),
+                                      ),
+                                      side: BorderSide(
+                                        color: isSelected
+                                            ? brandPrimary
+                                            : cardBorder,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 6,
+                                      ),
                                     );
                                   },
                                 ),
                               ),
-                              const SizedBox(height: 24),
+                              const SizedBox(height: 20),
 
-                              // فیلد عنوان با کرسرصورتی و متن تیره
+                              // فیلد عنوان
                               TextField(
                                 controller: _titleController,
                                 cursorColor: brandPrimary,
-                                textDirection: _isTitleRtl ? TextDirection.rtl : TextDirection.ltr,
-                                textAlign: _isTitleRtl ? TextAlign.right : TextAlign.left,
-                                style: const TextStyle(color: textDark, fontSize: 18, fontWeight: FontWeight.w900),
+                                textDirection: _isTitleRtl
+                                    ? TextDirection.rtl
+                                    : TextDirection.ltr,
+                                textAlign: _isTitleRtl
+                                    ? TextAlign.right
+                                    : TextAlign.left,
+                                style: const TextStyle(
+                                  color: textDark,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w900,
+                                ),
                                 decoration: InputDecoration(
-                                  hintText: _isTitleRtl ? "عنوان جذاب برای پست خود بنویسید..." : "Give your post a catching title...",
-                                  hintStyle: const TextStyle(color: textGrey, fontSize: 18, fontWeight: FontWeight.w600),
+                                  hintText: _isTitleRtl
+                                      ? "عنوان جذاب برای پست خود بنویسید..."
+                                      : "Give your post a catching title...",
+                                  hintStyle: const TextStyle(
+                                    color: textGrey,
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                   border: InputBorder.none,
                                   isDense: true,
                                 ),
                               ),
-                              const Divider(color: cardBorder, height: 32, thickness: 1.5),
+                              const Divider(
+                                color: cardBorder,
+                                height: 28,
+                                thickness: 1.2,
+                              ),
 
-                              // فیلد متن اصلی با کرسر صورتی و متن خوانا
+                              // فیلد متن اصلی
                               TextField(
                                 controller: _contentController,
                                 cursorColor: brandPrimary,
                                 maxLines: null,
                                 minLines: 6,
-                                textDirection: _isContentRtl ? TextDirection.rtl : TextDirection.ltr,
-                                textAlign: _isContentRtl ? TextAlign.right : TextAlign.left,
-                                style: const TextStyle(color: textDark, fontSize: 14, fontWeight: FontWeight.w500, height: 1.6),
+                                textDirection: _isContentRtl
+                                    ? TextDirection.rtl
+                                    : TextDirection.ltr,
+                                textAlign: _isContentRtl
+                                    ? TextAlign.right
+                                    : TextAlign.left,
+                                style: const TextStyle(
+                                  color: textDark,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  height: 1.6,
+                                ),
                                 decoration: InputDecoration(
-                                  hintText: _isContentRtl ? "در چه فکری هستید؟ تحلیل‌ها، ایده‌ها یا سوالات خود را بنویسید..." : "What's on your mind? Share trading setups, ideas, or questions with the academy...",
-                                  hintStyle: const TextStyle(color: textGrey, fontSize: 14, height: 1.6),
+                                  hintText: _isContentRtl
+                                      ? "در چه فکری هستید؟ تحلیل‌ها، ایده‌ها یا سوالات خود را بنویسید..."
+                                      : "What's on your mind? Share trading setups, ideas, or questions with the academy...",
+                                  hintStyle: const TextStyle(
+                                    color: textGrey,
+                                    fontSize: 13.5,
+                                    height: 1.6,
+                                  ),
                                   border: InputBorder.none,
                                 ),
                               ),
@@ -356,22 +506,43 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                   children: [
                                     Container(
                                       decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20),
-                                        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 15, offset: const Offset(0, 6))],
+                                        borderRadius: BorderRadius.circular(18),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(alpha: 0.08),
+                                            blurRadius: 15,
+                                            offset: const Offset(0, 6),
+                                          ),
+                                        ],
                                       ),
                                       child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(20),
-                                        child: Image.file(_selectedImageFile!, height: 240, width: double.infinity, fit: BoxFit.cover),
+                                        borderRadius: BorderRadius.circular(18),
+                                        child: Image.file(
+                                          _selectedImageFile!,
+                                          height: 240,
+                                          width: double.infinity,
+                                          fit: BoxFit.cover,
+                                        ),
                                       ),
                                     ),
                                     Positioned(
-                                      top: 12, right: 12,
+                                      top: 10,
+                                      right: 10,
                                       child: GestureDetector(
-                                        onTap: () => setState(() => _selectedImageFile = null),
+                                        onTap: () => setState(
+                                          () => _selectedImageFile = null,
+                                        ),
                                         child: Container(
-                                          padding: const EdgeInsets.all(8),
-                                          decoration: BoxDecoration(color: Colors.black.withOpacity(0.75), shape: BoxShape.circle),
-                                          child: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                                          padding: const EdgeInsets.all(7),
+                                          decoration: BoxDecoration(
+                                            color: Colors.black.withValues(alpha: 0.75),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(
+                                            Icons.close_rounded,
+                                            color: Colors.white,
+                                            size: 16,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -385,50 +556,57 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                       ),
                     ),
 
-                    // نوار ابزار پایین برای عکس و تگ با پدینگ امن از ناویگیشن بار
+                    // نوار ابزار پایین برای عکس و تگ
                     Container(
                       padding: EdgeInsets.only(
                         left: 20,
                         right: 20,
-                        top: 14,
-                        bottom: 16 + MediaQuery.of(context).padding.bottom,
+                        top: 12,
+                        bottom: 14 + MediaQuery.of(context).padding.bottom,
                       ),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         color: surfaceWhite,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                        border: const Border(top: BorderSide(color: cardBorder, width: 1.5)),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.04),
-                            blurRadius: 16,
-                            offset: const Offset(0, -4),
-                          )
-                        ],
+                        borderRadius:
+                            BorderRadius.vertical(top: Radius.circular(22)),
+                        border: Border(
+                          top: BorderSide(color: cardBorder, width: 1.2),
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          // دکمه انتخاب تصویر با FilePicker گوشی
                           InkWell(
                             onTap: () => _pickImage(ImageSource.gallery),
-                            borderRadius: BorderRadius.circular(16),
+                            borderRadius: BorderRadius.circular(14),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 9,
+                              ),
                               decoration: BoxDecoration(
-                                color: cardSurface,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: brandPrimary.withOpacity(0.2), width: 1.2),
+                                color: brandPrimary.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: brandPrimary.withValues(alpha: 0.25),
+                                  width: 1.2,
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  const Icon(Icons.add_photo_alternate_rounded, color: brandPrimary, size: 22),
+                                  const Icon(
+                                    Icons.add_photo_alternate_rounded,
+                                    color: brandPrimary,
+                                    size: 20,
+                                  ),
                                   const SizedBox(width: 8),
                                   Text(
-                                    _selectedImageFile != null ? "Change Image" : "Add Image (File)",
+                                    _selectedImageFile != null
+                                        ? "Change Image"
+                                        : "Add Image",
                                     style: const TextStyle(
                                       color: brandPrimary,
-                                      fontSize: 13,
+                                      fontSize: 12.5,
                                       fontWeight: FontWeight.w900,
                                     ),
                                   ),
@@ -439,15 +617,14 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                           Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              // دکمه تغییر جهت متن (RTL / LTR)
                               IconButton(
                                 icon: Container(
-                                  padding: const EdgeInsets.all(8),
+                                  padding: const EdgeInsets.all(7),
                                   decoration: BoxDecoration(
                                     color: (_manualRtlOverride ?? _isContentRtl)
-                                        ? brandPrimary.withOpacity(0.15)
+                                        ? brandPrimary.withValues(alpha: 0.15)
                                         : const Color(0xFFEFF6FF),
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Icon(
                                     (_manualRtlOverride ?? _isContentRtl)
@@ -455,31 +632,37 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                                         : Icons.format_textdirection_l_to_r_rounded,
                                     color: (_manualRtlOverride ?? _isContentRtl)
                                         ? brandPrimary
-                                        : Colors.blueAccent,
-                                    size: 22,
+                                        : const Color(0xFF3B82F6),
+                                    size: 19,
                                   ),
                                 ),
                                 onPressed: () {
                                   setState(() {
-                                    final current = _manualRtlOverride ?? _isContentRtl;
+                                    final current =
+                                        _manualRtlOverride ?? _isContentRtl;
                                     _manualRtlOverride = !current;
                                   });
                                 },
-                                tooltip: "تغییر جهت متن (راست‌چین / چپ‌چین)",
+                                tooltip: "Text Direction",
                               ),
-                              // دکمه تگ‌های آکادمی
                               IconButton(
                                 icon: Container(
-                                  padding: const EdgeInsets.all(8),
+                                  padding: const EdgeInsets.all(7),
                                   decoration: BoxDecoration(
                                     color: const Color(0xFFEFF6FF),
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Icon(Icons.tag_rounded, color: Colors.blueAccent, size: 22),
+                                  child: const Icon(
+                                    Icons.tag_rounded,
+                                    color: Color(0xFF3B82F6),
+                                    size: 19,
+                                  ),
                                 ),
                                 onPressed: () {
-                                  if (!_contentController.text.contains("#SafiAcademy")) {
-                                    _contentController.text += " #SafiAcademy #Trading ";
+                                  if (!_contentController.text
+                                      .contains("#SafiAcademy")) {
+                                    _contentController.text +=
+                                        " #SafiAcademy #Education ";
                                   }
                                 },
                                 tooltip: "Add Tags",
@@ -496,9 +679,8 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }
 
 class AcademyLoadingOverlay extends StatelessWidget {
@@ -506,7 +688,12 @@ class AcademyLoadingOverlay extends StatelessWidget {
   final String message;
   final Widget child;
 
-  const AcademyLoadingOverlay({super.key, required this.isLoading, required this.child, this.message = "LOADING..."});
+  const AcademyLoadingOverlay({
+    super.key,
+    required this.isLoading,
+    required this.child,
+    this.message = "LOADING...",
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -515,17 +702,20 @@ class AcademyLoadingOverlay extends StatelessWidget {
         child,
         if (isLoading)
           Container(
-            color: Colors.white.withOpacity(0.95),
+            color: Colors.white.withValues(alpha: 0.95),
             alignment: Alignment.center,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const CircularProgressIndicator(color: Color(0xFF6366F1), strokeWidth: 3),
-                const SizedBox(height: 20),
+                const CircularProgressIndicator(
+                  color: Color(0xFF6C5CE7),
+                  strokeWidth: 3,
+                ),
+                const SizedBox(height: 18),
                 Text(
                   message,
                   style: const TextStyle(
-                    color: Color(0xFF111827),
+                    color: Color(0xFF0F172A),
                     fontSize: 12,
                     fontWeight: FontWeight.w900,
                     letterSpacing: 2,

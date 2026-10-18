@@ -34,7 +34,7 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
 
   static const Color brandPrimary = Color(0xFF6C5CE7);
   static const Color cardSurface = Color(0xFFFFFFFF);
-  static const Color surfaceWhite = Color(0xFFFFFFFF);
+  static const Color surfaceWhite = Color(0xFFF8F9FE);
   static const Color textDark = Color(0xFF1E293B);
   static const Color textGrey = Color(0xFF64748B);
   static const Color cardBorder = Color(0xFFE2E8F0);
@@ -252,54 +252,59 @@ class _UserFollowsListScreenState extends State<UserFollowsListScreen>
           ),
         ),
       ),
-      body: Column(
-        children: [
-          // Search box
-          Container(
-            color: surfaceWhite,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Container(
-              height: 44,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: cardBorder, width: 1.2),
-              ),
-              child: TextField(
-                controller: _searchController,
-                onChanged: (val) => setState(() => searchQuery = val.trim().toLowerCase()),
-                decoration: InputDecoration(
-                  hintText: "Search users...",
-                  hintStyle: const TextStyle(color: textGrey, fontSize: 13),
-                  prefixIcon: const Icon(Icons.search_rounded, color: textGrey, size: 20),
-                  suffixIcon: searchQuery.isNotEmpty
-                      ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, color: textGrey, size: 18),
-                          onPressed: () {
-                            _searchController.clear();
-                            setState(() => searchQuery = '');
-                          },
-                        )
-                      : null,
-                  border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(
+            children: [
+              // Search box
+              Container(
+                color: surfaceWhite,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                child: Container(
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: cardBorder, width: 1.2),
+                  ),
+                  child: TextField(
+                    controller: _searchController,
+                    onChanged: (val) => setState(() => searchQuery = val.trim().toLowerCase()),
+                    decoration: InputDecoration(
+                      hintText: "Search users...",
+                      hintStyle: const TextStyle(color: textGrey, fontSize: 13),
+                      prefixIcon: const Icon(Icons.search_rounded, color: textGrey, size: 20),
+                      suffixIcon: searchQuery.isNotEmpty
+                          ? IconButton(
+                              icon: const Icon(Icons.clear_rounded, color: textGrey, size: 18),
+                              onPressed: () {
+                                _searchController.clear();
+                                setState(() => searchQuery = '');
+                              },
+                            )
+                          : null,
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    ),
+                  ),
                 ),
               ),
-            ),
-          ),
 
-          Expanded(
-            child: isLoading
-                ? const Center(child: CircularProgressIndicator(color: brandPrimary))
-                : TabBarView(
-                    controller: _tabController,
-                    children: [
-                      _buildUserList(followers, isFollowersTab: true),
-                      _buildUserList(following, isFollowersTab: false),
-                    ],
-                  ),
+              Expanded(
+                child: isLoading
+                    ? const Center(child: CircularProgressIndicator(color: brandPrimary))
+                    : TabBarView(
+                        controller: _tabController,
+                        children: [
+                          _buildUserList(followers, isFollowersTab: true),
+                          _buildUserList(following, isFollowersTab: false),
+                        ],
+                      ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

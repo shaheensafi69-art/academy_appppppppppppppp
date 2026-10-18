@@ -45,9 +45,9 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
   bool _isScrolled = false;
 
   static const Color brandPrimary = Color(0xFF6C5CE7);
-  static const Color cardSurface = Color(0xFFFFFFFF);
-  static const Color surfaceWhite = Color(0xFFF8F9FE);
-  static const Color textDark = Color(0xFF1E293B);
+  static const Color bgLight = Color(0xFFF8F9FE);
+  static const Color surfaceWhite = Colors.white;
+  static const Color textDark = Color(0xFF0F172A);
   static const Color textGrey = Color(0xFF64748B);
   static const Color cardBorder = Color(0xFFE2E8F0);
 
@@ -644,91 +644,99 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
         _handleExit();
       },
       child: Scaffold(
-        backgroundColor: surfaceWhite,
+        backgroundColor: bgLight,
         body: Container(
-          color: surfaceWhite,
+          color: bgLight,
           child: Stack(
             children: [
               RefreshIndicator(
                 color: brandPrimary,
+                backgroundColor: surfaceWhite,
                 onRefresh: () async {
                   await Future.wait([
                     _fetchFeedPosts(),
                     _fetchActiveFriendStories(),
                   ]);
                 },
-                child: isLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(
-                          color: brandPrimary,
-                          strokeWidth: 3,
-                        ),
-                      )
-                    : filteredPosts.isEmpty
-                    ? ListView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        children: [
-                          SizedBox(height: topPadding + 225),
-                          Center(
-                            child: Column(
-                              children: [
-                                Icon(
-                                  Icons.search_off_rounded,
-                                  size: 60,
-                                  color: textGrey.withOpacity(0.5),
-                                ),
-                                const SizedBox(height: 16),
-                                const Text(
-                                  "No posts found.",
-                                  style: TextStyle(
-                                    color: textGrey,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ],
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 680),
+                    child: isLoading
+                        ? const Center(
+                            child: CircularProgressIndicator(
+                              color: brandPrimary,
+                              strokeWidth: 3,
                             ),
+                          )
+                        : filteredPosts.isEmpty
+                        ? ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              SizedBox(height: topPadding + 225),
+                              Center(
+                                child: Column(
+                                  children: [
+                                    Icon(
+                                      Icons.search_off_rounded,
+                                      size: 60,
+                                      color: textGrey.withOpacity(0.5),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    const Text(
+                                      "No posts found.",
+                                      style: TextStyle(
+                                        color: textGrey,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          )
+                        : ListView.separated(
+                            controller: _scrollController,
+                            physics: const AlwaysScrollableScrollPhysics(
+                              parent: BouncingScrollPhysics(),
+                            ),
+                            padding: EdgeInsets.only(
+                              top: topPadding + (_isScrolled ? 80 : 218),
+                              bottom: 100,
+                              left: 16,
+                              right: 16,
+                            ),
+                            itemCount: AdService.instance.calculateTotalCount(
+                              filteredPosts.length,
+                              AdService.feedAdInterval,
+                            ),
+                            separatorBuilder: (_, _) => const SizedBox(height: 16),
+                            itemBuilder: (context, index) {
+                              if (AdService.instance.isAdPosition(
+                                index,
+                                AdService.feedAdInterval,
+                              )) {
+                                return const FeedAdCard();
+                              }
+                              final rawIndex = AdService.instance.getRawItemIndex(
+                                index,
+                                AdService.feedAdInterval,
+                              );
+                              if (rawIndex >= filteredPosts.length) {
+                                return const SizedBox.shrink();
+                              }
+                              final post = filteredPosts[rawIndex];
+                              return FeedPostCard(
+                                key: ValueKey(post.id),
+                                post: post,
+                                onDelete: () => _showDeleteConfirmation(post.id),
+                                onEdit: () => _editPostModal(post),
+                                onCommentsUpdated: _fetchFeedPosts,
+                              );
+                            },
                           ),
-                        ],
-                      )
-                    : ListView.separated(
-                        controller: _scrollController,
-                        physics: const AlwaysScrollableScrollPhysics(
-                          parent: BouncingScrollPhysics(),
-                        ),
-                        padding: EdgeInsets.only(
-                          top: topPadding + (_isScrolled ? 80 : 218),
-                          bottom: 100,
-                        ),
-                        itemCount: AdService.instance.calculateTotalCount(
-                          filteredPosts.length,
-                          AdService.feedAdInterval,
-                        ),
-                        separatorBuilder: (_, _) => const SizedBox(height: 16),
-                        itemBuilder: (context, index) {
-                          if (AdService.instance.isAdPosition(
-                            index,
-                            AdService.feedAdInterval,
-                          )) {
-                            return const FeedAdCard();
-                          }
-                          final rawIndex = AdService.instance.getRawItemIndex(
-                            index,
-                            AdService.feedAdInterval,
-                          );
-                          if (rawIndex >= filteredPosts.length) {
-                            return const SizedBox.shrink();
-                          }
-                          final post = filteredPosts[rawIndex];
-                          return FeedPostCard(
-                            key: ValueKey(post.id),
-                            post: post,
-                            onDelete: () => _showDeleteConfirmation(post.id),
-                            onEdit: () => _editPostModal(post),
-                            onCommentsUpdated: _fetchFeedPosts,
-                          );
-                        },
-                      ),
+                  ),
+                ),
               ),
 
               // Top Bar with Stories Tray and Search
@@ -745,9 +753,9 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
                     child: Container(
                       padding: EdgeInsets.fromLTRB(16, topPadding + 8, 16, 8),
                       decoration: BoxDecoration(
-                        color: surfaceWhite.withOpacity(0.85),
+                        color: surfaceWhite.withOpacity(0.9),
                         border: const Border(
-                          bottom: BorderSide(color: cardBorder, width: 1.5),
+                          bottom: BorderSide(color: cardBorder, width: 1.2),
                         ),
                         boxShadow: [
                           BoxShadow(
@@ -757,141 +765,151 @@ class _FeedViewerScreenState extends State<FeedViewerScreen> {
                           ),
                         ],
                       ),
-                      child: SingleChildScrollView(
-                        physics: const NeverScrollableScrollPhysics(),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Row(
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 680),
+                          child: SingleChildScrollView(
+                            physics: const NeverScrollableScrollPhysics(),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                GestureDetector(
-                                  onTap: _handleExit,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(8),
-                                    margin: const EdgeInsetsDirectional.only(
-                                        end: 10),
-                                    decoration: const BoxDecoration(
-                                      color: cardSurface,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: const Icon(
-                                      Icons.arrow_back_ios_new_rounded,
-                                      color: brandPrimary,
-                                      size: 18,
-                                    ),
-                                  ),
-                                ),
-                                const Expanded(
-                                  child: Text(
-                                    "Academy Feed",
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: textDark,
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w900,
-                                      letterSpacing: -0.5,
-                                    ),
-                                  ),
-                                ),
-                                if (_isScrolled)
-                                  GestureDetector(
-                                    key: const ValueKey('search_btn'),
-                                    onTap: _scrollToTopAndSearch,
-                                    child: Container(
-                                      padding: const EdgeInsets.all(8),
-                                      decoration: const BoxDecoration(
-                                        color: brandPrimary,
-                                        shape: BoxShape.circle,
-                                      ),
-                                      child: const Icon(
-                                        Icons.search_rounded,
-                                        color: Colors.white,
-                                        size: 20,
+                                Row(
+                                  children: [
+                                    GestureDetector(
+                                      onTap: _handleExit,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(8),
+                                        margin: const EdgeInsetsDirectional.only(
+                                            end: 10),
+                                        decoration: BoxDecoration(
+                                          color: bgLight,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(color: cardBorder),
+                                        ),
+                                        child: const Icon(
+                                          Icons.arrow_back_ios_new_rounded,
+                                          color: brandPrimary,
+                                          size: 18,
+                                        ),
                                       ),
                                     ),
+                                    const Expanded(
+                                      child: Text(
+                                        "Academy Feed",
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: textDark,
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w900,
+                                          letterSpacing: -0.5,
+                                        ),
+                                      ),
+                                    ),
+                                    if (_isScrolled)
+                                      GestureDetector(
+                                        key: const ValueKey('search_btn'),
+                                        onTap: _scrollToTopAndSearch,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(8),
+                                          decoration: const BoxDecoration(
+                                            color: brandPrimary,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(
+                                            Icons.search_rounded,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                if (!_isScrolled) ...[
+                                  const SizedBox(height: 8),
+                                  FeedStoriesTray(
+                                    activeFriendStories: activeFriendStories,
+                                    onStoryCreated: () {
+                                      _fetchFeedPosts();
+                                      _fetchActiveFriendStories();
+                                    },
                                   ),
+                                  const SizedBox(height: 8),
+                                  SizedBox(
+                                    height: 42,
+                                    child: TextField(
+                                      controller: _searchController,
+                                      onChanged: _onSearchChanged,
+                                      cursorColor: brandPrimary,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: textDark,
+                                      ),
+                                      decoration: InputDecoration(
+                                        hintText: "Search posts, peers, or ideas...",
+                                        hintStyle: const TextStyle(
+                                          color: textGrey,
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                        prefixIcon: const Icon(
+                                          Icons.search_rounded,
+                                          color: brandPrimary,
+                                          size: 18,
+                                        ),
+                                        suffixIcon: _searchController.text.isNotEmpty
+                                            ? IconButton(
+                                                icon: const Icon(
+                                                  Icons.close_rounded,
+                                                  color: textGrey,
+                                                  size: 16,
+                                                ),
+                                                onPressed: () {
+                                                  _searchController.clear();
+                                                  _onSearchChanged("");
+                                                  FocusScope.of(context).unfocus();
+                                                },
+                                              )
+                                            : null,
+                                        filled: true,
+                                        fillColor: bgLight,
+                                        contentPadding: const EdgeInsets.symmetric(
+                                          vertical: 0,
+                                          horizontal: 14,
+                                        ),
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(16),
+                                          borderSide: const BorderSide(color: cardBorder, width: 1.2),
+                                        ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(16),
+                                          borderSide: const BorderSide(color: cardBorder, width: 1.2),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(16),
+                                          borderSide: const BorderSide(
+                                            color: brandPrimary,
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
-                        if (!_isScrolled) ...[
-                          const SizedBox(height: 8),
-                          FeedStoriesTray(
-                            activeFriendStories: activeFriendStories,
-                            onStoryCreated: () {
-                              _fetchFeedPosts();
-                              _fetchActiveFriendStories();
-                            },
                           ),
-                          const SizedBox(height: 8),
-                          SizedBox(
-                            height: 42,
-                            child: TextField(
-                              controller: _searchController,
-                              onChanged: _onSearchChanged,
-                              cursorColor: brandPrimary,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w600,
-                                color: textDark,
-                              ),
-                              decoration: InputDecoration(
-                                hintText: "Search posts, peers, or ideas...",
-                                hintStyle: const TextStyle(
-                                  color: textGrey,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                prefixIcon: const Icon(
-                                  Icons.search_rounded,
-                                  color: textGrey,
-                                  size: 18,
-                                ),
-                                suffixIcon: _searchController.text.isNotEmpty
-                                    ? IconButton(
-                                        icon: const Icon(
-                                          Icons.close_rounded,
-                                          color: textGrey,
-                                          size: 16,
-                                        ),
-                                        onPressed: () {
-                                          _searchController.clear();
-                                          _onSearchChanged("");
-                                          FocusScope.of(context).unfocus();
-                                        },
-                                      )
-                                    : null,
-                                filled: true,
-                                fillColor: const Color(0x336366F1),
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 0,
-                                  horizontal: 14,
-                                ),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: BorderSide.none,
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  borderSide: const BorderSide(
-                                    color: brandPrimary,
-                                    width: 1.5,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
-    ),
-  ),
-);
+    );
   }
 }

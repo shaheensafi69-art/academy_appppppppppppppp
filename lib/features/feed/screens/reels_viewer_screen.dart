@@ -246,7 +246,7 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
   String? _activeHeartReelId;
   int _heartAnimTrigger = 0;
 
-  static const Color brandPrimary = Color(0xFF6366F1);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
 
   void _handleDoubleTapReel(ReelItemData reel) {
     HapticFeedback.mediumImpact();
@@ -1126,64 +1126,69 @@ class _StudentReelsScreenState extends State<StudentReelsScreen> {
       backgroundColor: Colors.black,
       body: isLoading
           ? const Center(child: CircularProgressIndicator(color: brandPrimary))
-          : Stack(
-              children: [
-                // اگر تب دوستان خالی بود، پیام مناسب نمایش داده شود
-                if (selectedTab == 'friends' && reels.isEmpty)
-                  _buildEmptyFriendsState()
-                else
-                  RefreshIndicator(
-                    color: brandPrimary,
-                    backgroundColor: Colors.black,
-                    onRefresh: () async {
-                      await _fetchReels();
-                    },
-                    child: PageView.builder(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      controller: _pageController,
-                      scrollDirection: Axis.vertical,
-                      itemCount: AdService.instance.calculateTotalCount(
-                        reels.length,
-                        AdService.reelsAdInterval,
-                      ),
-                      onPageChanged: (index) {
-                        setState(() => activeIndex = index);
-                        if (!AdService.instance.isAdPosition(
-                          index,
-                          AdService.reelsAdInterval,
-                        )) {
-                          final rawIndex = AdService.instance.getRawItemIndex(
-                            index,
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Stack(
+                  children: [
+                    // اگر تب دوستان خالی بود، پیام مناسب نمایش داده شود
+                    if (selectedTab == 'friends' && reels.isEmpty)
+                      _buildEmptyFriendsState()
+                    else
+                      RefreshIndicator(
+                        color: brandPrimary,
+                        backgroundColor: Colors.black,
+                        onRefresh: () async {
+                          await _fetchReels();
+                        },
+                        child: PageView.builder(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          controller: _pageController,
+                          scrollDirection: Axis.vertical,
+                          itemCount: AdService.instance.calculateTotalCount(
+                            reels.length,
                             AdService.reelsAdInterval,
-                          );
-                          if (rawIndex >= 0 && rawIndex < reels.length) {
-                            _recordView(reels[rawIndex]);
-                          }
-                        }
-                      },
-                      itemBuilder: (context, index) {
-                        if (AdService.instance.isAdPosition(
-                          index,
-                          AdService.reelsAdInterval,
-                        )) {
-                          return const ReelsAdCard();
-                        }
-                        final rawIndex = AdService.instance.getRawItemIndex(
-                          index,
-                          AdService.reelsAdInterval,
-                        );
-                        if (rawIndex >= reels.length) {
-                          return const SizedBox.shrink();
-                        }
-                        final reel = reels[rawIndex];
-                        return _buildReelPage(reel, index);
-                      },
-                    ),
-                  ),
+                          ),
+                          onPageChanged: (index) {
+                            setState(() => activeIndex = index);
+                            if (!AdService.instance.isAdPosition(
+                              index,
+                              AdService.reelsAdInterval,
+                            )) {
+                              final rawIndex = AdService.instance.getRawItemIndex(
+                                index,
+                                AdService.reelsAdInterval,
+                              );
+                              if (rawIndex >= 0 && rawIndex < reels.length) {
+                                _recordView(reels[rawIndex]);
+                              }
+                            }
+                          },
+                          itemBuilder: (context, index) {
+                            if (AdService.instance.isAdPosition(
+                              index,
+                              AdService.reelsAdInterval,
+                            )) {
+                              return const ReelsAdCard();
+                            }
+                            final rawIndex = AdService.instance.getRawItemIndex(
+                              index,
+                              AdService.reelsAdInterval,
+                            );
+                            if (rawIndex >= reels.length) {
+                              return const SizedBox.shrink();
+                            }
+                            final reel = reels[rawIndex];
+                            return _buildReelPage(reel, index);
+                          },
+                        ),
+                      ),
 
-                // دکمه‌های بالا: دوستان | برای شما (Friends | For You)
-                _buildTopTabBar(),
-              ],
+                    // دکمه‌های بالا: دوستان | برای شما (Friends | For You)
+                    _buildTopTabBar(),
+                  ],
+                ),
+              ),
             ),
     );
   }
@@ -1704,7 +1709,7 @@ class _ReelShareBottomSheetState extends State<_ReelShareBottomSheet> {
   List<Map<String, dynamic>> friends = [];
   Set<String> sentFriendIds = {};
 
-  static const Color brandPrimary = Color(0xFF6366F1);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
   static const Color cardSurface = Color(0xFF161F36);
 
   @override

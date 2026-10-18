@@ -7,7 +7,14 @@ import '../../../core/utils/app_media_picker.dart';
 import 'reels_viewer_screen.dart';
 
 class UploadReelScreen extends StatefulWidget {
-  const UploadReelScreen({super.key});
+  final VoidCallback? onBack;
+  final VoidCallback? onPublishSuccess;
+
+  const UploadReelScreen({
+    super.key,
+    this.onBack,
+    this.onPublishSuccess,
+  });
 
   @override
   State<UploadReelScreen> createState() => _UploadReelScreenState();
@@ -135,11 +142,17 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
           ),
         );
 
-        // Redirect directly to StudentReelsScreen
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (_) => const StudentReelsScreen()),
-        );
+        // Redirect or trigger callback
+        if (widget.onPublishSuccess != null) {
+          widget.onPublishSuccess!();
+        } else if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        } else {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(builder: (_) => const StudentReelsScreen()),
+          );
+        }
       }
     } catch (e) {
       setState(() => isPublishing = false);
@@ -168,7 +181,13 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
             color: textDark,
             size: 20,
           ),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () {
+            if (widget.onBack != null) {
+              widget.onBack!();
+            } else if (Navigator.canPop(context)) {
+              Navigator.pop(context);
+            }
+          },
         ),
         title: Text(
           "${context.l10n.reels} 🎬",
@@ -213,25 +232,36 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // کارت پیش‌نمایش یا دکمه انتخاب ویدیو
-            GestureDetector(
-              onTap: isUploadingFile ? null : _pickAndUploadVideo,
-              child: Container(
-                height: 200,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: cardSurface.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: brandPrimary.withValues(alpha: 0.3),
-                    width: 1.5,
-                  ),
-                ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            physics: const BouncingScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // کارت پیش‌نمایش یا دکمه انتخاب ویدیو
+                GestureDetector(
+                  onTap: isUploadingFile ? null : _pickAndUploadVideo,
+                  child: Container(
+                    height: 200,
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      color: cardSurface,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: brandPrimary.withOpacity(0.3),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.02),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
                 child: isUploadingFile
                     ? Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -463,6 +493,8 @@ class _UploadReelScreenState extends State<UploadReelScreen> {
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

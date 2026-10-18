@@ -237,200 +237,232 @@ class _StudentCoursesScreenState extends State<StudentCoursesScreen> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final filteredCourses = _getFilteredCourses();
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isTablet = screenWidth >= 750;
 
     return Scaffold(
       backgroundColor: StudentColors.bgDark,
       body: SafeArea(
-        child: Column(
-          children: [
-            // Top Bar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-              child: Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      gradient: StudentColors.primaryGradient,
-                      borderRadius: BorderRadius.circular(14),
-                      boxShadow: [
-                        BoxShadow(
-                          color: StudentColors.primary.withOpacity(0.35),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: Column(
+              children: [
+                // Top Bar
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          gradient: StudentColors.primaryGradient,
+                          borderRadius: BorderRadius.circular(14),
+                          boxShadow: [
+                            BoxShadow(
+                              color: StudentColors.primary.withOpacity(0.35),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.auto_stories_rounded,
-                      color: Colors.white,
-                      size: 22,
-                    ),
+                        child: const Icon(
+                          Icons.auto_stories_rounded,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.courses,
+                              style: const TextStyle(
+                                color: StudentColors.textMain,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.3,
+                              ),
+                            ),
+                            const SizedBox(height: 1),
+                            Text(
+                              "${_allCourses.length} ${l10n.totalCourses}",
+                              style: const TextStyle(
+                                color: StudentColors.textMuted,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: _fetchCourses,
+                        icon: const Icon(
+                          Icons.refresh_rounded,
+                          color: StudentColors.accentCyan,
+                          size: 22,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          l10n.courses,
-                          style: const TextStyle(
-                            color: StudentColors.textMain,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.3,
+                ),
+
+                // Tab Selector
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                  child: StudentTabSelector(
+                    tabs: [
+                      "${l10n.exploreAll} (${_allCourses.length})",
+                      "${l10n.myEnrolled} (${_enrolledCourses.length})",
+                      "${l10n.wishlist} (${_wishlistCourseIds.length})",
+                    ],
+                    selectedIndex: _selectedTabIndex,
+                    onTabSelected: (index) {
+                      setState(() => _selectedTabIndex = index);
+                    },
+                  ),
+                ),
+
+                // Search Field
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 8.0),
+                  child: StudentSearchField(
+                    controller: _searchController,
+                    hintText: l10n.searchCourses,
+                    onChanged: (val) => setState(() => _searchQuery = val),
+                    onClear: () => setState(() => _searchQuery = ""),
+                  ),
+                ),
+
+                // Category Chips
+                SizedBox(
+                  height: 44,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                    scrollDirection: Axis.horizontal,
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: _categories.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final cat = _categories[index];
+                      final isSelected = _selectedCategory == cat;
+                      final label = cat == "all" ? l10n.allCourses : cat;
+
+                      return GestureDetector(
+                        onTap: () => setState(() => _selectedCategory = cat),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? StudentColors.primary.withOpacity(0.2)
+                                : StudentColors.bgSurface,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: isSelected
+                                  ? StudentColors.primary
+                                  : StudentColors.borderSubtle,
+                              width: 1.2,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            label,
+                            style: TextStyle(
+                              color: isSelected
+                                  ? StudentColors.primaryLight
+                                  : StudentColors.textMuted,
+                              fontSize: 12,
+                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 1),
-                        Text(
-                          "${_allCourses.length} ${l10n.totalCourses}",
-                          style: const TextStyle(
-                            color: StudentColors.textMuted,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                // Content List
+                Expanded(
+                  child: _isLoading
+                      ? const Center(
+                          child: CircularProgressIndicator(
+                            color: StudentColors.primary,
+                            strokeWidth: 2.5,
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: _fetchCourses,
-                    icon: const Icon(
-                      Icons.refresh_rounded,
-                      color: StudentColors.accentCyan,
-                      size: 22,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // Tab Selector
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-              child: StudentTabSelector(
-                tabs: [
-                  "${l10n.exploreAll} (${_allCourses.length})",
-                  "${l10n.myEnrolled} (${_enrolledCourses.length})",
-                  "${l10n.wishlist} (${_wishlistCourseIds.length})",
-                ],
-                selectedIndex: _selectedTabIndex,
-                onTabSelected: (index) {
-                  setState(() => _selectedTabIndex = index);
-                },
-              ),
-            ),
-
-            // Search Field
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 8.0),
-              child: StudentSearchField(
-                controller: _searchController,
-                hintText: l10n.searchCourses,
-                onChanged: (val) => setState(() => _searchQuery = val),
-                onClear: () => setState(() => _searchQuery = ""),
-              ),
-            ),
-
-            // Category Chips
-            SizedBox(
-              height: 44,
-              child: ListView.separated(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                itemCount: _categories.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (context, index) {
-                  final cat = _categories[index];
-                  final isSelected = _selectedCategory == cat;
-                  final label = cat == "all" ? l10n.allCourses : cat;
-
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedCategory = cat),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 180),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? StudentColors.primary.withOpacity(0.2)
-                            : StudentColors.bgSurface,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: isSelected
-                              ? StudentColors.primary
-                              : StudentColors.borderSubtle,
-                          width: 1.2,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          color: isSelected
-                              ? StudentColors.primaryLight
-                              : StudentColors.textMuted,
-                          fontSize: 12,
-                          fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-
-            const SizedBox(height: 8),
-
-            // Content List
-            Expanded(
-              child: _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        color: StudentColors.primary,
-                        strokeWidth: 2.5,
-                      ),
-                    )
-                  : filteredCourses.isEmpty
-                      ? StudentEmptyState(
-                          icon: Icons.menu_book_rounded,
-                          title: l10n.noDataFound,
-                          description: l10n.academyHubSubtitle,
-                          buttonText: _selectedTabIndex != 0 ? l10n.exploreAll : null,
-                          onButtonPressed: () {
-                            setState(() {
-                              _selectedTabIndex = 0;
-                              _selectedCategory = "all";
-                              _searchQuery = "";
-                              _searchController.clear();
-                            });
-                          },
                         )
-                      : RefreshIndicator(
-                          onRefresh: _fetchCourses,
-                          color: StudentColors.primary,
-                          backgroundColor: StudentColors.bgCard,
-                          child: ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 24.0),
-                            physics: const BouncingScrollPhysics(),
-                            itemCount: filteredCourses.length,
-                            separatorBuilder: (_, _) => const SizedBox(height: 16),
-                            itemBuilder: (context, index) {
-                              final course = filteredCourses[index];
-                              final isEnrolled = _enrolledCourseIds.contains(course.id);
-                              final isWishlisted = _wishlistCourseIds.contains(course.id);
+                      : filteredCourses.isEmpty
+                          ? StudentEmptyState(
+                              icon: Icons.menu_book_rounded,
+                              title: l10n.noDataFound,
+                              description: l10n.academyHubSubtitle,
+                              buttonText: _selectedTabIndex != 0 ? l10n.exploreAll : null,
+                              onButtonPressed: () {
+                                setState(() {
+                                  _selectedTabIndex = 0;
+                                  _selectedCategory = "all";
+                                  _searchQuery = "";
+                                  _searchController.clear();
+                                });
+                              },
+                            )
+                          : RefreshIndicator(
+                              onRefresh: _fetchCourses,
+                              color: StudentColors.primary,
+                              backgroundColor: StudentColors.bgCard,
+                              child: isTablet
+                                  ? GridView.builder(
+                                      padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 24.0),
+                                      physics: const BouncingScrollPhysics(),
+                                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: screenWidth >= 1100 ? 3 : 2,
+                                        mainAxisExtent: 380,
+                                        crossAxisSpacing: 16,
+                                        mainAxisSpacing: 16,
+                                      ),
+                                      itemCount: filteredCourses.length,
+                                      itemBuilder: (context, index) {
+                                        final course = filteredCourses[index];
+                                        final isEnrolled = _enrolledCourseIds.contains(course.id);
+                                        final isWishlisted = _wishlistCourseIds.contains(course.id);
 
-                              return _buildObsidianCourseCard(
-                                course: course,
-                                isEnrolled: isEnrolled,
-                                isWishlisted: isWishlisted,
-                                l10n: l10n,
-                              );
-                            },
-                          ),
-                        ),
+                                        return _buildObsidianCourseCard(
+                                          course: course,
+                                          isEnrolled: isEnrolled,
+                                          isWishlisted: isWishlisted,
+                                          l10n: l10n,
+                                        );
+                                      },
+                                    )
+                                  : ListView.separated(
+                                      padding: const EdgeInsets.fromLTRB(16.0, 8.0, 16.0, 24.0),
+                                      physics: const BouncingScrollPhysics(),
+                                      itemCount: filteredCourses.length,
+                                      separatorBuilder: (_, _) => const SizedBox(height: 16),
+                                      itemBuilder: (context, index) {
+                                        final course = filteredCourses[index];
+                                        final isEnrolled = _enrolledCourseIds.contains(course.id);
+                                        final isWishlisted = _wishlistCourseIds.contains(course.id);
+
+                                        return _buildObsidianCourseCard(
+                                          course: course,
+                                          isEnrolled: isEnrolled,
+                                          isWishlisted: isWishlisted,
+                                          l10n: l10n,
+                                        );
+                                      },
+                                    ),
+                            ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

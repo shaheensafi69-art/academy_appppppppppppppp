@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/cloudflare_storage_service.dart';
 import '../../../core/services/language_service.dart';
-import '../../../core/theme/app_theme_service.dart';
 import '../../../core/utils/app_media_picker.dart';
 import '../../../core/widgets/fast_cached_image.dart';
 
@@ -15,14 +14,15 @@ class RegisterScreen extends StatefulWidget {
   State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProviderStateMixin {
+class _RegisterScreenState extends State<RegisterScreen>
+    with SingleTickerProviderStateMixin {
   final supabase = Supabase.instance.client;
 
   // State Management
   int step = 1;
   bool isLoading = false;
   String? errorMsg;
-  bool isSuccess = false; // <--- استیت موفقیت برای نمایش صفحه تایید ایمیل
+  bool isSuccess = false;
   bool showPassword = false;
   bool showConfirmPassword = false;
 
@@ -55,13 +55,17 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
   late AnimationController _floatController;
   late Animation<Offset> _floatAnimation;
 
-  // پالت رنگی هماهنگ با تم انتخابی سراسری اپلیکیشن
-  Color get primaryPink => AppThemeService.instance.current.primary;
-  Color get lightPinkBg => AppThemeService.instance.current.background;
-  Color get surfaceWhite => AppThemeService.instance.current.surface;
-  Color get textDark => AppThemeService.instance.current.textPrimary;
-  Color get textGrey => AppThemeService.instance.current.textSecondary;
-  Color get cardBorder => AppThemeService.instance.current.cardBorder;
+  // Modern Coursee / Safi Academy Design System Palette
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color brandAccent = Color(0xFF4F46E5);
+  static const Color bgLight = Color(0xFFF8F9FE);
+  static const Color surfaceWhite = Colors.white;
+  static const Color textDark = Color(0xFF0F172A);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
+  static const Color inputBg = Color(0xFFF8FAFC);
+  static const Color emeraldGreen = Color(0xFF10B981);
+  static const Color dangerRed = Color(0xFFEF4444);
 
   @override
   void initState() {
@@ -176,7 +180,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
         validReferrerId = refData['id'];
       }
 
-      // ثبت‌نام در سوپابیس
+      // ثبت‌نام در سوپابیس به عنوان دانشجو (role: student)
       final authResponse = await supabase.auth.signUp(
         email: emailCtrl.text.trim(),
         password: passwordCtrl.text,
@@ -221,7 +225,6 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
         });
       }
 
-      // نمایش صفحه تایید ایمیل (به جای ریدایرکت به داشبورد)
       setState(() {
         isSuccess = true;
       });
@@ -236,21 +239,21 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: surfaceWhite,
+      backgroundColor: bgLight,
       resizeToAvoidBottomInset: true,
       body: LayoutBuilder(
         builder: (context, constraints) {
-          final isDesktop = constraints.maxWidth > 850;
+          final isDesktop = constraints.maxWidth > 880;
 
           return Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
                 colors: [
                   surfaceWhite,
-                  lightPinkBg.withOpacity(0.35),
-                  surfaceWhite,
+                  bgLight,
+                  Color(0xFFEDE9FE),
                 ],
               ),
             ),
@@ -264,7 +267,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                       physics: const BouncingScrollPhysics(),
                       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 420),
+                        constraints: const BoxConstraints(maxWidth: 440),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.center,
@@ -272,26 +275,33 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                             // Header Logo
                             if (!isSuccess) ...[
                               Container(
-                                padding: const EdgeInsets.all(10),
+                                padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: lightPinkBg,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: primaryPink.withOpacity(0.18), width: 1.5),
+                                  color: surfaceWhite,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(color: brandPrimary.withValues(alpha: 0.2), width: 1.5),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: brandPrimary.withValues(alpha: 0.1),
+                                      blurRadius: 18,
+                                      offset: const Offset(0, 6),
+                                    ),
+                                  ],
                                 ),
                                 child: Image.asset(
                                   'assets/logo-without-b.png',
-                                  height: 42,
-                                  errorBuilder: (context, error, stackTrace) => Icon(
+                                  height: 44,
+                                  errorBuilder: (context, error, stackTrace) => const Icon(
                                     Icons.school_rounded,
-                                    size: 42,
-                                    color: primaryPink,
+                                    size: 44,
+                                    color: brandPrimary,
                                   ),
                                 ),
                               ),
-                              const SizedBox(height: 12),
+                              const SizedBox(height: 14),
                               Text(
                                 context.l10n.createAccount,
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900,
                                   color: textDark,
@@ -299,9 +309,9 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                 ),
                               ),
                               const SizedBox(height: 4),
-                              Text(
-                                "Join Safi Academy digital ecosystem.",
-                                style: TextStyle(color: textGrey, fontSize: 11, fontWeight: FontWeight.w500),
+                              const Text(
+                                "Join Safi Academy digital ecosystem as a student.",
+                                style: TextStyle(color: textGrey, fontSize: 12, fontWeight: FontWeight.w500),
                               ),
                               const SizedBox(height: 18),
 
@@ -314,7 +324,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                   _buildStepDot(3),
                                 ],
                               ),
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 18),
                             ],
 
                             // Card Form Container
@@ -323,10 +333,10 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                               decoration: BoxDecoration(
                                 color: surfaceWhite,
                                 borderRadius: BorderRadius.circular(24),
-                                border: Border.all(color: cardBorder, width: 1.5),
+                                border: Border.all(color: cardBorder, width: 1.2),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: primaryPink.withOpacity(0.06),
+                                    color: brandPrimary.withValues(alpha: 0.08),
                                     blurRadius: 24,
                                     offset: const Offset(0, 10),
                                   ),
@@ -344,9 +354,9 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                 children: [
                                   GestureDetector(
                                     onTap: () => Navigator.pop(context),
-                                    child: Text(
-                                      context.l10n.alreadyHaveAccount,
-                                      style: TextStyle(color: primaryPink, fontWeight: FontWeight.bold, fontSize: 11),
+                                    child: const Text(
+                                      "Already have a student account? Sign In",
+                                      style: TextStyle(color: brandPrimary, fontWeight: FontWeight.bold, fontSize: 12),
                                     ),
                                   ),
                                 ],
@@ -364,9 +374,13 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                   Expanded(
                     flex: 1,
                     child: Container(
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [lightPinkBg.withOpacity(0.5), surfaceWhite],
+                          colors: [
+                            Color(0xFFEDE9FE),
+                            bgLight,
+                            surfaceWhite,
+                          ],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -381,10 +395,10 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                                     'https://i.ibb.co/HTZ6DPsS/original-33b8479c324a5448d6145b3cad7c51e7-removebg-preview.png',
                                 width: 450,
                                 fit: BoxFit.contain,
-                                errorWidget: Icon(
+                                errorWidget: const Icon(
                                   Icons.school_outlined,
                                   size: 140,
-                                  color: primaryPink,
+                                  color: brandPrimary,
                                 ),
                               ),
                             ),
@@ -394,7 +408,7 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                             left: 40,
                             right: 40,
                             child: TypewriterText(
-                              text: "“Create an account. A new chapter awaits in global digital architecture.”",
+                              text: "“Create a student account. A new chapter awaits in global digital architecture.”",
                             ),
                           ),
                         ],
@@ -414,17 +428,17 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
     return AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       margin: const EdgeInsets.symmetric(horizontal: 4),
-      height: 5,
-      width: isActive ? 28 : 14,
+      height: 6,
+      width: isActive ? 30 : 14,
       decoration: BoxDecoration(
-        color: isActive ? primaryPink : cardBorder,
+        color: isActive ? brandPrimary : cardBorder,
         borderRadius: BorderRadius.circular(10),
       ),
     );
   }
 
   // ==========================================
-  // 💎 SUCCESS / VERIFY EMAIL VIEW (صفحه تایید ایمیل دو زبانه)
+  // 💎 SUCCESS / VERIFY EMAIL VIEW
   // ==========================================
   Widget _buildSuccessView() {
     return Column(
@@ -433,72 +447,88 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: lightPinkBg,
+            color: emeraldGreen.withValues(alpha: 0.1),
             shape: BoxShape.circle,
-            border: Border.all(color: primaryPink.withOpacity(0.3)),
+            border: Border.all(color: emeraldGreen.withValues(alpha: 0.3)),
           ),
-          child: Icon(Icons.mark_email_unread_rounded, color: primaryPink, size: 40),
+          child: const Icon(Icons.mark_email_unread_rounded, color: emeraldGreen, size: 40),
         ),
         const SizedBox(height: 16),
         Text(
           context.l10n.verifyYourIdentity,
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: textDark),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: textDark),
         ),
         const SizedBox(height: 6),
         Text(
           context.l10n.verificationLinkSent,
-          style: TextStyle(color: textGrey, fontSize: 11),
+          style: const TextStyle(color: textGrey, fontSize: 11),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 10),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: cardBorder.withOpacity(0.3),
+            color: bgLight,
             borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: cardBorder),
           ),
           child: Text(
             emailCtrl.text.trim(),
-            style: TextStyle(color: primaryPink, fontWeight: FontWeight.bold, fontSize: 12),
+            style: const TextStyle(color: brandPrimary, fontWeight: FontWeight.bold, fontSize: 12),
           ),
         ),
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: lightPinkBg.withOpacity(0.4),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: primaryPink.withOpacity(0.2)),
+            color: brandPrimary.withValues(alpha: 0.05),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: brandPrimary.withValues(alpha: 0.15)),
           ),
           child: Column(
             children: [
               Text(
                 context.l10n.clickLinkInEmail,
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: textDark),
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: textDark),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 4),
               Text(
                 context.l10n.checkSpamFolder,
-                style: TextStyle(fontSize: 9, color: textGrey),
+                style: const TextStyle(fontSize: 10, color: textGrey),
                 textAlign: TextAlign.center,
               ),
             ],
           ),
         ),
         const SizedBox(height: 20),
-        SizedBox(
+        Container(
           width: double.infinity,
-          height: 44,
+          height: 46,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              colors: [brandPrimary, brandAccent],
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+            ),
+            borderRadius: BorderRadius.circular(14),
+            boxShadow: [
+              BoxShadow(
+                color: brandPrimary.withValues(alpha: 0.3),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: primaryPink,
+              backgroundColor: Colors.transparent,
               foregroundColor: Colors.white,
-              elevation: 0,
+              shadowColor: Colors.transparent,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             onPressed: () => Navigator.pop(context),
-            child: Text(context.l10n.proceedToLogin, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1)),
+            child: Text(context.l10n.proceedToLogin, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 1)),
           ),
         ),
       ],
@@ -513,14 +543,25 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
         if (errorMsg != null) ...[
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(10),
-            margin: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.all(12),
+            margin: const EdgeInsets.only(bottom: 14),
             decoration: BoxDecoration(
-              color: Colors.redAccent.withOpacity(0.1),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: Colors.redAccent.withOpacity(0.3), width: 1.5),
+              color: dangerRed.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: dangerRed.withValues(alpha: 0.3), width: 1.2),
             ),
-            child: Text(errorMsg!, style: const TextStyle(color: Colors.redAccent, fontSize: 10, fontWeight: FontWeight.w900), textAlign: TextAlign.center),
+            child: Row(
+              children: [
+                const Icon(Icons.error_outline_rounded, color: dangerRed, size: 16),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    errorMsg!,
+                    style: const TextStyle(color: dangerRed, fontSize: 11, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
           )
         ],
 
@@ -533,21 +574,23 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                 alignment: Alignment.bottomRight,
                 children: [
                   CircleAvatar(
-                    radius: 36,
-                    backgroundColor: lightPinkBg,
+                    radius: 38,
+                    backgroundColor: brandPrimary.withValues(alpha: 0.08),
                     backgroundImage: _photoFile != null ? FileImage(_photoFile!) : null,
-                    child: _photoFile == null ? Icon(Icons.camera_alt_rounded, color: primaryPink, size: 26) : null,
+                    child: _photoFile == null
+                        ? const Icon(Icons.camera_alt_rounded, color: brandPrimary, size: 28)
+                        : null,
                   ),
                   Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(color: primaryPink, shape: BoxShape.circle),
+                    padding: const EdgeInsets.all(6),
+                    decoration: const BoxDecoration(color: brandPrimary, shape: BoxShape.circle),
                     child: const Icon(Icons.add_rounded, color: Colors.white, size: 14),
                   )
                 ],
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Row(
             children: [
               Expanded(child: _buildTextField("FIRST NAME *", firstNameCtrl, "John")),
@@ -571,12 +614,8 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
                       builder: (context, child) {
                         return Theme(
                           data: Theme.of(context).copyWith(
-                            textTheme: Theme.of(context).textTheme.copyWith(
-                              bodyLarge: TextStyle(color: textDark),
-                              bodyMedium: TextStyle(color: textDark),
-                            ),
-                            colorScheme: ColorScheme.light(
-                              primary: primaryPink,
+                            colorScheme: const ColorScheme.light(
+                              primary: brandPrimary,
                               onPrimary: Colors.white,
                               surface: surfaceWhite,
                               onSurface: textDark,
@@ -606,10 +645,10 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
           ),
           const SizedBox(height: 10),
           _buildTextField("PREFERRED LANGUAGE *", languageCtrl, "English / Dari / Pashto"),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
 
           // Learning Goals Chips
-          Text("LEARNING GOALS", style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: textGrey, letterSpacing: 0.8)),
+          const Text("LEARNING GOALS", style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: textGrey, letterSpacing: 0.5)),
           const SizedBox(height: 6),
           Wrap(
             spacing: 6,
@@ -619,9 +658,12 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
               return ChoiceChip(
                 label: Text(goal, style: TextStyle(fontSize: 10, color: isSelected ? Colors.white : textDark, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
                 selected: isSelected,
-                selectedColor: primaryPink,
-                backgroundColor: cardBorder.withOpacity(0.4),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                selectedColor: brandPrimary,
+                backgroundColor: inputBg,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                  side: BorderSide(color: isSelected ? brandPrimary : cardBorder),
+                ),
                 onSelected: (val) {
                   setState(() {
                     if (val) {
@@ -640,50 +682,63 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
           _buildTextField("REFERRAL CODE (OPTIONAL)", refCodeCtrl, "e.g. SAFI-X"),
         ] else if (step == 3) ...[
           // Step 3: Account Security
-          _buildTextField("EMAIL ADDRESS *", emailCtrl, "name@example.com"),
+          _buildTextField("EMAIL ADDRESS *", emailCtrl, "student@example.com"),
           const SizedBox(height: 10),
           _buildTextField("PASSWORD *", passwordCtrl, "••••••••", isPassword: true, showObscure: showPassword, onToggleObscure: () => setState(() => showPassword = !showPassword)),
           const SizedBox(height: 10),
           _buildTextField("CONFIRM PASSWORD *", confirmPasswordCtrl, "••••••••", isPassword: true, showObscure: showConfirmPassword, onToggleObscure: () => setState(() => showConfirmPassword = !showConfirmPassword)),
         ],
 
-        const SizedBox(height: 18),
+        const SizedBox(height: 20),
         Row(
           children: [
             if (step > 1)
               Expanded(
                 flex: 1,
                 child: SizedBox(
-                  height: 44,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: cardBorder,
+                  height: 46,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
                       foregroundColor: textDark,
-                      elevation: 0,
+                      side: const BorderSide(color: cardBorder, width: 1.5),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      side: BorderSide(color: cardBorder, width: 1.5),
                     ),
                     onPressed: _prevStep,
-                    child: Text(context.l10n.back.toUpperCase(), style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                    child: Text(context.l10n.back.toUpperCase(), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
                   ),
                 ),
               ),
             if (step > 1) const SizedBox(width: 8),
             Expanded(
               flex: 2,
-              child: SizedBox(
-                height: 44,
+              child: Container(
+                height: 46,
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [brandPrimary, brandAccent],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  boxShadow: [
+                    BoxShadow(
+                      color: brandPrimary.withValues(alpha: 0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: primaryPink,
+                    backgroundColor: Colors.transparent,
                     foregroundColor: Colors.white,
-                    elevation: 0,
+                    shadowColor: Colors.transparent,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: isLoading ? null : (step < 3 ? _nextStep : _handleRegister),
                   child: isLoading
-                      ? const SizedBox(height: 16, width: 16, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
-                      : Text(step < 3 ? context.l10n.nextStep : context.l10n.completeRegistration, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 10, letterSpacing: 1)),
+                      ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
+                      : Text(step < 3 ? context.l10n.nextStep : context.l10n.completeRegistration, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11, letterSpacing: 0.5)),
                 ),
               ),
             ),
@@ -707,30 +762,30 @@ class _RegisterScreenState extends State<RegisterScreen> with SingleTickerProvid
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: textGrey, letterSpacing: 0.8)),
-        const SizedBox(height: 4),
+        Text(label, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: textGrey, letterSpacing: 0.5)),
+        const SizedBox(height: 5),
         TextFormField(
           controller: controller,
           obscureText: isPassword && !(showObscure ?? false),
           maxLines: maxLines,
-          cursorColor: primaryPink,
+          cursorColor: brandPrimary,
           keyboardType: isPhone ? TextInputType.phone : TextInputType.text,
-          style: TextStyle(color: textDark, fontSize: 11, fontWeight: FontWeight.bold),
+          style: const TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.bold),
           decoration: InputDecoration(
             filled: true,
-            fillColor: cardBorder.withOpacity(0.4),
-            contentPadding: maxLines > 1 ? const EdgeInsets.all(10) : const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            fillColor: inputBg,
+            contentPadding: maxLines > 1 ? const EdgeInsets.all(12) : const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             suffixIcon: isPassword
                 ? IconButton(
-                    icon: Icon((showObscure ?? false) ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: textGrey, size: 16),
+                    icon: Icon((showObscure ?? false) ? Icons.visibility_off_rounded : Icons.visibility_rounded, color: textGrey, size: 18),
                     onPressed: onToggleObscure,
                   )
                 : null,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: cardBorder)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide(color: primaryPink, width: 1.5)),
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: cardBorder)),
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: cardBorder)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: brandPrimary, width: 1.5)),
             hintText: hint,
-            hintStyle: TextStyle(color: textGrey, fontSize: 10),
+            hintStyle: TextStyle(color: textGrey.withValues(alpha: 0.6), fontSize: 11),
           ),
         ),
       ],
@@ -788,10 +843,10 @@ class _TypewriterTextState extends State<TypewriterText> {
         Text(
           displayedText,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF111827), fontStyle: FontStyle.italic),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF0F172A), fontStyle: FontStyle.italic),
         ),
         const SizedBox(height: 8),
-        const Text("— Safi Ecosystem Core", style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Color(0xFFF494AC), letterSpacing: 2)),
+        const Text("— SAFI ECOSYSTEM CORE", style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: Color(0xFF6C5CE7), letterSpacing: 2)),
       ],
     );
   }

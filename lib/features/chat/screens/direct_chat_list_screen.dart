@@ -45,12 +45,15 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
   List<ChatThreadItem> threads = [];
   List<ChatThreadItem> searchResults = [];
 
+  // Modern Coursee / Safi Academy Design System Palette
   static const Color brandPrimary = Color(0xFF6C5CE7);
-  static const Color cardSurface = Color(0xFFFFFFFF);
-  static const Color surfaceWhite = Color(0xFFF8F9FE);
-  static const Color textDark = Color(0xFF1E293B);
+  static const Color brandAccent = Color(0xFF4F46E5);
+  static const Color bgLight = Color(0xFFF8F9FE);
+  static const Color surfaceWhite = Colors.white;
+  static const Color textDark = Color(0xFF0F172A);
   static const Color textGrey = Color(0xFF64748B);
   static const Color cardBorder = Color(0xFFE2E8F0);
+  static const Color emeraldGreen = Color(0xFF10B981);
 
   Timer? _refreshTimer;
 
@@ -58,7 +61,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
   void initState() {
     super.initState();
     _fetchExistingChatThreads();
-    _refreshTimer = Timer.periodic(const Duration(milliseconds: 2000), (_) {
+    _refreshTimer = Timer.periodic(const Duration(milliseconds: 2500), (_) {
       if (mounted && !isSearchingLive) {
         _fetchExistingChatThreads(showLoading: false);
       }
@@ -83,12 +86,10 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
       }
       final currentUserId = user.id;
 
-      // دریافت آخرین پیام‌ها برای همه گفتگوهای این کاربر
+      // دریافت پیام‌ها برای همه گفتگوهای این کاربر
       final messagesRes = await supabase
           .from("direct_messages")
-          .select(
-            "id, sender_id, receiver_id, message_text, created_at, is_read",
-          )
+          .select("id, sender_id, receiver_id, message_text, created_at, is_read")
           .or("sender_id.eq.$currentUserId,receiver_id.eq.$currentUserId")
           .order("created_at", ascending: false);
 
@@ -110,9 +111,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
         }
 
         // شمارش پیام‌های خوانده‌نشده
-        if (senderId == peerId &&
-            receiverId == currentUserId &&
-            m['is_read'] == false) {
+        if (senderId == peerId && receiverId == currentUserId && m['is_read'] == false) {
           activePeersMap[peerId]!['unreadCount'] =
               (activePeersMap[peerId]!['unreadCount'] as int) + 1;
         }
@@ -189,7 +188,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
     }
   }
 
-  /// جستجوی زنده بین تمام کاربران/دوستان آکادمی فقط زمانی که کاربر تایپ می‌کند
+  /// جستجوی زنده بین تمام کاربران آکادمی
   void _onSearchChanged(String query) async {
     final q = query.trim();
     if (q.isEmpty) {
@@ -251,7 +250,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
         : threads;
 
     return Scaffold(
-      backgroundColor: surfaceWhite,
+      backgroundColor: bgLight,
       appBar: AppBar(
         backgroundColor: surfaceWhite,
         elevation: 0,
@@ -260,7 +259,7 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
           icon: const Icon(
             Icons.arrow_back_ios_new_rounded,
             color: textDark,
-            size: 20,
+            size: 18,
           ),
           onPressed: () {
             if (widget.onBack != null) {
@@ -274,260 +273,327 @@ class _DirectChatListScreenState extends State<DirectChatListScreen> {
           "${context.l10n.directMessages} 💬",
           style: const TextStyle(
             color: textDark,
-            fontSize: 18,
+            fontSize: 17,
             fontWeight: FontWeight.w900,
+            letterSpacing: -0.3,
           ),
         ),
-      ),
-      body: Column(
-        children: [
-          // نوار جستجوی کانتکت‌ها
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: TextField(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
-              cursorColor: brandPrimary,
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: textDark,
-              ),
-              decoration: InputDecoration(
-                hintText: "${context.l10n.search}...",
-                hintStyle: const TextStyle(color: textGrey, fontSize: 13),
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: textGrey,
-                  size: 20,
-                ),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(
-                          Icons.close_rounded,
-                          color: textGrey,
-                          size: 18,
-                        ),
-                        onPressed: () {
-                          _searchController.clear();
-                          _onSearchChanged("");
-                        },
-                      )
-                    : null,
-                filled: true,
-                fillColor: cardBorder,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: 0,
-                  horizontal: 16,
-                ),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: const BorderSide(color: brandPrimary, width: 1.5),
-                ),
-              ),
-            ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded, color: brandPrimary, size: 22),
+            tooltip: context.l10n.refresh,
+            onPressed: () => _fetchExistingChatThreads(showLoading: true),
           ),
-
-          // لیست گفتگوها یا حالت خالی (Empty State)
-          Expanded(
-            child: isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(
+          const SizedBox(width: 8),
+        ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(color: cardBorder, height: 1),
+        ),
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Column(
+            children: [
+              // نوار جستجوی کانتکت‌ها
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: _onSearchChanged,
+                  cursorColor: brandPrimary,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: textDark,
+                  ),
+                  decoration: InputDecoration(
+                    hintText: "${context.l10n.search}...",
+                    hintStyle: const TextStyle(color: textGrey, fontSize: 13),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
                       color: brandPrimary,
-                      strokeWidth: 2.5,
+                      size: 20,
                     ),
-                  )
-                : displayList.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: const BoxDecoration(
-                            color: cardSurface,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.chat_bubble_outline_rounded,
-                            color: brandPrimary,
-                            size: 48,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          _searchController.text.trim().isNotEmpty
-                              ? "${context.l10n.search}: '${_searchController.text}'"
-                              : context.l10n.noConversationsYet,
-                          style: const TextStyle(
-                            color: textDark,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          context.l10n.startLiveChatHint,
-                          style: const TextStyle(
-                            color: textGrey,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: textGrey,
+                              size: 18,
+                            ),
+                            onPressed: () {
+                              _searchController.clear();
+                              _onSearchChanged("");
+                            },
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: surfaceWhite,
+                    contentPadding: const EdgeInsets.symmetric(
+                      vertical: 12,
+                      horizontal: 16,
                     ),
-                  )
-                : RefreshIndicator(
-                    color: brandPrimary,
-                    onRefresh: _fetchExistingChatThreads,
-                    child: ListView.separated(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      itemCount: displayList.length,
-                      separatorBuilder: (_, _) =>
-                          const Divider(color: cardBorder, height: 16),
-                      itemBuilder: (context, index) {
-                        final item = displayList[index];
-                        return _buildThreadItem(item);
-                      },
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: cardBorder, width: 1.2),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: cardBorder, width: 1.2),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: const BorderSide(color: brandPrimary, width: 1.5),
                     ),
                   ),
+                ),
+              ),
+
+              // لیست گفتگوها یا حالت خالی (Empty State)
+              Expanded(
+                child: isLoading
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: brandPrimary,
+                          strokeWidth: 2.5,
+                        ),
+                      )
+                    : displayList.isEmpty
+                        ? Center(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.all(22),
+                                    decoration: BoxDecoration(
+                                      color: brandPrimary.withValues(alpha: 0.08),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.chat_bubble_outline_rounded,
+                                      color: brandPrimary,
+                                      size: 44,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    _searchController.text.trim().isNotEmpty
+                                        ? "${context.l10n.search}: '${_searchController.text}'"
+                                        : context.l10n.noConversationsYet,
+                                    style: const TextStyle(
+                                      color: textDark,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    context.l10n.startLiveChatHint,
+                                    style: const TextStyle(
+                                      color: textGrey,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : RefreshIndicator(
+                            color: brandPrimary,
+                            backgroundColor: surfaceWhite,
+                            onRefresh: _fetchExistingChatThreads,
+                            child: ListView.separated(
+                              physics: const AlwaysScrollableScrollPhysics(
+                                parent: BouncingScrollPhysics(),
+                              ),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              itemCount: displayList.length,
+                              separatorBuilder: (_, _) => const SizedBox(height: 8),
+                              itemBuilder: (context, index) {
+                                final item = displayList[index];
+                                return _buildThreadItem(item);
+                              },
+                            ),
+                          ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildThreadItem(ChatThreadItem item) {
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      onTap: () async {
-        await Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => DirectChatScreen(
-              peerId: item.peerId,
-              peerName: item.peerName,
-              peerAvatar: item.peerAvatar,
-            ),
-          ),
-        );
-        _fetchExistingChatThreads();
-      },
-      leading: Stack(
-        children: [
-          CircleAvatar(
-            radius: 24,
-            backgroundColor: cardSurface,
-            backgroundImage: item.peerAvatar.isNotEmpty
-                ? NetworkImage(item.peerAvatar)
-                : null,
-            child: item.peerAvatar.isEmpty
-                ? Text(
-                    item.peerName.isNotEmpty ? item.peerName[0] : 'U',
-                    style: const TextStyle(
-                      color: brandPrimary,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                    ),
-                  )
-                : null,
-          ),
-          Positioned(
-            right: 0,
-            bottom: 0,
-            child: Container(
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                color: Colors.green,
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 2),
-              ),
-            ),
-          ),
-        ],
-      ),
-      title: Row(
-        children: [
-          Expanded(
-            child: Text(
-              item.peerName,
-              style: const TextStyle(
-                color: textDark,
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
-              ),
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-            decoration: BoxDecoration(
-              color: cardSurface,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: Text(
-              item.role,
-              style: const TextStyle(
-                color: brandPrimary,
-                fontSize: 9,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
-      subtitle: Text(
-        (item.lastMessage == 'start_conversation_placeholder' || item.lastMessage == 'گفتگو را شروع کنید 💬')
-            ? context.l10n.startConversation
-            : item.lastMessage,
-        style: TextStyle(
-          color: item.unreadCount > 0 ? textDark : textGrey,
-          fontSize: 12,
-          fontWeight: item.unreadCount > 0
-              ? FontWeight.w800
-              : FontWeight.normal,
+    Color roleBadgeColor = brandPrimary;
+    if (item.role == 'ADMIN') {
+      roleBadgeColor = const Color(0xFFEF4444);
+    } else if (item.role == 'TEACHER') {
+      roleBadgeColor = const Color(0xFF3B82F6);
+    }
+
+    return Container(
+      decoration: BoxDecoration(
+        color: surfaceWhite,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: item.unreadCount > 0 ? brandPrimary.withValues(alpha: 0.3) : cardBorder,
+          width: item.unreadCount > 0 ? 1.5 : 1.2,
         ),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            item.time,
-            style: const TextStyle(
-              color: textGrey,
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-            ),
+        boxShadow: [
+          BoxShadow(
+            color: item.unreadCount > 0
+                ? brandPrimary.withValues(alpha: 0.05)
+                : Colors.black.withValues(alpha: 0.015),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
           ),
-          if (item.unreadCount > 0) ...[
-            const SizedBox(height: 4),
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(
-                color: brandPrimary,
-                shape: BoxShape.circle,
+        ],
+      ),
+      child: ListTile(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => DirectChatScreen(
+                peerId: item.peerId,
+                peerName: item.peerName,
+                peerAvatar: item.peerAvatar,
               ),
-              child: Text(
-                "${item.unreadCount}",
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 9,
-                  fontWeight: FontWeight.bold,
+            ),
+          );
+          _fetchExistingChatThreads(showLoading: false);
+        },
+        leading: Stack(
+          children: [
+            CircleAvatar(
+              radius: 24,
+              backgroundColor: bgLight,
+              backgroundImage: item.peerAvatar.isNotEmpty
+                  ? NetworkImage(item.peerAvatar)
+                  : null,
+              child: item.peerAvatar.isEmpty
+                  ? Text(
+                      item.peerName.isNotEmpty ? item.peerName[0].toUpperCase() : 'U',
+                      style: const TextStyle(
+                        color: brandPrimary,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16,
+                      ),
+                    )
+                  : null,
+            ),
+            Positioned(
+              right: 0,
+              bottom: 0,
+              child: Container(
+                width: 12,
+                height: 12,
+                decoration: BoxDecoration(
+                  color: emeraldGreen,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: surfaceWhite, width: 2),
                 ),
               ),
             ),
           ],
-        ],
+        ),
+        title: Row(
+          children: [
+            Expanded(
+              child: Text(
+                item.peerName,
+                style: const TextStyle(
+                  color: textDark,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: -0.2,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(
+                color: roleBadgeColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: roleBadgeColor.withValues(alpha: 0.25)),
+              ),
+              child: Text(
+                item.role,
+                style: TextStyle(
+                  color: roleBadgeColor,
+                  fontSize: 9,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ),
+          ],
+        ),
+        subtitle: Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(
+            (item.lastMessage == 'start_conversation_placeholder' ||
+                    item.lastMessage == 'گفتگو را شروع کنید 💬')
+                ? context.l10n.startConversation
+                : item.lastMessage,
+            style: TextStyle(
+              color: item.unreadCount > 0 ? textDark : textGrey,
+              fontSize: 12,
+              fontWeight: item.unreadCount > 0 ? FontWeight.w800 : FontWeight.w500,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              item.time,
+              style: TextStyle(
+                color: item.unreadCount > 0 ? brandPrimary : textGrey,
+                fontSize: 10,
+                fontWeight: item.unreadCount > 0 ? FontWeight.w900 : FontWeight.bold,
+              ),
+            ),
+            if (item.unreadCount > 0) ...[
+              const SizedBox(height: 4),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [brandPrimary, brandAccent],
+                  ),
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  "${item.unreadCount}",
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

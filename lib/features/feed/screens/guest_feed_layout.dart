@@ -15,10 +15,11 @@ class GuestFeedLayout extends StatefulWidget {
 class _GuestFeedLayoutState extends State<GuestFeedLayout> {
   late int _currentIndex;
 
-  static const Color brandPrimary = Color(0xFF6366F1);
-  static const Color surfaceWhite = Color(0xFF090D16);
-  static const Color textGrey = Color(0xFF94A3B8);
-  static const Color cardBorder = Color(0x336366F1);
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color surfaceWhite = Color(0xFFF8F9FE);
+  static const Color cardSurface = Color(0xFFFFFFFF);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
 
   @override
   void initState() {
@@ -48,7 +49,7 @@ class _GuestFeedLayoutState extends State<GuestFeedLayout> {
       // Bottom navigation bar for guests (Feed, Reels, Sign In)
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: _currentIndex == 1 ? const Color(0xFF0F172A) : surfaceWhite,
+          color: _currentIndex == 1 ? const Color(0xFF0F172A) : cardSurface,
           border: Border(
             top: BorderSide(
               color: _currentIndex == 1 ? Colors.white12 : cardBorder,
@@ -64,62 +65,67 @@ class _GuestFeedLayoutState extends State<GuestFeedLayout> {
           ],
         ),
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                // Feed tab
-                _buildNavItem(
-                  index: 0,
-                  icon: Icons.dynamic_feed_rounded,
-                  label: "Feed",
-                  isDark: _currentIndex == 1,
-                ),
-
-                // Reels tab
-                _buildNavItem(
-                  index: 1,
-                  icon: Icons.play_circle_fill_rounded,
-                  label: "Reels",
-                  isDark: _currentIndex == 1,
-                ),
-
-                // Sign In shortcut button
-                InkWell(
-                  onTap: _navigateToLogin,
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 550),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    // Feed tab
+                    _buildNavItem(
+                      index: 0,
+                      icon: Icons.dynamic_feed_rounded,
+                      label: "Feed",
+                      isDark: _currentIndex == 1,
                     ),
-                    decoration: BoxDecoration(
-                      color: brandPrimary.withOpacity(0.12),
+
+                    // Reels tab
+                    _buildNavItem(
+                      index: 1,
+                      icon: Icons.play_circle_fill_rounded,
+                      label: "Reels",
+                      isDark: _currentIndex == 1,
+                    ),
+
+                    // Sign In shortcut button
+                    InkWell(
+                      onTap: _navigateToLogin,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: brandPrimary.withOpacity(0.3),
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: const [
-                        Icon(Icons.login_rounded, size: 16, color: brandPrimary),
-                        SizedBox(width: 6),
-                        Text(
-                          "Sign In",
-                          style: TextStyle(
-                            color: brandPrimary,
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: brandPrimary.withOpacity(0.12),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: brandPrimary.withOpacity(0.3),
+                            width: 1,
                           ),
                         ),
-                      ],
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: const [
+                            Icon(Icons.login_rounded, size: 16, color: brandPrimary),
+                            SizedBox(width: 6),
+                            Text(
+                              "Sign In",
+                              style: TextStyle(
+                                color: brandPrimary,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),

@@ -24,13 +24,15 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   bool _isFetchingUser = true;
   Map<String, dynamic>? _userProfile;
 
-  static const Color primaryPink = Color(0xFFF494AC);
-  static const Color lightPinkBg = Color(0xFFFAF4F6);
+  // Modern Coursee / Safi Academy Design System Palette
+  static const Color brandPrimary = Color(0xFF6C5CE7);
+  static const Color bgLight = Color(0xFFF8F9FE);
   static const Color surfaceWhite = Colors.white;
-  static const Color textDark = Color(0xFF111827);
-  static const Color textGrey = Color(0xFF6B7280);
-  static const Color cardBorder = Color(0xFFF3F4F6);
-  static const Color dangerRed = Color(0xFFDC2626);
+  static const Color textDark = Color(0xFF0F172A);
+  static const Color textGrey = Color(0xFF64748B);
+  static const Color cardBorder = Color(0xFFE2E8F0);
+  static const Color inputBg = Color(0xFFF8FAFC);
+  static const Color dangerRed = Color(0xFFEF4444);
 
   final String telegramBotToken =
       dotenv.env['NEXT_PUBLIC_TELEGRAM_BOT_TOKEN2'] ??
@@ -177,7 +179,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
 
       if (!mounted) return;
 
-      // نمایش مودال موفقیت
+      // نمایش مودال موفقیت مدرن
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -210,7 +212,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           actions: [
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: primaryPink,
+                backgroundColor: brandPrimary,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -244,7 +246,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
     final role = (_userProfile?['role'] ?? 'student').toString().toUpperCase();
 
     return Scaffold(
-      backgroundColor: surfaceWhite,
+      backgroundColor: bgLight,
       appBar: AppBar(
         backgroundColor: surfaceWhite,
         elevation: 0,
@@ -256,14 +258,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
         iconTheme: const IconThemeData(color: textDark),
       ),
       body: _isFetchingUser
-          ? const Center(child: CircularProgressIndicator(color: primaryPink))
+          ? const Center(child: CircularProgressIndicator(color: brandPrimary))
           : SafeArea(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 child: Center(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 600),
+                    constraints: const BoxConstraints(maxWidth: 580),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -274,25 +276,25 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             gradient: LinearGradient(
                               colors: [
                                 dangerRed.withValues(alpha: 0.08),
-                                lightPinkBg.withValues(alpha: 0.6),
+                                surfaceWhite,
                               ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
                             borderRadius: BorderRadius.circular(24),
-                            border: Border.all(color: dangerRed.withValues(alpha: 0.3), width: 1.5),
+                            border: Border.all(color: dangerRed.withValues(alpha: 0.25), width: 1.2),
                           ),
                           child: Row(
                             children: [
                               Container(
                                 padding: const EdgeInsets.all(12),
                                 decoration: BoxDecoration(
-                                  color: dangerRed.withValues(alpha: 0.15),
+                                  color: dangerRed.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(16),
                                 ),
-                                child: const Icon(Icons.warning_amber_rounded, color: dangerRed, size: 30),
+                                child: const Icon(Icons.warning_amber_rounded, color: dangerRed, size: 28),
                               ),
-                              const SizedBox(width: 16),
+                              const SizedBox(width: 14),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -321,7 +323,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 18),
 
                         // کارت مشخصات کاربر
                         Container(
@@ -329,20 +331,27 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                           decoration: BoxDecoration(
                             color: surfaceWhite,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: cardBorder, width: 1.5),
+                            border: Border.all(color: cardBorder, width: 1.2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.02),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
                           ),
                           child: Row(
                             children: [
                               CircleAvatar(
                                 radius: 24,
-                                backgroundColor: lightPinkBg,
+                                backgroundColor: brandPrimary.withValues(alpha: 0.08),
                                 backgroundImage: (_userProfile?['avatar_url'] != null &&
                                         _userProfile!['avatar_url'].toString().isNotEmpty)
                                     ? NetworkImage(_userProfile!['avatar_url'])
                                     : null,
                                 child: (_userProfile?['avatar_url'] == null ||
                                         _userProfile!['avatar_url'].toString().isEmpty)
-                                    ? const Icon(Icons.person_outline_rounded, color: primaryPink)
+                                    ? const Icon(Icons.person_outline_rounded, color: brandPrimary)
                                     : null,
                               ),
                               const SizedBox(width: 14),
@@ -369,14 +378,14 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                 decoration: BoxDecoration(
-                                  color: lightPinkBg,
+                                  color: brandPrimary.withValues(alpha: 0.08),
                                   borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: primaryPink.withValues(alpha: 0.3)),
+                                  border: Border.all(color: brandPrimary.withValues(alpha: 0.2)),
                                 ),
                                 child: Text(
                                   role,
                                   style: const TextStyle(
-                                    color: primaryPink,
+                                    color: brandPrimary,
                                     fontSize: 9,
                                     fontWeight: FontWeight.w900,
                                   ),
@@ -400,25 +409,29 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                         TextField(
                           controller: _reasonController,
                           maxLines: 4,
-                          cursorColor: primaryPink,
+                          cursorColor: brandPrimary,
                           style: const TextStyle(fontSize: 13, color: textDark),
                           decoration: InputDecoration(
                             hintText: context.l10n.deleteAccountReasonHint,
-                            hintStyle: const TextStyle(color: textGrey, fontSize: 12),
+                            hintStyle: TextStyle(color: textGrey.withValues(alpha: 0.6), fontSize: 12),
                             filled: true,
-                            fillColor: lightPinkBg.withValues(alpha: 0.4),
+                            fillColor: inputBg,
                             contentPadding: const EdgeInsets.all(16),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
                               borderSide: const BorderSide(color: cardBorder),
                             ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(16),
+                              borderSide: const BorderSide(color: cardBorder),
+                            ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(16),
-                              borderSide: const BorderSide(color: primaryPink, width: 1.5),
+                              borderSide: const BorderSide(color: brandPrimary, width: 1.5),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 18),
 
                         // چک‌باکس تایید
                         InkWell(
@@ -454,12 +467,12 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 22),
 
                         // دکمه ارسال درخواست حذف
                         SizedBox(
                           width: double.infinity,
-                          height: 52,
+                          height: 50,
                           child: ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: dangerRed,
@@ -484,16 +497,16 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             onPressed: (_isConfirmed && !_isLoading) ? _submitDeletionRequest : null,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 14),
 
                         // دکمه مشاهده صفحه رسمی در وب‌سایت
                         SizedBox(
                           width: double.infinity,
+                          height: 48,
                           child: OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
                               foregroundColor: textGrey,
                               side: const BorderSide(color: cardBorder, width: 1.5),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                             ),
                             icon: const Icon(Icons.open_in_browser_rounded, size: 18),

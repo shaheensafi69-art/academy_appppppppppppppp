@@ -54,11 +54,14 @@ class _SponsoredStoryScreenState extends State<SponsoredStoryScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0F1D),
       body: SafeArea(
-        child: GestureDetector(
-          onTapDown: (_) => _timer?.cancel(),
-          onTapUp: (_) => _startTimer(),
-          child: Stack(
-            children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: GestureDetector(
+              onTapDown: (_) => _timer?.cancel(),
+              onTapUp: (_) => _startTimer(),
+              child: Stack(
+                children: [
               // Top Progress Bar
               Positioned(
                 top: 8,
@@ -210,7 +213,9 @@ class _SponsoredStoryScreenState extends State<SponsoredStoryScreen> {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 
   Widget _buildSponsoredCard(LuxuryPalette palette) {
