@@ -227,8 +227,11 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
   static const Color cardBorder = Color(0xFFE2E8F0);
   static const Color heartRed = Color(0xFFEF4444);
 
-  double _readingProgress = 0.0;
+  final ValueNotifier<double> _readingProgressNotifier = ValueNotifier<double>(0.0);
   double _fontScale = 1.0;
+  late final String _cachedCleanedContent;
+  late final List<_ArticleSection> _cachedSections;
+  late final int _cachedReadingTime;
   bool _isBookmarked = false;
   bool _isLiked = false;
   late int _likesCount;
@@ -268,6 +271,11 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
     final rawViews = widget.blog['views_count'] ?? widget.blog['views'] ?? 0;
     _viewsCount = (rawViews is int) ? rawViews : int.tryParse(rawViews.toString()) ?? 0;
 
+    final rawContent = (widget.blog['content'] ?? '').toString();
+    _cachedCleanedContent = _cleanSystemCodes(rawContent);
+    _cachedSections = _parseSections(_cachedCleanedContent);
+    _cachedReadingTime = _calculateReadingTime(_cachedCleanedContent);
+
     _scrollController.addListener(_updateReadingProgress);
 
     _initUserDataAndStats();
@@ -284,6 +292,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
     _scrollController.removeListener(_updateReadingProgress);
     _scrollController.dispose();
     _commentController.dispose();
+    _readingProgressNotifier.dispose();
     super.dispose();
   }
 
@@ -293,8 +302,8 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
     final currentScroll = _scrollController.position.pixels;
     if (maxScroll > 0) {
       final progress = (currentScroll / maxScroll).clamp(0.0, 1.0);
-      if ((progress - _readingProgress).abs() > 0.01) {
-        setState(() => _readingProgress = progress);
+      if ((progress - _readingProgressNotifier.value).abs() > 0.01) {
+        _readingProgressNotifier.value = progress;
       }
     }
   }
@@ -670,12 +679,20 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
     cleaned = cleaned.replaceAll(RegExp(r'<script[^>]*>[\s\S]*?<\/script>', caseSensitive: false), '');
     cleaned = cleaned.replaceAll(RegExp(r'<!--[\s\S]*?-->'), '');
 
+    cleaned = cleaned.replaceAll(RegExp(r'<h[12][^>]*>', caseSensitive: false), '\n\n## ');
+    cleaned = cleaned.replaceAll(RegExp(r'<\/h[12]>', caseSensitive: false), '\n\n');
+    cleaned = cleaned.replaceAll(RegExp(r'<h[3-6][^>]*>', caseSensitive: false), '\n\n### ');
+    cleaned = cleaned.replaceAll(RegExp(r'<\/h[3-6]>', caseSensitive: false), '\n\n');
+    cleaned = cleaned.replaceAll(RegExp(r'<(strong|b)[^>]*>', caseSensitive: false), '**');
+    cleaned = cleaned.replaceAll(RegExp(r'<\/(strong|b)>', caseSensitive: false), '**');
+
     cleaned = cleaned.replaceAll(RegExp(r'<br\s*[\/]?>', caseSensitive: false), '\n');
     cleaned = cleaned.replaceAll(RegExp(r'<\/p>', caseSensitive: false), '\n\n');
     cleaned = cleaned.replaceAll(RegExp(r'<\/div>', caseSensitive: false), '\n');
-    cleaned = cleaned.replaceAll(RegExp(r'<\/h[1-6]>', caseSensitive: false), '\n\n');
-    cleaned = cleaned.replaceAll(RegExp(r'<li[^>]*>', caseSensitive: false), '• ');
+    cleaned = cleaned.replaceAll(RegExp(r'<li[^>]*>', caseSensitive: false), '\n• ');
     cleaned = cleaned.replaceAll(RegExp(r'<\/li>', caseSensitive: false), '\n');
+    cleaned = cleaned.replaceAll(RegExp(r'<blockquote[^>]*>', caseSensitive: false), '\n> ');
+    cleaned = cleaned.replaceAll(RegExp(r'<\/blockquote>', caseSensitive: false), '\n\n');
 
     cleaned = cleaned.replaceAll(RegExp(r'<[^>]*>'), '');
 
@@ -691,71 +708,89 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
         .replaceAll('&rlm;', '\u200F')
         .replaceAll('&lrm;', '\u200E');
 
+    cleaned = cleaned.replaceAll(RegExp(r'\r\n?'), '\n');
     cleaned = cleaned.replaceAll(RegExp(r'\n{3,}'), '\n\n');
     return cleaned.trim();
   }
 
-  /// Parses raw text into structured magazine-style Sections with subsections, bullets, and paragraphs
+  /// Parses raw text line-by-line into structured magazine-style Sections
   List<_ArticleSection> _parseSections(String text) {
     if (text.isEmpty) return [];
 
-    final rawParagraphs = text.split('\n\n');
+    final rawLines = text.split('\n');
     final List<_ArticleSection> sections = [];
     _ArticleSection? currentSection;
-
+    final StringBuffer paragraphBuffer = StringBuffer();
     int fallbackIndex = 1;
 
-    for (var p in rawParagraphs) {
-      final trimmed = p.trim();
-      if (trimmed.isEmpty) continue;
+    void flushParagraph() {
+      final p = paragraphBuffer.toString().trim();
+      paragraphBuffer.clear();
+      if (p.isEmpty) return;
+      final item = _SectionItem(type: _ItemType.paragraph, text: p);
+      if (currentSection == null) {
+        currentSection = _ArticleSection(
+          number: '${fallbackIndex++}'.padLeft(2, '0'),
+          heading: 'Overview',
+          items: [item],
+        );
+        sections.add(currentSection!);
+      } else {
+        currentSection!.items.add(item);
+      }
+    }
 
-      // Check for Major Section Header: "1 Introduction...", "2 Core Legal...", "# Heading"
-      final majorMatch = RegExp(r'^(?:#+\s*|(\d+)\s+([A-Z\u0600-\u06FF].*))').firstMatch(trimmed);
-      final isMarkdownHeader = trimmed.startsWith('# ') || trimmed.startsWith('## ');
+    for (final rawLine in rawLines) {
+      final trimmed = rawLine.trim();
+      if (trimmed.isEmpty) {
+        flushParagraph();
+        continue;
+      }
 
-      if (isMarkdownHeader || majorMatch != null && majorMatch.group(1) != null) {
+      // 1. Major Section Header: "# Heading", "## Heading", or "1. Heading"
+      final isMajorMd = trimmed.startsWith('# ') || trimmed.startsWith('## ');
+      final majorNumMatch = RegExp(r'^(\d+)[\.\)]\s+([A-Z\u0600-\u06FF].{3,})$').firstMatch(trimmed);
+      if (isMajorMd || majorNumMatch != null) {
+        flushParagraph();
         String num = '${fallbackIndex++}';
         String head = trimmed;
-
-        if (isMarkdownHeader) {
-          head = trimmed.replaceFirst(RegExp(r'^#+\s*'), '').trim();
-        } else if (majorMatch != null && majorMatch.group(1) != null) {
-          num = majorMatch.group(1)!;
-          head = majorMatch.group(2) ?? trimmed;
+        if (isMajorMd) {
+          head = trimmed.replaceFirst(RegExp(r'^#+\s*'), '').replaceAll('**', '').trim();
+        } else if (majorNumMatch != null) {
+          num = majorNumMatch.group(1)!;
+          head = (majorNumMatch.group(2) ?? trimmed).replaceAll('**', '').trim();
         }
-
         currentSection = _ArticleSection(
           number: num.padLeft(2, '0'),
           heading: head,
           items: [],
         );
-        sections.add(currentSection);
+        sections.add(currentSection!);
         continue;
       }
 
-      // Check for Subsection: "2.1 The Scope...", "### Subsection"
+      // 2. Subsection: "### Heading", "#### Heading", or "2.1 Subheading"
       final subMatch = RegExp(r'^(\d+\.\d+)\s+(.*)').firstMatch(trimmed);
-      final isSubMarkdown = trimmed.startsWith('### ') || trimmed.startsWith('#### ');
-
-      if (subMatch != null || isSubMarkdown) {
-        String subHead = trimmed;
+      final isSubMd = trimmed.startsWith('### ') || trimmed.startsWith('#### ');
+      if (subMatch != null || isSubMd) {
+        flushParagraph();
         String prefix = '';
+        String subHead = trimmed;
         if (subMatch != null) {
           prefix = subMatch.group(1)!;
-          subHead = subMatch.group(2) ?? '';
+          subHead = (subMatch.group(2) ?? '').replaceAll('**', '').trim();
         } else {
-          subHead = trimmed.replaceFirst(RegExp(r'^#+\s*'), '').trim();
+          subHead = trimmed.replaceFirst(RegExp(r'^#+\s*'), '').replaceAll('**', '').trim();
         }
-
         if (currentSection == null) {
           currentSection = _ArticleSection(
             number: '${fallbackIndex++}'.padLeft(2, '0'),
             heading: subHead,
             items: [],
           );
-          sections.add(currentSection);
+          sections.add(currentSection!);
         } else {
-          currentSection.items.add(_SectionItem(
+          currentSection!.items.add(_SectionItem(
             type: _ItemType.subheading,
             text: subHead,
             prefix: prefix,
@@ -764,53 +799,46 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
         continue;
       }
 
-      // Check for Callout / Quote
+      // 3. Bullet Item: "• ...", "- ...", "* ..."
+      if (trimmed.startsWith('• ') || trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
+        flushParagraph();
+        final bulletText = trimmed.replaceFirst(RegExp(r'^[•\-\*]\s+'), '').trim();
+        final item = _SectionItem(type: _ItemType.bullet, text: bulletText);
+        if (currentSection == null) {
+          currentSection = _ArticleSection(
+            number: '${fallbackIndex++}'.padLeft(2, '0'),
+            heading: 'Key Points',
+            items: [item],
+          );
+          sections.add(currentSection!);
+        } else {
+          currentSection!.items.add(item);
+        }
+        continue;
+      }
+
+      // 4. Callout / Quote
       if (trimmed.startsWith('> ') ||
-          trimmed.startsWith('نکته:') ||
-          trimmed.startsWith('توجه:') ||
-          trimmed.startsWith('مهم:') ||
           trimmed.startsWith('Note:') ||
           trimmed.startsWith('Tip:') ||
           trimmed.startsWith('Important:')) {
+        flushParagraph();
         final quoteText = trimmed.replaceFirst(RegExp(r'^>\s*'), '').trim();
         final item = _SectionItem(type: _ItemType.callout, text: quoteText);
         if (currentSection == null) {
-          currentSection = _ArticleSection(number: '01', heading: '', items: [item]);
-          sections.add(currentSection);
+          currentSection = _ArticleSection(number: '01', heading: 'Highlight', items: [item]);
+          sections.add(currentSection!);
         } else {
-          currentSection.items.add(item);
+          currentSection!.items.add(item);
         }
         continue;
       }
 
-      // Check for Bullets: "• Item", "- Item", "* Item"
-      if (trimmed.startsWith('• ') || trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
-        final lines = trimmed.split('\n');
-        for (final line in lines) {
-          final cleanLine = line.replaceFirst(RegExp(r'^[•\-\*]\s*'), '').trim();
-          if (cleanLine.isNotEmpty) {
-            final item = _SectionItem(type: _ItemType.bullet, text: cleanLine);
-            if (currentSection == null) {
-              currentSection = _ArticleSection(number: '01', heading: '', items: [item]);
-              sections.add(currentSection);
-            } else {
-              currentSection.items.add(item);
-            }
-          }
-        }
-        continue;
-      }
-
-      // Regular Paragraph
-      final pItem = _SectionItem(type: _ItemType.paragraph, text: trimmed);
-      if (currentSection == null) {
-        currentSection = _ArticleSection(number: '01', heading: '', items: [pItem]);
-        sections.add(currentSection);
-      } else {
-        currentSection.items.add(pItem);
-      }
+      if (paragraphBuffer.isNotEmpty) paragraphBuffer.write(' ');
+      paragraphBuffer.write(trimmed);
     }
 
+    flushParagraph();
     return sections;
   }
 
@@ -858,16 +886,15 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final rawTitle = (widget.blog['title'] ?? _s('untitled')).toString().trim();
-    final rawContent = (widget.blog['content'] ?? '').toString();
     final rawSummary = (widget.blog['summary'] ?? widget.blog['description'] ?? '').toString().trim();
     final author = (widget.blog['author_name'] ?? widget.blog['author'] ?? _s('authorDefault')).toString().trim();
     final category = (widget.blog['category'] ?? _s('general')).toString().trim();
     final coverImage = widget.blog['cover_image'] ?? widget.blog['image_url'];
     final createdAt = _formatDate(widget.blog['created_at']);
 
-    final cleanedContent = _cleanSystemCodes(rawContent);
-    final rawSections = _parseSections(cleanedContent);
-    final readingTime = _calculateReadingTime(cleanedContent);
+    final cleanedContent = _cachedCleanedContent;
+    final rawSections = _cachedSections;
+    final readingTime = _cachedReadingTime;
 
     // Active (Original vs Translated)
     final displayTitle = _isTranslated && _translatedTitle.isNotEmpty ? _translatedTitle : rawTitle;
@@ -1222,7 +1249,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
             ],
           ),
 
-          // Pinned Top Reading Progress Bar
+          // Pinned Top Reading Progress Bar (updates without rebuilding article)
           Positioned(
             top: 0,
             left: 0,
@@ -1231,10 +1258,13 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
               bottom: false,
               child: SizedBox(
                 height: 3.5,
-                child: LinearProgressIndicator(
-                  value: _readingProgress,
-                  backgroundColor: Colors.transparent,
-                  valueColor: const AlwaysStoppedAnimation<Color>(brandAccent),
+                child: ValueListenableBuilder<double>(
+                  valueListenable: _readingProgressNotifier,
+                  builder: (_, progress, _) => LinearProgressIndicator(
+                    value: progress,
+                    backgroundColor: Colors.transparent,
+                    valueColor: const AlwaysStoppedAnimation<Color>(brandAccent),
+                  ),
                 ),
               ),
             ),

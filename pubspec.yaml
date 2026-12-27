@@ -2,7 +2,7 @@ name: safi_academy_app
 description: "A new Flutter project."
 publish_to: 'none'
 
-version: 1.0.0+19
+version: 1.0.0+21
 
 environment:
   sdk: ^3.11.0
@@ -60,7 +60,6 @@ flutter:
   assets:
     - .env
     - assets/logo-without-b.png
-    - assets/logo.png
     - assets/facebook.com-logo.webp
     - assets/intagram.com-logo.webp
     - assets/linkedin.com-logo.webp
@@ -75,3 +74,4 @@ flutter_launcher_icons:
   image_path: "assets/icon/icon-1024x1024.png"
   android: true
   ios: true
+  remove_alpha_ios: true

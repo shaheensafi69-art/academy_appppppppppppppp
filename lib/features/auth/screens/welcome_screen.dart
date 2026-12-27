@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/services/language_service.dart';
-import '../../../core/widgets/language_selector_sheet.dart';
-import '../../../core/widgets/circular_country_flag.dart';
 import 'login_screen.dart';
 import 'register_screen.dart';
-import '../../feed/screens/guest_feed_layout.dart';
 
 class OnboardingItem {
   final String title;
@@ -45,14 +42,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       iconData: Icons.school_rounded,
     ),
     OnboardingItem(
-      title: context.l10n.welcomeOnboarding2Title,
-      subtitle: context.l10n.welcomeOnboarding2Desc,
-      iconData: Icons.dynamic_feed_rounded,
+      title: context.l10n.courses,
+      subtitle: context.l10n.assignments,
+      iconData: Icons.assignment_rounded,
     ),
     OnboardingItem(
-      title: context.l10n.welcomeOnboarding3Title,
-      subtitle: context.l10n.welcomeOnboarding3Desc,
-      iconData: Icons.play_circle_fill_rounded,
+      title: context.l10n.courses,
+      subtitle: context.l10n.courseContent,
+      iconData: Icons.menu_book_rounded,
     ),
     OnboardingItem(
       title: context.l10n.welcomeOnboarding4Title,
@@ -110,13 +107,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     );
   }
 
-  void _navigateToGuestFeed() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => const GuestFeedLayout()),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final pages = _getPages(context);
@@ -126,11 +116,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [
-              Color(0xFFEDE9FE),
-              surfaceWhite,
-              bgLight,
-            ],
+            colors: [Color(0xFFEDE9FE), surfaceWhite, bgLight],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -186,77 +172,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             ),
                           ],
                         ),
-                        Row(
-                          children: [
-                            // دکمه انتخاب زبان با پرچم دایره‌ای
-                            InkWell(
-                              onTap: () => LanguageSelectorSheet.show(context),
-                              borderRadius: BorderRadius.circular(20),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: surfaceWhite,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: brandPrimary.withValues(alpha: 0.25),
-                                    width: 1.2,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: brandPrimary.withValues(alpha: 0.06),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    CircularCountryFlag(
-                                      countryCode: LanguageService
-                                          .instance.currentLanguage.countryCode,
-                                      size: 16,
-                                    ),
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      LanguageService
-                                          .instance.currentLanguage.code
-                                          .toUpperCase(),
-                                      style: const TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w900,
-                                        color: textDark,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 2),
-                                    const Icon(
-                                      Icons.keyboard_arrow_down_rounded,
-                                      color: textGrey,
-                                      size: 16,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            if (_currentIndex < totalPages - 1) ...[
-                              const SizedBox(width: 6),
-                              TextButton(
-                                onPressed: _navigateToGuestFeed,
-                                style: TextButton.styleFrom(foregroundColor: textGrey),
-                                child: Text(
-                                  context.l10n.skipToFeed,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                        const SizedBox.shrink(),
                       ],
                     ),
                   ),
@@ -273,7 +189,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                         if (index == pages.length) {
                           // صفحه نهایی (Welcome / Login / Register)
                           return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 28.0),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 28.0,
+                            ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -284,12 +202,16 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                     color: surfaceWhite,
                                     borderRadius: BorderRadius.circular(32),
                                     border: Border.all(
-                                      color: brandPrimary.withValues(alpha: 0.2),
+                                      color: brandPrimary.withValues(
+                                        alpha: 0.2,
+                                      ),
                                       width: 1.5,
                                     ),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: brandPrimary.withValues(alpha: 0.15),
+                                        color: brandPrimary.withValues(
+                                          alpha: 0.15,
+                                        ),
                                         blurRadius: 30,
                                         offset: const Offset(0, 12),
                                       ),
@@ -345,7 +267,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: brandPrimary.withValues(alpha: 0.12),
+                                        color: brandPrimary.withValues(
+                                          alpha: 0.12,
+                                        ),
                                         width: 1.5,
                                       ),
                                     ),
@@ -355,7 +279,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                     height: 160,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: brandPrimary.withValues(alpha: 0.06),
+                                      color: brandPrimary.withValues(
+                                        alpha: 0.06,
+                                      ),
                                     ),
                                   ),
                                   Container(
@@ -366,7 +292,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                       shape: BoxShape.circle,
                                       boxShadow: [
                                         BoxShadow(
-                                          color: brandPrimary.withValues(alpha: 0.18),
+                                          color: brandPrimary.withValues(
+                                            alpha: 0.18,
+                                          ),
                                           blurRadius: 28,
                                           offset: const Offset(0, 8),
                                         ),
@@ -503,36 +431,6 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                             ),
                           ),
                           const SizedBox(height: 10),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 48,
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: textDark,
-                                side: const BorderSide(
-                                  color: cardBorder,
-                                  width: 1.2,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                              ),
-                              onPressed: _navigateToGuestFeed,
-                              icon: const Icon(
-                                Icons.explore_rounded,
-                                color: brandPrimary,
-                                size: 18,
-                              ),
-                              label: Text(
-                                context.l10n.exploreFeedAsGuest,
-                                style: const TextStyle(
-                                  color: textDark,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                            ),
-                          ),
                         ] else ...[
                           Container(
                             width: double.infinity,

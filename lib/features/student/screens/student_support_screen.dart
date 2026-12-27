@@ -279,7 +279,7 @@ class _StudentSupportScreenState extends State<StudentSupportScreen> {
           'ticket_id': newTicket['id'],
           'sender_id': null,
           'message_text':
-              'سلام! خوش آمدید. من پشتیبان هوشمند سافی آکادمی هستم. چگونه می‌توانم به شما کمک کنم؟',
+              'Hello! Welcome to Safi Academy Support. How can I help you today?',
         });
 
         await _sendLiveChatAlertToTelegram(widget.requesterRole);
@@ -498,20 +498,17 @@ class _StudentSupportScreenState extends State<StudentSupportScreen> {
       onTap: _handleLiveChatClick,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.symmetric(
-          horizontal: 24,
-          vertical: 28,
-        ),
+        padding: const EdgeInsets.all(22),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF6366F1), brandPrimary],
+            colors: [Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF4F46E5)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: brandPrimary.withValues(alpha: 0.3),
+              color: const Color(0xFF4F46E5).withValues(alpha: 0.25),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -525,35 +522,34 @@ class _StudentSupportScreenState extends State<StudentSupportScreen> {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
+                    color: Colors.white.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Icon(
                     Icons.headset_mic_rounded,
                     color: Colors.white,
-                    size: 28,
+                    size: 24,
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
+                const SizedBox(width: 14),
+                const Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        context.l10n.liveSupportAgent,
-                        style: const TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
+                        'Live Support Desk',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
                           color: Colors.white,
-                          letterSpacing: 0.5,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      SizedBox(height: 3),
                       Text(
-                        context.l10n.aiAndHumanOnline,
+                        'Safi AI & Human Agents • support@safiacademy.org',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: Color(0xFFCBD5E1),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -562,46 +558,29 @@ class _StudentSupportScreenState extends State<StudentSupportScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 18),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: 13),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.95),
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                  const BoxShadow(
-                    color: Colors.white70,
-                    blurRadius: 8,
-                    offset: Offset(0, -2),
-                  ),
-                ],
+                borderRadius: BorderRadius.circular(14),
               ),
-              child: Row(
+              child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    context.l10n.startConversation,
-                    style: const TextStyle(
-                      color: Color(0xFF6366F1),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 1.2,
+                    'Start New Conversation',
+                    style: TextStyle(
+                      color: Color(0xFF4F46E5),
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  const Icon(
+                  SizedBox(width: 8),
+                  Icon(
                     Icons.arrow_forward_rounded,
-                    color: Color(0xFF6366F1),
+                    color: Color(0xFF4F46E5),
                     size: 18,
                   ),
                 ],

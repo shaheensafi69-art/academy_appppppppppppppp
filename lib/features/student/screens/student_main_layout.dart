@@ -22,22 +22,14 @@ import 'blogs_screen.dart';
 import 'donation_campaigns_screen.dart';
 import 'instructor_application_screen.dart';
 
-import '../../feed/screens/feed_viewer_screen.dart';
-import '../../feed/screens/friends_viewer_screen.dart';
-import '../../feed/screens/reels_viewer_screen.dart';
-import '../../feed/screens/create_post_screen.dart';
-import '../../feed/screens/upload_reel_screen.dart';
-import '../../feed/screens/user_profile_screen.dart';
+import 'student_profile_screen.dart';
 import '../../shop/screens/shop_screen.dart';
-import '../../notifications/screens/activity_notifications_screen.dart';
 import '../../chat/screens/direct_chat_list_screen.dart';
 
 import '../../../core/services/auth_helper.dart';
 import '../../../core/services/app_update_service.dart';
 import '../../../core/utils/system_ui_helper.dart';
 import '../../../core/services/language_service.dart';
-import '../../../core/widgets/circular_country_flag.dart';
-import '../../../core/widgets/language_selector_sheet.dart';
 import '../../common/screens/app_update_screen.dart';
 
 class StudentMainLayout extends StatefulWidget {
@@ -75,9 +67,7 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
       // Only pop up automatically if a critical/force update is required
       if (info.isUpdateAvailable && info.isForceUpdate && mounted) {
         Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => AppUpdateScreen(updateInfo: info),
-          ),
+          MaterialPageRoute(builder: (_) => AppUpdateScreen(updateInfo: info)),
         );
       }
     } catch (e) {
@@ -95,7 +85,9 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
     try {
       final profile = await supabase
           .from('profiles')
-          .select('first_name, last_name, avatar_url, wallet_balance, total_score, role')
+          .select(
+            'first_name, last_name, avatar_url, wallet_balance, total_score, role',
+          )
           .eq('id', user.id)
           .maybeSingle();
 
@@ -117,9 +109,6 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
     if (_currentIndex == index) return;
     HapticFeedback.lightImpact();
     _navHistory.add(_currentIndex);
-    if (index == 11 || index == 31) {
-      _cachedScreens[index] = null;
-    }
     setState(() {
       _currentIndex = index;
     });
@@ -178,10 +167,7 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
           context.isRtl
               ? 'آیا مطمئن هستید که می‌خواهید از برنامه خارج شوید؟'
               : 'Are you sure you want to exit the application?',
-          style: const TextStyle(
-            fontSize: 13,
-            color: StudentColors.textMuted,
-          ),
+          style: const TextStyle(fontSize: 13, color: StudentColors.textMuted),
         ),
         actions: [
           TextButton(
@@ -246,17 +232,8 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
         return const StudentWalletScreen();
       case 10:
         return const StudentTradingJournalScreen();
-      case 11:
-        return CreatePostScreen(
-          onPostSuccess: () => _navigateToTab(12),
-          onCancel: _handleBackPress,
-        );
-      case 12:
-        return StudentFeedScreen(onBack: _handleBackPress);
       case 13:
         return const StudentWalletScreen();
-      case 14:
-        return const StudentFriendsScreen();
       case 15:
         return const StudentAchievementsScreen();
       case 16:
@@ -273,11 +250,9 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
           onBack: _handleBackPress,
         );
       case 19:
-        return UserProfileScreen(onExit: _handleBackPress);
+        return StudentProfileScreen(onExit: _handleBackPress);
       case 20:
         return const SettingsScreen();
-      case 21:
-        return StudentReelsScreen(isActive: _currentIndex == 21);
       case 22:
         return ShopScreen(onBack: _handleBackPress);
       case 23:
@@ -296,24 +271,14 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
           onLogout: _logout,
           userProfile: _userProfile,
         );
-      case 29:
-        return ActivityNotificationsScreen(onBack: _handleBackPress);
       case 30:
         return DirectChatListScreen(onBack: _handleBackPress);
-      case 31:
-        return UploadReelScreen(
-          onBack: _handleBackPress,
-          onPublishSuccess: () => _navigateToTab(21),
-        );
       default:
         return const StudentOverviewScreen();
     }
   }
 
   Widget _getScreen(int index) {
-    if (index == 21) {
-      return StudentReelsScreen(isActive: _currentIndex == 21);
-    }
     _cachedScreens[index] ??= _createScreen(index);
     return _cachedScreens[index]!;
   }
@@ -349,15 +314,14 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
 
     final bool isTablet = MediaQuery.of(context).size.width >= 800;
     final bool isRtl = context.isRtl;
-    final bool isReels = _currentIndex == 21;
     final bool isAiAssistant = _currentIndex == 16 || _currentIndex == 18;
-    SystemUiHelper.setSystemStyle(isReels: isReels);
-
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final floatBottomMargin = bottomPadding > 0 ? bottomPadding + 6 : 14.0;
+    SystemUiHelper.setSystemStyle(isReels: false);
 
     final bool showBottomNav =
-        !isTablet && _currentIndex != 11 && _currentIndex != 31 && !isAiAssistant && !isReels;
+        !isTablet &&
+        _currentIndex != 11 &&
+        _currentIndex != 31 &&
+        !isAiAssistant;
 
     return PopScope(
       canPop: false,
@@ -369,6 +333,7 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
         key: _scaffoldKey,
         backgroundColor: StudentColors.bgDark,
         drawer: isTablet ? null : _buildModernSidebar(isPermanent: false),
+        bottomNavigationBar: showBottomNav ? _buildFloatingBottomNav() : null,
         body: isTablet
             ? Row(
                 children: [
@@ -376,9 +341,7 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                   Expanded(
                     child: Stack(
                       children: [
-                        Positioned.fill(
-                          child: _getScreen(_currentIndex),
-                        ),
+                        Positioned.fill(child: _getScreen(_currentIndex)),
                         // Floating Open Sidebar Button when collapsed on Tablet
                         if (!_isTabletSidebarOpen)
                           Positioned(
@@ -393,23 +356,7 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                   if (isRtl) _buildCollapsibleTabletSidebar(),
                 ],
               )
-            : Stack(
-                children: [
-                  // Active Screen Content
-                  Positioned.fill(
-                    child: _getScreen(_currentIndex),
-                  ),
-
-                  // Signature Violet Floating Navigation Bar on Phones
-                  if (showBottomNav)
-                    Positioned(
-                      bottom: floatBottomMargin,
-                      left: 16,
-                      right: 16,
-                      child: _buildFloatingBottomNav(),
-                    ),
-                ],
-              ),
+            : _getScreen(_currentIndex),
       ),
     );
   }
@@ -425,9 +372,7 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
         minWidth: 280,
         maxWidth: 280,
         alignment: isRtl ? Alignment.topRight : Alignment.topLeft,
-        child: ClipRect(
-          child: _buildModernSidebar(isPermanent: true),
-        ),
+        child: ClipRect(child: _buildModernSidebar(isPermanent: true)),
       ),
     );
   }
@@ -448,7 +393,10 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
           decoration: BoxDecoration(
             color: const Color(0xFF0F172A).withOpacity(0.92),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFF6C5CE7).withOpacity(0.4), width: 1.2),
+            border: Border.all(
+              color: const Color(0xFF6C5CE7).withOpacity(0.4),
+              width: 1.2,
+            ),
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFF6C5CE7).withOpacity(0.35),
@@ -460,7 +408,11 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.menu_rounded, color: Color(0xFF6C5CE7), size: 20),
+              const Icon(
+                Icons.menu_rounded,
+                color: Color(0xFF6C5CE7),
+                size: 20,
+              ),
               const SizedBox(width: 8),
               Text(
                 isRtl ? 'منو آکادمی' : 'Sidebar',
@@ -486,7 +438,8 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
     final fullName = '$fName $lName'.trim();
     final avatarUrl = _userProfile?['avatar_url']?.toString();
     final score = (_userProfile?['total_score'] ?? 0) as int;
-    final balance = ((_userProfile?['wallet_balance'] ?? 0) as num).toStringAsFixed(2);
+    final balance = ((_userProfile?['wallet_balance'] ?? 0) as num)
+        .toStringAsFixed(2);
     final role = (_userProfile?['role']?.toString() ?? 'student').toUpperCase();
 
     final sidebarContent = Container(
@@ -494,8 +447,12 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
       decoration: BoxDecoration(
         color: const Color(0xFF0F172A),
         border: Border(
-          right: !isRtl ? const BorderSide(color: Color(0x1FFFFFFF), width: 1) : BorderSide.none,
-          left: isRtl ? const BorderSide(color: Color(0x1FFFFFFF), width: 1) : BorderSide.none,
+          right: !isRtl
+              ? const BorderSide(color: Color(0x1FFFFFFF), width: 1)
+              : BorderSide.none,
+          left: isRtl
+              ? const BorderSide(color: Color(0x1FFFFFFF), width: 1)
+              : BorderSide.none,
         ),
       ),
       child: SafeArea(
@@ -558,11 +515,15 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                           decoration: BoxDecoration(
                             color: Colors.white.withOpacity(0.06),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.white.withOpacity(0.1)),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.1),
+                            ),
                           ),
                           child: Icon(
                             isPermanent
-                                ? (isRtl ? Icons.chevron_right_rounded : Icons.chevron_left_rounded)
+                                ? (isRtl
+                                      ? Icons.chevron_right_rounded
+                                      : Icons.chevron_left_rounded)
                                 : Icons.close_rounded,
                             size: 16,
                             color: const Color(0xFFA29BFE),
@@ -594,12 +555,15 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                         child: CircleAvatar(
                           radius: 26,
                           backgroundColor: const Color(0xFF1E293B),
-                          backgroundImage: (avatarUrl != null && avatarUrl.isNotEmpty)
+                          backgroundImage:
+                              (avatarUrl != null && avatarUrl.isNotEmpty)
                               ? NetworkImage(avatarUrl)
                               : null,
                           child: (avatarUrl == null || avatarUrl.isEmpty)
                               ? Text(
-                                  fullName.isNotEmpty ? fullName[0].toUpperCase() : 'S',
+                                  fullName.isNotEmpty
+                                      ? fullName[0].toUpperCase()
+                                      : 'S',
                                   style: const TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w900,
@@ -628,11 +592,20 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                             Row(
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                    vertical: 2,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF6C5CE7).withOpacity(0.2),
+                                    color: const Color(
+                                      0xFF6C5CE7,
+                                    ).withOpacity(0.2),
                                     borderRadius: BorderRadius.circular(6),
-                                    border: Border.all(color: const Color(0xFF6C5CE7).withOpacity(0.4)),
+                                    border: Border.all(
+                                      color: const Color(
+                                        0xFF6C5CE7,
+                                      ).withOpacity(0.4),
+                                    ),
                                   ),
                                   child: Text(
                                     role,
@@ -666,7 +639,10 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                     children: [
                       Expanded(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 7,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF1E293B),
                             borderRadius: BorderRadius.circular(12),
@@ -674,7 +650,11 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.account_balance_wallet_rounded, size: 14, color: Color(0xFF10B981)),
+                              const Icon(
+                                Icons.account_balance_wallet_rounded,
+                                size: 14,
+                                color: Color(0xFF10B981),
+                              ),
                               const SizedBox(width: 6),
                               Text(
                                 "\$$balance",
@@ -698,15 +678,24 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                         },
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 7,
+                          ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF6C5CE7).withOpacity(0.2),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: const Color(0xFF6C5CE7).withOpacity(0.4)),
+                            border: Border.all(
+                              color: const Color(0xFF6C5CE7).withOpacity(0.4),
+                            ),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.badge_rounded, size: 14, color: Color(0xFFA29BFE)),
+                              const Icon(
+                                Icons.badge_rounded,
+                                size: 14,
+                                color: Color(0xFFA29BFE),
+                              ),
                               const SizedBox(width: 5),
                               Text(
                                 isRtl ? 'پروفایل' : 'Profile',
@@ -723,99 +712,6 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                     ],
                   ),
                   const SizedBox(height: 12),
-
-                  // Quick Action Studio Buttons: Create Post & Upload Video
-                  Row(
-                    children: [
-                      // 1. Create Post Button
-                      Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            if (!isPermanent && Navigator.of(context).canPop()) {
-                              Navigator.pop(context);
-                            }
-                            _navigateToTab(11);
-                          },
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF6C5CE7), Color(0xFF5A49E0)],
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF6C5CE7).withOpacity(0.35),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.post_add_rounded, color: Colors.white, size: 15),
-                                const SizedBox(width: 5),
-                                Text(
-                                  isRtl ? 'پست جدید' : 'New Post',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      // 2. Upload Video / Reel Button
-                      Expanded(
-                        child: InkWell(
-                          onTap: () {
-                            if (!isPermanent && Navigator.of(context).canPop()) {
-                              Navigator.pop(context);
-                            }
-                            _navigateToTab(31);
-                          },
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFFF4757), Color(0xFFFF6B81)],
-                              ),
-                              borderRadius: BorderRadius.circular(12),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFFF4757).withOpacity(0.35),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Icon(Icons.video_call_rounded, color: Colors.white, size: 16),
-                                const SizedBox(width: 5),
-                                Text(
-                                  isRtl ? 'آپلود ویدیو' : 'Upload Video',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                 ],
               ),
             ),
@@ -824,10 +720,15 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
             Expanded(
               child: ListView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 children: [
                   // Section 1: Academic Learning
-                  _buildSidebarSectionHeader(isRtl ? 'آموزش و تحصیل' : 'Academic Learning'),
+                  _buildSidebarSectionHeader(
+                    isRtl ? 'آموزش و تحصیل' : 'Academic Learning',
+                  ),
                   _buildSidebarTile(
                     icon: Icons.home_rounded,
                     title: isRtl ? 'داشبورد اصلی' : 'Overview Dashboard',
@@ -865,7 +766,9 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                   ),
                   _buildSidebarTile(
                     icon: Icons.workspace_premium_rounded,
-                    title: isRtl ? 'سرتیفیکت‌های رسمی' : 'Verified Certificates',
+                    title: isRtl
+                        ? 'سرتیفیکت‌های رسمی'
+                        : 'Verified Certificates',
                     index: 7,
                     color: const Color(0xFF10B981),
                     isPermanent: isPermanent,
@@ -874,7 +777,9 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                   const SizedBox(height: 14),
 
                   // Section 2: AI & Tools
-                  _buildSidebarSectionHeader(isRtl ? 'هوش مصنوعی و ابزارها' : 'AI & Advanced Tools'),
+                  _buildSidebarSectionHeader(
+                    isRtl ? 'هوش مصنوعی و ابزارها' : 'AI & Advanced Tools',
+                  ),
                   _buildSidebarTile(
                     icon: Icons.auto_awesome_rounded,
                     title: isRtl ? 'دستیار هوش مصنوعی' : 'AI Study Assistant',
@@ -886,7 +791,9 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                   ),
                   _buildSidebarTile(
                     icon: Icons.emoji_events_rounded,
-                    title: isRtl ? 'تالار افتخارات و رتبه‌بندی' : 'Achievements & Rank',
+                    title: isRtl
+                        ? 'تالار افتخارات و رتبه‌بندی'
+                        : 'Achievements & Rank',
                     index: 15,
                     color: const Color(0xFFFFB800),
                     isPermanent: isPermanent,
@@ -915,54 +822,7 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
 
                   const SizedBox(height: 14),
 
-                  // Section 3: Community & Social
-                  _buildSidebarSectionHeader(isRtl ? 'انتشار محتوا و رسانه' : 'Studio & Community'),
-                  _buildSidebarTile(
-                    icon: Icons.post_add_rounded,
-                    title: isRtl ? 'ارسال و ایجاد پست' : 'Create New Post',
-                    index: 11,
-                    color: const Color(0xFF6C5CE7),
-                    isPermanent: isPermanent,
-                  ),
-                  _buildSidebarTile(
-                    icon: Icons.video_call_rounded,
-                    title: isRtl ? 'آپلود ریلز و ویدیو' : 'Upload Reel / Video',
-                    index: 31,
-                    color: const Color(0xFFFF4757),
-                    badge: 'NEW',
-                    badgeColor: const Color(0xFFFF4757),
-                    isPermanent: isPermanent,
-                  ),
-                  _buildSidebarTile(
-                    icon: Icons.dynamic_feed_rounded,
-                    title: isRtl ? 'فید جامعه آکادمی' : 'Academy Feed',
-                    index: 12,
-                    color: const Color(0xFF6C5CE7),
-                    isPermanent: isPermanent,
-                  ),
-                  _buildSidebarTile(
-                    icon: Icons.play_circle_fill_rounded,
-                    title: isRtl ? 'ریلز و ویدیوهای کوتاه' : 'Learning Reels',
-                    index: 21,
-                    color: const Color(0xFFFF5252),
-                    badge: 'HOT',
-                    badgeColor: const Color(0xFFFF5252),
-                    isPermanent: isPermanent,
-                  ),
-                  _buildSidebarTile(
-                    icon: Icons.chat_bubble_rounded,
-                    title: isRtl ? 'پیام‌ها و چت مستقیم' : 'Direct Messages',
-                    index: 30,
-                    color: const Color(0xFF00D2D3),
-                    isPermanent: isPermanent,
-                  ),
-                  _buildSidebarTile(
-                    icon: Icons.people_alt_rounded,
-                    title: isRtl ? 'شبکه همکلاسی‌ها' : 'Friends Network',
-                    index: 14,
-                    color: const Color(0xFF6C5CE7),
-                    isPermanent: isPermanent,
-                  ),
+                  // Section 3: Learning resources and communication
                   _buildSidebarTile(
                     icon: Icons.article_rounded,
                     title: isRtl ? 'وبلاگ‌ها و مقالات' : 'Blogs & Articles',
@@ -972,7 +832,9 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                   ),
                   _buildSidebarTile(
                     icon: Icons.volunteer_activism_rounded,
-                    title: isRtl ? 'کمپین‌های کمک آموزشی' : 'Donation Campaigns',
+                    title: isRtl
+                        ? 'کمپین‌های کمک آموزشی'
+                        : 'Donation Campaigns',
                     index: 24,
                     color: const Color(0xFF00D2D3),
                     isPermanent: isPermanent,
@@ -981,10 +843,14 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                   const SizedBox(height: 14),
 
                   // Section 4: Support & Administration
-                  _buildSidebarSectionHeader(isRtl ? 'پشتیبانی و عمومی' : 'Support & Admin'),
+                  _buildSidebarSectionHeader(
+                    isRtl ? 'پشتیبانی و عمومی' : 'Support & Admin',
+                  ),
                   _buildSidebarTile(
                     icon: Icons.support_agent_rounded,
-                    title: isRtl ? 'تیکت‌های پشتیبانی ادمین' : 'Support Tickets',
+                    title: isRtl
+                        ? 'تیکت‌های پشتیبانی ادمین'
+                        : 'Support Tickets',
                     index: 17,
                     color: const Color(0xFF00D2D3),
                     isPermanent: isPermanent,
@@ -1018,66 +884,45 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
               ),
               child: Row(
                 children: [
-                  // Language Switcher Pill
+                  // Logout Button
                   Expanded(
                     child: InkWell(
                       onTap: () {
                         if (!isPermanent && Navigator.of(context).canPop()) {
                           Navigator.pop(context);
                         }
-                        LanguageSelectorSheet.show(context);
+                        _showExitConfirmationDialog();
                       },
                       borderRadius: BorderRadius.circular(12),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0F172A),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0x2AFFFFFF)),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
                         ),
-                        child: Row(
+                        decoration: BoxDecoration(
+                          color: const Color(0x1AEF4444),
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0x3DEF4444)),
+                        ),
+                        child: const Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            CircularCountryFlag(
-                              countryCode: LanguageService.instance.currentLanguage.countryCode,
+                            Icon(
+                              Icons.logout_rounded,
+                              color: Color(0xFFEF4444),
                               size: 16,
                             ),
-                            const SizedBox(width: 6),
+                            SizedBox(width: 6),
                             Text(
-                              LanguageService.instance.currentLanguage.code.toUpperCase(),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
+                              'Sign Out',
+                              style: TextStyle(
+                                color: Color(0xFFEF4444),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700,
                               ),
                             ),
                           ],
                         ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-
-                  // Logout Button
-                  InkWell(
-                    onTap: () {
-                      if (!isPermanent && Navigator.of(context).canPop()) {
-                        Navigator.pop(context);
-                      }
-                      _showExitConfirmationDialog();
-                    },
-                    borderRadius: BorderRadius.circular(12),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: const Color(0x1AEF4444),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0x3DEF4444)),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.logout_rounded, color: Color(0xFFEF4444), size: 16),
-                        ],
                       ),
                     ),
                   ),
@@ -1142,10 +987,15 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             decoration: BoxDecoration(
-              color: isSelected ? const Color(0xFF6C5CE7).withOpacity(0.18) : Colors.transparent,
+              color: isSelected
+                  ? const Color(0xFF6C5CE7).withOpacity(0.18)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(14),
               border: isSelected
-                  ? Border.all(color: const Color(0xFF6C5CE7).withOpacity(0.4), width: 1.2)
+                  ? Border.all(
+                      color: const Color(0xFF6C5CE7).withOpacity(0.4),
+                      width: 1.2,
+                    )
                   : Border.all(color: Colors.transparent),
             ),
             child: Row(
@@ -1169,9 +1019,13 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                   child: Text(
                     title,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : const Color(0xFFE2E8F0),
+                      color: isSelected
+                          ? Colors.white
+                          : const Color(0xFFE2E8F0),
                       fontSize: 12.5,
-                      fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+                      fontWeight: isSelected
+                          ? FontWeight.w900
+                          : FontWeight.w600,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -1179,11 +1033,16 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
                 ),
                 if (badge != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: (badgeColor ?? color).withOpacity(0.2),
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: (badgeColor ?? color).withOpacity(0.5)),
+                      border: Border.all(
+                        color: (badgeColor ?? color).withOpacity(0.5),
+                      ),
                     ),
                     child: Text(
                       badge,
@@ -1202,65 +1061,62 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
     );
   }
 
-  /// بار شناور بنفش لوکس مطابق با موکاپ فیگما (LearnHub Violet Floating Bottom Bar)
+  /// Clean docked bottom navigation bar with equal spacing and SafeArea support
   Widget _buildFloatingBottomNav() {
     return Container(
-      height: 68,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF6C5CE7), Color(0xFF5A49E0), Color(0xFF4834D4)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+        color: Colors.white,
+        border: const Border(
+          top: BorderSide(color: Color(0xFFE2E8F0), width: 1),
         ),
-        borderRadius: BorderRadius.circular(34),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF6C5CE7).withOpacity(0.45),
-            blurRadius: 26,
-            offset: const Offset(0, 10),
-          ),
-          BoxShadow(
-            color: Colors.black.withOpacity(0.1),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.06),
+            blurRadius: 20,
+            offset: const Offset(0, -4),
           ),
         ],
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          // 1. Home / Overview
-          _buildVioletNavItem(
-            index: 0,
-            icon: Icons.home_rounded,
-            label: context.isRtl ? 'خانه' : 'Home',
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildVioletNavItem(
+                    index: 0,
+                    icon: Icons.home_rounded,
+                    label: 'Home',
+                  ),
+                ),
+                Expanded(
+                  child: _buildVioletNavItem(
+                    index: 2,
+                    icon: Icons.school_rounded,
+                    label: 'Courses',
+                  ),
+                ),
+                Expanded(
+                  child: _buildVioletNavItem(
+                    index: 1,
+                    icon: Icons.notifications_rounded,
+                    label: 'Updates',
+                  ),
+                ),
+                Expanded(
+                  child: _buildVioletNavItem(
+                    index: 28,
+                    icon: Icons.grid_view_rounded,
+                    label: 'Hub',
+                  ),
+                ),
+              ],
+            ),
           ),
-
-          // 2. Courses
-          _buildVioletNavItem(
-            index: 2,
-            icon: Icons.school_rounded,
-            label: context.isRtl ? 'کورس‌ها' : 'Courses',
-          ),
-
-          // 3. Center Elevated Video / Reels / AI Media Button
-          _buildCenterPlayButton(),
-
-          // 4. Notifications / Bell (Activities)
-          _buildVioletNavItem(
-            index: 29,
-            icon: Icons.notifications_rounded,
-            label: context.isRtl ? 'اعلان‌ها' : 'Alerts',
-          ),
-
-          // 5. Hub / Services / Profile
-          _buildVioletNavItem(
-            index: 28,
-            icon: Icons.grid_view_rounded,
-            label: context.isRtl ? 'خدمات' : 'Hub',
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -1271,23 +1127,22 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
     required String label,
   }) {
     final bool isSelected = _currentIndex == index;
+    const Color activeColor = Color(0xFF4F46E5);
+    const Color inactiveColor = Color(0xFF64748B);
 
     return GestureDetector(
       onTap: () => _navigateToTab(index),
       behavior: HitTestBehavior.opaque,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeInOut,
-        padding: EdgeInsets.symmetric(
-          horizontal: isSelected ? 12 : 10,
-          vertical: 6,
-        ),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        margin: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 5),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white.withOpacity(0.22) : Colors.transparent,
-          borderRadius: BorderRadius.circular(22),
-          border: isSelected
-              ? Border.all(color: Colors.white.withOpacity(0.3), width: 1)
-              : null,
+          color: isSelected
+              ? activeColor.withValues(alpha: 0.10)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -1296,387 +1151,22 @@ class _StudentMainLayoutState extends State<StudentMainLayout> {
             Icon(
               icon,
               size: 22,
-              color: isSelected ? Colors.white : Colors.white70,
+              color: isSelected ? activeColor : inactiveColor,
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: 3),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.white60,
-                fontSize: 9.5,
-                fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+                color: isSelected ? activeColor : inactiveColor,
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  void _showMediaSelectionSheet() {
-    final isRtl = context.isRtl;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: const Color(0xFF0F172A),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        isRtl ? "مرکز انتشار و رسانه‌های آکادمی" : "Academy Media & Studio",
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w900,
-                          color: Colors.white,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        isRtl
-                            ? "آپلود ویدیو، ایجاد پست و کاوش محتوا"
-                            : "Upload video, create post & explore",
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: Colors.white.withOpacity(0.6),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF6C5CE7).withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFF6C5CE7).withOpacity(0.4)),
-                    ),
-                    child: const Text(
-                      "STUDIO ✦",
-                      style: TextStyle(
-                        color: Color(0xFFA29BFE),
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 1,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 18),
-
-              // SECTION 1: CREATE & PUBLISH (Upload Video & Create Post)
-              Row(
-                children: [
-                  // Option 1: Upload Video / Reel
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _navigateToTab(31);
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFFF4757), Color(0xFFFF6B81)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFFFF4757).withOpacity(0.35),
-                              blurRadius: 12,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.22),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.video_call_rounded,
-                                color: Colors.white,
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              isRtl ? "آپلود ویدیو و ریلز" : "Upload Video",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              isRtl ? "انتشار ریلز آموزشی" : "Share learning reel",
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.85),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  // Option 2: Create New Post
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _navigateToTab(11);
-                      },
-                      borderRadius: BorderRadius.circular(20),
-                      child: Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF6C5CE7), Color(0xFF5A49E0)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF6C5CE7).withOpacity(0.35),
-                              blurRadius: 12,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withOpacity(0.22),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.post_add_rounded,
-                                color: Colors.white,
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              isRtl ? "ارسال پست جدید" : "Create Post",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              isRtl ? "متن، تصویر و تحلیل" : "Thoughts & charts",
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.85),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-
-              // SECTION 2: EXPLORE & WATCH
-              Row(
-                children: [
-                  // Option 3: Explore Reels
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _navigateToTab(21);
-                      },
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0x1FFFFFFF)),
-                        ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.play_circle_fill_rounded,
-                              color: Color(0xFFFF5252),
-                              size: 22,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              isRtl ? "ریلز آموزشی" : "Explore Reels",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Option 4: Community Feed
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _navigateToTab(12);
-                      },
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0x1FFFFFFF)),
-                        ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.dynamic_feed_rounded,
-                              color: Color(0xFF6C5CE7),
-                              size: 22,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              isRtl ? "فید آکادمی" : "Academy Feed",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  // Option 5: AI Study Tutor
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        _navigateToTab(16);
-                      },
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1E293B),
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0x1FFFFFFF)),
-                        ),
-                        child: Column(
-                          children: [
-                            const Icon(
-                              Icons.auto_awesome_rounded,
-                              color: Color(0xFF00D2D3),
-                              size: 22,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              isRtl ? "هوش مصنوعی" : "AI Tutor",
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                              ),
-                              textAlign: TextAlign.center,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCenterPlayButton() {
-    final bool isMediaActive = _currentIndex == 12 || _currentIndex == 21 || _currentIndex == 16;
-
-    return GestureDetector(
-      onTap: () {
-        HapticFeedback.mediumImpact();
-        _showMediaSelectionSheet();
-      },
-      child: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: isMediaActive ? Colors.white : const Color(0xFFEDE9FE),
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: const Icon(
-          Icons.video_collection_rounded,
-          color: Color(0xFF6C5CE7),
-          size: 24,
         ),
       ),
     );
   }
 }
-
-

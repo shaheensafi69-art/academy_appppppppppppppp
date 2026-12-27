@@ -32,17 +32,23 @@ class CertificateItem {
     this.grade,
   });
 
-  factory CertificateItem.fromJson(Map<String, dynamic> json, String courseTitle, String studentName) {
+  factory CertificateItem.fromJson(
+    Map<String, dynamic> json,
+    String courseTitle,
+    String studentName,
+  ) {
     return CertificateItem(
       id: json['id']?.toString() ?? '',
       courseTitle: courseTitle,
       certificateCode: json['certificate_code'] ?? 'SAF-CERT-000',
       issueDate: json['issue_date'] ?? '',
       certificateUrl: json['certificate_url'],
-      studentName: (json['student_name'] ?? studentName).toString().trim().isNotEmpty
+      studentName:
+          (json['student_name'] ?? studentName).toString().trim().isNotEmpty
           ? (json['student_name'] ?? studentName).toString().trim()
           : 'Student',
-      instructorName: json['instructor_name'] ?? json['courses']?['instructor_name'],
+      instructorName:
+          json['instructor_name'] ?? json['courses']?['instructor_name'],
       grade: json['grade']?.toString(),
     );
   }
@@ -50,11 +56,16 @@ class CertificateItem {
 
 /// 19-Language Dictionary for Certificates Screen
 class _CertListStrings {
-  static String get(String key, String langCode, {Map<String, String>? params}) {
+  static String get(
+    String key,
+    String langCode, {
+    Map<String, String>? params,
+  }) {
     final Map<String, Map<String, String>> dict = {
       'en': {
         'myCertificates': 'Official Certificates',
-        'myCertificatesDesc': 'Verified credentials issued by Safi Academy faculty',
+        'myCertificatesDesc':
+            'Verified credentials issued by Safi Academy faculty',
         'issuedTo': 'Issued to',
         'credentialId': 'Credential ID',
         'issueDate': 'Issued on',
@@ -63,11 +74,14 @@ class _CertListStrings {
         'downloadSuccess': 'Certificate downloaded successfully',
         'savedTo': 'Saved to: {file}',
         'searchPlaceholder': 'Search certificates by course or ID...',
-        'noCertificatesFound': 'No official certificates found matching your search.',
+        'noCertificatesFound':
+            'No official certificates found matching your search.',
         'emptyCertificatesTitle': 'No Certificates Issued Yet',
-        'emptyCertificatesDesc': 'When your instructor evaluates your completed course and issues your official credential, it will appear here exclusively for your account.',
+        'emptyCertificatesDesc':
+            'When your instructor evaluates your completed course and issues your official credential, it will appear here exclusively for your account.',
         'loginRequiredTitle': 'Sign In to View Certificates',
-        'loginRequiredDesc': 'Please log in to your Safi Academy student account to access your personal certificates.',
+        'loginRequiredDesc':
+            'Please log in to your Safi Academy student account to access your personal certificates.',
         'signIn': 'Sign In',
         'share': 'Share',
         'copiedToClipboard': 'Certificate ID copied to clipboard',
@@ -75,7 +89,8 @@ class _CertListStrings {
       },
       'fa': {
         'myCertificates': 'گواهینامه‌های رسمی شما',
-        'myCertificatesDesc': 'مدارک معتبر و رسمی صادرشده توسط اساتید سافی آکادمی',
+        'myCertificatesDesc':
+            'مدارک معتبر و رسمی صادرشده توسط اساتید سافی آکادمی',
         'issuedTo': 'صادر شده برای',
         'credentialId': 'شناسه مدرک',
         'issueDate': 'تاریخ صدور',
@@ -86,9 +101,11 @@ class _CertListStrings {
         'searchPlaceholder': 'جستجوی مدرک با نام دوره یا شناسه...',
         'noCertificatesFound': 'هیچ مدرکی مطابق با جستجوی شما یافت نشد.',
         'emptyCertificatesTitle': 'هنوز گواهینامه‌ای صادر نشده است',
-        'emptyCertificatesDesc': 'پس از تکمیل دوره و بررسی تکالیف توسط استاد، مدرک رسمی شما صادر شده و منحصراً در این صفحه برای شما نمایش داده می‌شود.',
+        'emptyCertificatesDesc':
+            'پس از تکمیل دوره و بررسی تکالیف توسط استاد، مدرک رسمی شما صادر شده و منحصراً در این صفحه برای شما نمایش داده می‌شود.',
         'loginRequiredTitle': 'ورود به حساب کاربری',
-        'loginRequiredDesc': 'برای مشاهده مدارک و سرتیفیکت‌های اختصاصی خود، لطفاً وارد حساب دانشجویی خود شوید.',
+        'loginRequiredDesc':
+            'برای مشاهده مدارک و سرتیفیکت‌های اختصاصی خود، لطفاً وارد حساب دانشجویی خود شوید.',
         'signIn': 'ورود به حساب',
         'share': 'اشتراک‌گذاری',
         'copiedToClipboard': 'شناسه مدرک کپی شد',
@@ -96,7 +113,8 @@ class _CertListStrings {
       },
       'ps': {
         'myCertificates': 'ستاسو رسمي اسناد',
-        'myCertificatesDesc': 'د صافي اکاډمۍ د استادانو لخوا صادر شوي باوري اسناد',
+        'myCertificatesDesc':
+            'د صافي اکاډمۍ د استادانو لخوا صادر شوي باوري اسناد',
         'issuedTo': 'ورکړل شوی د',
         'credentialId': 'د سند پیژندګلوي',
         'issueDate': 'د صدور نېټه',
@@ -107,9 +125,11 @@ class _CertListStrings {
         'searchPlaceholder': 'د کورس په نوم یا پیژندګلوۍ سره لټون...',
         'noCertificatesFound': 'ستاسو د لټون مطابق هیڅ سند ونه موندل شو.',
         'emptyCertificatesTitle': 'تر اوسه هیڅ سند نه دی صادر شوی',
-        'emptyCertificatesDesc': 'د کورس له بشپړیدو او د استاد له کتنې وروسته به ستاسو رسمي سند دلته ستاسو لپاره ښکاره شي.',
+        'emptyCertificatesDesc':
+            'د کورس له بشپړیدو او د استاد له کتنې وروسته به ستاسو رسمي سند دلته ستاسو لپاره ښکاره شي.',
         'loginRequiredTitle': 'حساب ته ننوتل',
-        'loginRequiredDesc': 'د خپلو شخصي اسنادو د لیدلو لپاره مهرباني وکړئ خپل حساب ته ننوځئ.',
+        'loginRequiredDesc':
+            'د خپلو شخصي اسنادو د لیدلو لپاره مهرباني وکړئ خپل حساب ته ننوځئ.',
         'signIn': 'ننوتل',
         'share': 'شریکول',
         'copiedToClipboard': 'د سند پیژندګلوي کاپي شوه',
@@ -128,7 +148,8 @@ class _CertListStrings {
         'searchPlaceholder': 'ابحث باسم الدورة أو الرمز...',
         'noCertificatesFound': 'لم يتم العثور على شهادات مطابقة.',
         'emptyCertificatesTitle': 'لا توجد شهادات صادرة بعد',
-        'emptyCertificatesDesc': 'بمجرد إكمال الدورة واعتمادها من قبل المعلم، ستظهر شهادتك الرسمية هنا حصرياً لحسابك.',
+        'emptyCertificatesDesc':
+            'بمجرد إكمال الدورة واعتمادها من قبل المعلم، ستظهر شهادتك الرسمية هنا حصرياً لحسابك.',
         'loginRequiredTitle': 'تسجيل الدخول مطلوب',
         'loginRequiredDesc': 'يرجى تسجيل الدخول للوصول إلى شهاداتك الشخصية.',
         'signIn': 'تسجيل الدخول',
@@ -138,7 +159,8 @@ class _CertListStrings {
       },
       'tr': {
         'myCertificates': 'Resmi Sertifikalarınız',
-        'myCertificatesDesc': 'Safi Akademi eğitmenleri tarafından onaylanan belgeler',
+        'myCertificatesDesc':
+            'Safi Akademi eğitmenleri tarafından onaylanan belgeler',
         'issuedTo': 'Verilen Kişi',
         'credentialId': 'Sertifika No',
         'issueDate': 'Veriliş Tarihi',
@@ -149,9 +171,11 @@ class _CertListStrings {
         'searchPlaceholder': 'Kurs adı veya ID ile ara...',
         'noCertificatesFound': 'Aramanıza uygun sertifika bulunamadı.',
         'emptyCertificatesTitle': 'Henüz Sertifika Düzenlenmedi',
-        'emptyCertificatesDesc': 'Kurs tamamlandıktan ve eğitmen tarafından onaylandıktan sonra sertifikanız burada görünecektir.',
+        'emptyCertificatesDesc':
+            'Kurs tamamlandıktan ve eğitmen tarafından onaylandıktan sonra sertifikanız burada görünecektir.',
         'loginRequiredTitle': 'Giriş Yapın',
-        'loginRequiredDesc': 'Kişisel sertifikalarınıza erişmek için lütfen giriş yapın.',
+        'loginRequiredDesc':
+            'Kişisel sertifikalarınıza erişmek için lütfen giriş yapın.',
         'signIn': 'Giriş Yap',
         'share': 'Paylaş',
         'copiedToClipboard': 'Sertifika numarası kopyalandı',
@@ -159,7 +183,8 @@ class _CertListStrings {
       },
       'ru': {
         'myCertificates': 'Ваши официальные сертификаты',
-        'myCertificatesDesc': 'Подтвержденные дипломы от преподавателей Safi Academy',
+        'myCertificatesDesc':
+            'Подтвержденные дипломы от преподавателей Safi Academy',
         'issuedTo': 'Выдан на имя',
         'credentialId': 'Номер сертификата',
         'issueDate': 'Дата выдачи',
@@ -170,9 +195,11 @@ class _CertListStrings {
         'searchPlaceholder': 'Поиск по курсу или номеру...',
         'noCertificatesFound': 'Сертификаты не найдены.',
         'emptyCertificatesTitle': 'Сертификаты пока не выданы',
-        'emptyCertificatesDesc': 'После успешного завершения курса и проверки преподавателем ваш сертификат появится здесь.',
+        'emptyCertificatesDesc':
+            'После успешного завершения курса и проверки преподавателем ваш сертификат появится здесь.',
         'loginRequiredTitle': 'Требуется авторизация',
-        'loginRequiredDesc': 'Пожалуйста, войдите в свой аккаунт для доступа к сертификатам.',
+        'loginRequiredDesc':
+            'Пожалуйста, войдите в свой аккаунт для доступа к сертификатам.',
         'signIn': 'Войти',
         'share': 'Поделиться',
         'copiedToClipboard': 'Номер сертификата скопирован',
@@ -191,9 +218,11 @@ class _CertListStrings {
         'searchPlaceholder': 'Zertifikat suchen...',
         'noCertificatesFound': 'Keine Zertifikate gefunden.',
         'emptyCertificatesTitle': 'Noch keine Zertifikate ausgestellt',
-        'emptyCertificatesDesc': 'Sobald Ihr Kursleiter Ihre Leistungen bestätigt hat, erscheint Ihr Zertifikat hier.',
+        'emptyCertificatesDesc':
+            'Sobald Ihr Kursleiter Ihre Leistungen bestätigt hat, erscheint Ihr Zertifikat hier.',
         'loginRequiredTitle': 'Anmeldung erforderlich',
-        'loginRequiredDesc': 'Bitte melden Sie sich an, um Ihre Zertifikate zu sehen.',
+        'loginRequiredDesc':
+            'Bitte melden Sie sich an, um Ihre Zertifikate zu sehen.',
         'signIn': 'Anmelden',
         'share': 'Teilen',
         'copiedToClipboard': 'Zertifikats-ID kopiert',
@@ -212,9 +241,11 @@ class _CertListStrings {
         'searchPlaceholder': 'Rechercher un certificat...',
         'noCertificatesFound': 'Aucun certificat trouvé.',
         'emptyCertificatesTitle': 'Aucun certificat pour le moment',
-        'emptyCertificatesDesc': 'Dès que votre formateur validera votre cours, votre certificat officiel apparaîtra ici.',
+        'emptyCertificatesDesc':
+            'Dès que votre formateur validera votre cours, votre certificat officiel apparaîtra ici.',
         'loginRequiredTitle': 'Connexion requise',
-        'loginRequiredDesc': 'Veuillez vous connecter pour accéder à vos certificats.',
+        'loginRequiredDesc':
+            'Veuillez vous connecter pour accéder à vos certificats.',
         'signIn': 'Se connecter',
         'share': 'Partager',
         'copiedToClipboard': 'Identifiant copié',
@@ -233,9 +264,11 @@ class _CertListStrings {
         'searchPlaceholder': 'کورس یا کوڈ سے تلاش کریں...',
         'noCertificatesFound': 'کوئی سند نہیں ملی۔',
         'emptyCertificatesTitle': 'ابھی تک کوئی سند جاری نہیں ہوئی',
-        'emptyCertificatesDesc': 'کورس مکمل ہونے اور استاد کی منظوری کے بعد آپ کی سند یہاں دکھائی دے گی۔',
+        'emptyCertificatesDesc':
+            'کورس مکمل ہونے اور استاد کی منظوری کے بعد آپ کی سند یہاں دکھائی دے گی۔',
         'loginRequiredTitle': 'لاگ ان ضروری ہے',
-        'loginRequiredDesc': 'اپنی اسناد دیکھنے کے لیے براہ کرم اپنے اکاؤنٹ میں لاگ ان کریں۔',
+        'loginRequiredDesc':
+            'اپنی اسناد دیکھنے کے لیے براہ کرم اپنے اکاؤنٹ میں لاگ ان کریں۔',
         'signIn': 'لاگ ان کریں',
         'share': 'شیئر کریں',
         'copiedToClipboard': 'سند کا کوڈ کاپی ہو گیا',
@@ -322,18 +355,15 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
       try {
         final profile = await supabase
             .from('profiles')
-            .select('first_name, last_name, full_name')
+            .select('first_name, last_name')
             .eq('id', userId)
             .maybeSingle();
 
         if (profile != null) {
           final fn = (profile['first_name'] ?? '').toString().trim();
           final ln = (profile['last_name'] ?? '').toString().trim();
-          final fullName = (profile['full_name'] ?? '').toString().trim();
           if (fn.isNotEmpty || ln.isNotEmpty) {
             studentName = "$fn $ln".trim();
-          } else if (fullName.isNotEmpty) {
-            studentName = fullName;
           }
         } else if (user.userMetadata?['full_name'] != null) {
           studentName = user.userMetadata!['full_name'].toString().trim();
@@ -346,19 +376,26 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
       // This strictly prevents certificates belonging to other students from being fetched.
       final response = await supabase
           .from("certificates")
-          .select("id, certificate_code, issue_date, certificate_url, course_id, student_id, student_name, grade, courses(title, instructor_name)")
+          .select(
+            "id, certificate_code, issue_date, certificate_url, course_id, student_id, courses(title, instructor_name)",
+          )
           .eq("student_id", userId)
           .order("issue_date", ascending: false);
 
       certificates = (response as List).map((item) {
         final courseObj = item['courses'];
-        final courseData = courseObj is List ? (courseObj.isNotEmpty ? courseObj[0] : null) : courseObj;
-        final courseTitle = courseData?['title'] ?? 'Professional Certification';
+        final courseData = courseObj is List
+            ? (courseObj.isNotEmpty ? courseObj[0] : null)
+            : courseObj;
+        final courseTitle =
+            courseData?['title'] ?? 'Professional Certification';
 
         return CertificateItem.fromJson(item, courseTitle, studentName);
       }).toList();
     } catch (e) {
-      debugPrint("Error fetching certificates strictly for current student: $e");
+      debugPrint(
+        "Error fetching certificates strictly for current student: $e",
+      );
     } finally {
       if (mounted) setState(() => isLoading = false);
     }
@@ -367,7 +404,10 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
   bool _isImage(String? url) {
     if (url == null) return false;
     final lower = url.toLowerCase();
-    return lower.endsWith('.png') || lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.webp');
+    return lower.endsWith('.png') ||
+        lower.endsWith('.jpg') ||
+        lower.endsWith('.jpeg') ||
+        lower.endsWith('.webp');
   }
 
   String _generateFileName(CertificateItem cert) {
@@ -395,7 +435,9 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
         final publicDownload = Directory('/storage/emulated/0/Download');
         try {
           if (await publicDownload.exists()) {
-            final testFile = File('${publicDownload.path}/.test_${DateTime.now().millisecondsSinceEpoch}');
+            final testFile = File(
+              '${publicDownload.path}/.test_${DateTime.now().millisecondsSinceEpoch}',
+            );
             await testFile.writeAsString('t');
             await testFile.delete();
             saveDir = publicDownload;
@@ -424,18 +466,31 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
           SnackBar(
             content: Row(
               children: [
-                const Icon(Icons.check_circle_rounded, color: Colors.white, size: 22),
+                const Icon(
+                  Icons.check_circle_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(_s('downloadSuccess'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13)),
+                      Text(
+                        _s('downloadSuccess'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                        ),
+                      ),
                       const SizedBox(height: 2),
                       Text(
                         _s('savedTo', params: {'file': fileName}),
-                        style: const TextStyle(fontSize: 11, color: Colors.white70),
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: Colors.white70,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -446,7 +501,9 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
             ),
             backgroundColor: const Color(0xFF0F172A),
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
             duration: const Duration(seconds: 4),
           ),
         );
@@ -472,7 +529,10 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
           children: [
             const Icon(Icons.copy_rounded, color: Colors.white, size: 18),
             const SizedBox(width: 10),
-            Text(_s('copiedToClipboard'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+            Text(
+              _s('copiedToClipboard'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+            ),
           ],
         ),
         backgroundColor: brandAccent,
@@ -517,7 +577,10 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                     end: Alignment.bottomRight,
                   ),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: brandPrimary.withValues(alpha: 0.15), width: 1.5),
+                  border: Border.all(
+                    color: brandPrimary.withValues(alpha: 0.15),
+                    width: 1.5,
+                  ),
                   boxShadow: [
                     BoxShadow(
                       color: brandPrimary.withValues(alpha: 0.05),
@@ -538,7 +601,11 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                         ),
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      child: const Icon(Icons.workspace_premium_rounded, color: Colors.white, size: 26),
+                      child: const Icon(
+                        Icons.workspace_premium_rounded,
+                        color: Colors.white,
+                        size: 26,
+                      ),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
@@ -567,14 +634,21 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                     ),
                     if (certificates.isNotEmpty)
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: brandPrimary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
                           "${certificates.length}",
-                          style: const TextStyle(color: brandPrimary, fontWeight: FontWeight.w900, fontSize: 13),
+                          style: const TextStyle(
+                            color: brandPrimary,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                   ],
@@ -597,10 +671,18 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                     decoration: InputDecoration(
                       hintText: _s('searchPlaceholder'),
                       hintStyle: const TextStyle(color: textGrey, fontSize: 12),
-                      prefixIcon: const Icon(Icons.search_rounded, color: brandPrimary, size: 20),
+                      prefixIcon: const Icon(
+                        Icons.search_rounded,
+                        color: brandPrimary,
+                        size: 20,
+                      ),
                       suffixIcon: searchQuery.isNotEmpty
                           ? IconButton(
-                              icon: const Icon(Icons.clear_rounded, size: 18, color: textGrey),
+                              icon: const Icon(
+                                Icons.clear_rounded,
+                                size: 18,
+                                color: textGrey,
+                              ),
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() => searchQuery = '');
@@ -608,7 +690,10 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                             )
                           : null,
                       border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                     ),
                   ),
                 ),
@@ -621,12 +706,20 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                 children: [
                   Text(
                     _s('myCertificates'),
-                    style: const TextStyle(color: textDark, fontWeight: FontWeight.w900, fontSize: 14),
+                    style: const TextStyle(
+                      color: textDark,
+                      fontWeight: FontWeight.w900,
+                      fontSize: 14,
+                    ),
                   ),
                   if (!isLoading && !isGuest)
                     Text(
                       "${filteredCertificates.length} ${_s('totalEarned')}",
-                      style: const TextStyle(color: textGrey, fontWeight: FontWeight.bold, fontSize: 11),
+                      style: const TextStyle(
+                        color: textGrey,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 11,
+                      ),
                     ),
                 ],
               ),
@@ -636,37 +729,45 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
               isLoading
                   ? _buildSkeletonLoading()
                   : isGuest
-                      ? _buildLoginPrompt()
-                      : filteredCertificates.isNotEmpty
-                          ? (crossAxisCount > 1
-                              // TABLET / IPAD MULTI-COLUMN GRID
-                              ? GridView.builder(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: crossAxisCount,
-                                    crossAxisSpacing: 18,
-                                    mainAxisSpacing: 18,
-                                    mainAxisExtent: 360,
-                                  ),
-                                  itemCount: filteredCertificates.length,
-                                  itemBuilder: (context, index) {
-                                    final cert = filteredCertificates[index];
-                                    return _buildCertificateCard(cert, isTablet: true);
-                                  },
-                                )
-                              // MOBILE SINGLE-COLUMN VERTICAL LIST
-                              : ListView.separated(
-                                  shrinkWrap: true,
-                                  physics: const NeverScrollableScrollPhysics(),
-                                  itemCount: filteredCertificates.length,
-                                  separatorBuilder: (_, _) => const SizedBox(height: 16),
-                                  itemBuilder: (context, index) {
-                                    final cert = filteredCertificates[index];
-                                    return _buildCertificateCard(cert, isTablet: false);
-                                  },
-                                ))
-                          : _buildEmptyState(),
+                  ? _buildLoginPrompt()
+                  : filteredCertificates.isNotEmpty
+                  ? (crossAxisCount > 1
+                        // TABLET / IPAD MULTI-COLUMN GRID
+                        ? GridView.builder(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: crossAxisCount,
+                                  crossAxisSpacing: 18,
+                                  mainAxisSpacing: 18,
+                                  mainAxisExtent: 360,
+                                ),
+                            itemCount: filteredCertificates.length,
+                            itemBuilder: (context, index) {
+                              final cert = filteredCertificates[index];
+                              return _buildCertificateCard(
+                                cert,
+                                isTablet: true,
+                              );
+                            },
+                          )
+                        // MOBILE SINGLE-COLUMN VERTICAL LIST
+                        : ListView.separated(
+                            shrinkWrap: true,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: filteredCertificates.length,
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: 16),
+                            itemBuilder: (context, index) {
+                              final cert = filteredCertificates[index];
+                              return _buildCertificateCard(
+                                cert,
+                                isTablet: false,
+                              );
+                            },
+                          ))
+                  : _buildEmptyState(),
               const SizedBox(height: 40),
             ],
           ),
@@ -676,7 +777,8 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
   }
 
   Widget _buildCertificateCard(CertificateItem cert, {required bool isTablet}) {
-    final bool hasUrl = cert.certificateUrl != null && cert.certificateUrl!.isNotEmpty;
+    final bool hasUrl =
+        cert.certificateUrl != null && cert.certificateUrl!.isNotEmpty;
     final bool isImg = _isImage(cert.certificateUrl);
     final isDownloadingThis = _downloadingIds.contains(cert.id);
 
@@ -699,7 +801,9 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
           // Top Certificate Thumbnail Mat
           if (hasUrl)
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(22),
+              ),
               child: SizedBox(
                 height: 150,
                 width: double.infinity,
@@ -710,7 +814,9 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                         ? Image.network(
                             cert.certificateUrl!,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => _buildPlaceholderMat(Icons.broken_image_rounded),
+                            errorBuilder: (_, _, _) => _buildPlaceholderMat(
+                              Icons.broken_image_rounded,
+                            ),
                           )
                         : _buildPlaceholderMat(Icons.picture_as_pdf_rounded),
                     DecoratedBox(
@@ -730,7 +836,10 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                       top: 12,
                       left: 12,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.6),
                           borderRadius: BorderRadius.circular(10),
@@ -738,7 +847,11 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.verified_rounded, size: 13, color: emeraldGreen),
+                            const Icon(
+                              Icons.verified_rounded,
+                              size: 13,
+                              color: emeraldGreen,
+                            ),
                             const SizedBox(width: 5),
                             Text(
                               cert.studentName,
@@ -758,7 +871,9 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
             )
           else
             ClipRRect(
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(22),
+              ),
               child: _buildPlaceholderMat(Icons.verified_rounded),
             ),
 
@@ -790,7 +905,10 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                       borderRadius: BorderRadius.circular(8),
                       onTap: () => _copyCode(cert.certificateCode),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: const Color(0xFFF1F5F9),
                           borderRadius: BorderRadius.circular(8),
@@ -808,14 +926,22 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                               ),
                             ),
                             const SizedBox(width: 5),
-                            const Icon(Icons.copy_rounded, size: 11, color: brandPrimary),
+                            const Icon(
+                              Icons.copy_rounded,
+                              size: 11,
+                              color: brandPrimary,
+                            ),
                           ],
                         ),
                       ),
                     ),
                     Row(
                       children: [
-                        const Icon(Icons.calendar_today_rounded, size: 11, color: textGrey),
+                        const Icon(
+                          Icons.calendar_today_rounded,
+                          size: 11,
+                          color: textGrey,
+                        ),
                         const SizedBox(width: 4),
                         Text(
                           cert.issueDate.split('T')[0],
@@ -841,20 +967,27 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                           foregroundColor: brandPrimary,
                           elevation: 0,
                           side: const BorderSide(color: cardBorder, width: 1.2),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
                           padding: const EdgeInsets.symmetric(vertical: 12),
                         ),
                         icon: const Icon(Icons.visibility_rounded, size: 16),
                         label: Text(
                           _s('viewCertificate'),
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                         onPressed: hasUrl
                             ? () {
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (_) => CertificateDetailScreen(certificate: cert),
+                                    builder: (_) => CertificateDetailScreen(
+                                      certificate: cert,
+                                    ),
                                   ),
                                 );
                               }
@@ -870,21 +1003,34 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                             foregroundColor: Colors.white,
                             elevation: 2,
                             shadowColor: brandPrimary.withValues(alpha: 0.35),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                             padding: const EdgeInsets.symmetric(vertical: 12),
                           ),
                           icon: isDownloadingThis
                               ? const SizedBox(
                                   width: 14,
                                   height: 14,
-                                  child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
                                 )
-                              : const Icon(Icons.file_download_rounded, size: 16),
+                              : const Icon(
+                                  Icons.file_download_rounded,
+                                  size: 16,
+                                ),
                           label: Text(
                             isDownloadingThis ? _s('download') : _s('download'),
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                            ),
                           ),
-                          onPressed: isDownloadingThis ? null : () => _quickDownloadCertificate(cert),
+                          onPressed: isDownloadingThis
+                              ? null
+                              : () => _quickDownloadCertificate(cert),
                         ),
                       ),
                   ],
@@ -908,9 +1054,7 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
           end: Alignment.bottomRight,
         ),
       ),
-      child: Center(
-        child: Icon(icon, color: Colors.white54, size: 48),
-      ),
+      child: Center(child: Icon(icon, color: Colors.white54, size: 48)),
     );
   }
 
@@ -941,9 +1085,17 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(height: 14, width: 160, color: const Color(0xFFF1F5F9)),
+                    Container(
+                      height: 14,
+                      width: 160,
+                      color: const Color(0xFFF1F5F9),
+                    ),
                     const SizedBox(height: 10),
-                    Container(height: 12, width: 100, color: const Color(0xFFF1F5F9)),
+                    Container(
+                      height: 12,
+                      width: 100,
+                      color: const Color(0xFFF1F5F9),
+                    ),
                   ],
                 ),
               ),
@@ -971,12 +1123,20 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
               color: brandPrimary.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.lock_person_rounded, size: 44, color: brandPrimary),
+            child: const Icon(
+              Icons.lock_person_rounded,
+              size: 44,
+              color: brandPrimary,
+            ),
           ),
           const SizedBox(height: 16),
           Text(
             _s('loginRequiredTitle'),
-            style: const TextStyle(color: textDark, fontWeight: FontWeight.w900, fontSize: 15),
+            style: const TextStyle(
+              color: textDark,
+              fontWeight: FontWeight.w900,
+              fontSize: 15,
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -990,7 +1150,9 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
               backgroundColor: brandPrimary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
             ),
             onPressed: () {
               Navigator.push(
@@ -998,7 +1160,10 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
                 MaterialPageRoute(builder: (_) => const LoginScreen()),
               ).then((_) => _fetchCertificates());
             },
-            child: Text(_s('signIn'), style: const TextStyle(fontWeight: FontWeight.w900)),
+            child: Text(
+              _s('signIn'),
+              style: const TextStyle(fontWeight: FontWeight.w900),
+            ),
           ),
         ],
       ),
@@ -1022,12 +1187,20 @@ class _CertificatesScreenState extends State<CertificatesScreen> {
               color: brandPrimary.withValues(alpha: 0.08),
               shape: BoxShape.circle,
             ),
-            child: Icon(Icons.workspace_premium_outlined, size: 46, color: brandPrimary.withValues(alpha: 0.7)),
+            child: Icon(
+              Icons.workspace_premium_outlined,
+              size: 46,
+              color: brandPrimary.withValues(alpha: 0.7),
+            ),
           ),
           const SizedBox(height: 16),
           Text(
             _s('emptyCertificatesTitle'),
-            style: const TextStyle(color: textDark, fontSize: 15, fontWeight: FontWeight.w900),
+            style: const TextStyle(
+              color: textDark,
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+            ),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 8),

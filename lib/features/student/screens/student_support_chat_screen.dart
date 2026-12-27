@@ -203,7 +203,7 @@ class _StudentSupportChatScreenState extends State<StudentSupportChatScreen> {
       await supabase.from("ticket_messages").insert({
         'ticket_id': widget.ticketId,
         'sender_id': myUserId,
-        'message_text': '📎 فایل ضمیمه شد',
+        'message_text': '📎 File attached',
         'attachment_url': publicUrl,
       });
 
@@ -211,7 +211,7 @@ class _StudentSupportChatScreenState extends State<StudentSupportChatScreen> {
     } catch (e) {
       debugPrint('Upload error: $e');
       _showPremiumNotification(
-        'خطا در آپلود فایل. لطفاً دوباره تلاش کنید.',
+        'Failed to upload file. Please try again.',
         isError: true,
       );
     } finally {
@@ -285,7 +285,7 @@ class _StudentSupportChatScreenState extends State<StudentSupportChatScreen> {
         'ticket_id': newTicket['id'],
         'sender_id': null,
         'message_text':
-            'سلام! خوش آمدید. من پشتیبان هوشمند سافی آکادمی هستم. چگونه می‌توانم به شما کمک کنم؟',
+            'Hello! Welcome to Safi Academy Support. How can I help you today?',
       });
 
       if (!mounted) return;
@@ -302,6 +302,47 @@ class _StudentSupportChatScreenState extends State<StudentSupportChatScreen> {
       );
     } catch (e) {
       debugPrint("Error starting new request: $e");
+    }
+  }
+
+  bool get _isHumanAgentJoined => messages.any(
+        (m) =>
+            m.senderId != null &&
+            m.senderId!.isNotEmpty &&
+            m.senderId != myUserId &&
+            m.senderId != 'ai',
+      );
+
+  bool get _isAiPaused =>
+      currentStatus == 'escalated' ||
+      currentStatus == 'in_progress' ||
+      currentStatus == 'closed' ||
+      _isHumanAgentJoined;
+
+  Future<void> _requestHumanAgent({String? reason}) async {
+    if (_isAiPaused) return;
+    setState(() => currentStatus = 'escalated');
+    try {
+      await supabase
+          .from("tickets")
+          .update({'status': 'escalated'})
+          .eq("id", widget.ticketId);
+
+      await _sendEscalationAlertToTelegram(
+        reason ?? "Student tapped 'Talk to Human Agent'",
+        "Human support agent requested. Safi AI paused.",
+      );
+
+      await supabase.from("ticket_messages").insert({
+        'ticket_id': widget.ticketId,
+        'sender_id': null,
+        'message_text':
+            'Your request has been forwarded to a human support agent. Safi AI is now paused and an agent will join shortly.',
+      });
+
+      await _fetchMessages(isSilent: true);
+    } catch (e) {
+      debugPrint("Escalation error: $e");
     }
   }
 
@@ -334,13 +375,14 @@ class _StudentSupportChatScreenState extends State<StudentSupportChatScreen> {
 
       await _fetchMessages(isSilent: true);
 
-      if (currentStatus == "open") {
+      if (!_isAiPaused) {
         final lowerText = text.toLowerCase();
         final bool isEscalationRequested =
             lowerText.contains("refund") ||
             lowerText.contains("money") ||
             lowerText.contains("payment") ||
             lowerText.contains("stripe") ||
+            lowerText.contains("support") ||
             lowerText.contains("پشتیبان") ||
             lowerText.contains("پول") ||
             lowerText.contains("پرداخت") ||
@@ -352,22 +394,13 @@ class _StudentSupportChatScreenState extends State<StudentSupportChatScreen> {
             lowerText.contains("رئیس") ||
             lowerText.contains("advisor") ||
             lowerText.contains("admin") ||
+            lowerText.contains("agent") ||
             lowerText.contains("human") ||
             lowerText.contains("وصل کو") ||
             lowerText.contains("وصل کن");
 
         if (isEscalationRequested) {
-          setState(() {
-            currentStatus = 'escalated';
-          });
-          await supabase
-              .from("tickets")
-              .update({'status': 'escalated'})
-              .eq("id", widget.ticketId);
-          await _sendEscalationAlertToTelegram(
-            text,
-            "⚠️ درخواست به پشتیبان انسانی ارجاع شد.",
-          );
+          await _requestHumanAgent(reason: text);
           return;
         }
 
@@ -403,14 +436,7 @@ Answer in the exact language the user prompts. Strictly answer queries related t
             lowerAi.contains("مشاوران") ||
             lowerAi.contains("ادمین") ||
             lowerAi.contains("اپراتور")) {
-          setState(() {
-            currentStatus = 'escalated';
-          });
-          await supabase
-              .from("tickets")
-              .update({'status': 'escalated'})
-              .eq("id", widget.ticketId);
-          await _sendEscalationAlertToTelegram(text, aiResponse);
+          await _requestHumanAgent(reason: text);
           return;
         }
 
@@ -642,27 +668,33 @@ Answer in the exact language the user prompts. Strictly answer queries related t
                                     width: 8,
                                     height: 8,
                                     decoration: BoxDecoration(
-                                      color: currentStatus == 'escalated'
+                                      color: _isHumanAgentJoined
+                                          ? const Color(0xFF10B981)
+                                          : currentStatus == 'escalated'
                                           ? Colors.orange
                                           : currentStatus == 'closed'
                                           ? Colors.red
-                                          : Colors.green,
+                                          : const Color(0xFF10B981),
                                       shape: BoxShape.circle,
                                     ),
                                   ),
                                   const SizedBox(width: 6),
                                   Text(
-                                    currentStatus == 'escalated'
-                                        ? context.l10n.waitingForAdmin
+                                    _isHumanAgentJoined
+                                        ? 'Human Agent Active'
+                                        : currentStatus == 'escalated'
+                                        ? 'Waiting for Human Agent'
                                         : currentStatus == 'closed'
-                                        ? context.l10n.ticketClosed
-                                        : context.l10n.aiSupportActive,
+                                        ? 'Ticket Closed'
+                                        : 'Safi AI Active',
                                     style: TextStyle(
-                                      color: currentStatus == 'escalated'
+                                      color: _isHumanAgentJoined
+                                          ? const Color(0xFF059669)
+                                          : currentStatus == 'escalated'
                                           ? Colors.orange.shade700
                                           : currentStatus == 'closed'
                                           ? Colors.red.shade700
-                                          : Colors.green.shade700,
+                                          : const Color(0xFF059669),
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -672,6 +704,43 @@ Answer in the exact language the user prompts. Strictly answer queries related t
                             ],
                           ),
                         ),
+                        if (!_isAiPaused)
+                          GestureDetector(
+                            onTap: () => _requestHumanAgent(),
+                            child: Container(
+                              margin: const EdgeInsets.only(right: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFEEF2FF),
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: brandPrimary.withValues(alpha: 0.3),
+                                ),
+                              ),
+                              child: const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.support_agent_rounded,
+                                    color: brandPrimary,
+                                    size: 14,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Human',
+                                    style: TextStyle(
+                                      color: brandPrimary,
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
                         // ================= New Chat Button =================
                         GestureDetector(
                           onTap: _startNewRequest,
@@ -876,6 +945,10 @@ Answer in the exact language the user prompts. Strictly answer queries related t
                             );
                           }
 
+                          final bool isRtlMsg = msg.messageText.contains(
+                            RegExp(r'[\u0600-\u06FF]'),
+                          );
+
                           return Align(
                             alignment: isMe
                                 ? Alignment.centerRight
@@ -904,29 +977,31 @@ Answer in the exact language the user prompts. Strictly answer queries related t
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(0.02),
+                                    color: Colors.black.withValues(alpha: 0.02),
                                     blurRadius: 5,
                                     offset: const Offset(0, 2),
                                   ),
                                 ],
                               ),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                                crossAxisAlignment: isRtlMsg
+                                    ? CrossAxisAlignment.end
+                                    : CrossAxisAlignment.start,
                                 children: [
                                   senderHeader,
                                   Text(
                                     msg.messageText,
-                                    textDirection:
-                                        msg.messageText.contains(
-                                          RegExp(r'[\u0600-\u06FF]'),
-                                        )
+                                    textDirection: isRtlMsg
                                         ? TextDirection.rtl
                                         : TextDirection.ltr,
+                                    textAlign: isRtlMsg
+                                        ? TextAlign.right
+                                        : TextAlign.left,
                                     style: TextStyle(
                                       color: textColor,
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w700,
-                                      height: 1.4,
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                      height: 1.45,
                                     ),
                                   ),
                                   if (msg.attachmentUrl != null &&
@@ -937,19 +1012,21 @@ Answer in the exact language the user prompts. Strictly answer queries related t
                                     ),
                                   const SizedBox(height: 6),
                                   Align(
-                                    alignment: Alignment.bottomRight,
+                                    alignment: isRtlMsg
+                                        ? Alignment.bottomLeft
+                                        : Alignment.bottomRight,
                                     child: Text(
                                       _formatTime(msg.createdAt),
                                       style: TextStyle(
                                         color: isMe
-                                            ? textGrey
+                                            ? Colors.white.withValues(alpha: 0.78)
                                             : (isAi
-                                                  ? aiTextDark.withOpacity(0.6)
-                                                  : adminTextDark.withOpacity(
-                                                      0.6,
+                                                  ? aiTextDark.withValues(alpha: 0.6)
+                                                  : adminTextDark.withValues(
+                                                      alpha: 0.6,
                                                     )),
-                                        fontSize: 9,
-                                        fontWeight: FontWeight.w800,
+                                        fontSize: 9.5,
+                                        fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ),

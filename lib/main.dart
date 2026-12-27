@@ -117,22 +117,15 @@ class _SafiAcademyAppState extends State<SafiAcademyApp> with WidgetsBindingObse
               navigatorKey: appNavigatorKey,
               title: 'Safi Academy',
               debugShowCheckedModeBanner: false,
-              locale: currentLocale,
-              supportedLocales: AppLocalizations.supportedLocales,
+              locale: const Locale('en'),
+              supportedLocales: const [Locale('en')],
               localizationsDelegates: const [
                 AppLocalizations.delegate,
                 GlobalMaterialLocalizations.delegate,
                 GlobalWidgetsLocalizations.delegate,
                 GlobalCupertinoLocalizations.delegate,
               ],
-              localeResolutionCallback: (locale, supportedLocales) {
-                for (var supported in supportedLocales) {
-                  if (supported.languageCode == currentLocale.languageCode) {
-                    return supported;
-                  }
-                }
-                return supportedLocales.first;
-              },
+              localeResolutionCallback: (locale, supportedLocales) => const Locale('en'),
               theme: luxuryPalette.toThemeData(),
               home: const AuthGate(),
             );

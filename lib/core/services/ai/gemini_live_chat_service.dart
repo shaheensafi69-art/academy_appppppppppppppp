@@ -61,26 +61,15 @@ class GeminiLiveChatService {
 
     String aiText = "";
 
-    // 2. Try official Interactions API (gemini-3.8-flash) as documented in ai_doc.txt
+    // 1. Try fast, current GenerateContent API (gemini-2.5-flash / gemini-2.0-flash)
     if (key.isNotEmpty) {
-      aiText = await _tryInteractionsApi(
+      aiText = await _tryGenerateContentApi(
         key: key,
         prompt: prompt,
         systemInstruction: systemInstruction,
         conversationHistory: conversationHistory,
         isVoiceMode: isVoiceMode,
       );
-
-      // If Interactions API failed, try generateContent endpoints
-      if (aiText.isEmpty) {
-        aiText = await _tryGenerateContentApi(
-          key: key,
-          prompt: prompt,
-          systemInstruction: systemInstruction,
-          conversationHistory: conversationHistory,
-          isVoiceMode: isVoiceMode,
-        );
-      }
     }
 
     // 3. High-quality Grounded Academic Fallback if Gemini quota is 402/429 or offline
@@ -230,9 +219,8 @@ class GeminiLiveChatService {
     });
 
     final models = [
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=$key",
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=$key",
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=$key",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=$key",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=$key",
     ];
 
     for (var url in models) {
@@ -243,7 +231,7 @@ class GeminiLiveChatService {
               headers: {"Content-Type": "application/json"},
               body: requestPayload,
             )
-            .timeout(const Duration(seconds: 10));
+            .timeout(const Duration(seconds: 6));
 
         if (res.statusCode == 200) {
           final data = jsonDecode(res.body);

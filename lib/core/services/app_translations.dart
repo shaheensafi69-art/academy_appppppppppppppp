@@ -2384,19 +2384,15 @@ class AppTranslations {
   }
 };
 
-  /// Retrieve localized translation for the active or given language code
+  /// Retrieve localized translation (strictly English-only)
   static String get(String langCode, String key, {Map<String, String>? params}) {
-    final langMap = _translations[langCode] ?? _translations['en'] ?? {};
-    var text = langMap[key];
-    if (text == null || text.isEmpty) {
-      text = _translations['en']?[key] ?? key;
-    }
+    var text = _translations['en']?[key] ?? key;
     if (params != null && params.isNotEmpty) {
       params.forEach((paramKey, value) {
-        text = text!.replaceAll('{\$paramKey}', value);
+        text = text.replaceAll('{\$paramKey}', value);
       });
     }
-    return text ?? key;
+    return text;
   }
 
   /// Helper to get text using current context and active language

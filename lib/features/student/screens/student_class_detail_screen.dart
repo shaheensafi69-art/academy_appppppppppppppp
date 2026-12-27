@@ -1716,7 +1716,6 @@ class _StudentClassDetailScreenState extends State<StudentClassDetailScreen> {
           classDays: classDays,
         );
 
-        final recordingsSection = _buildRecordingsArchiveSection(context, hasAccess: hasAccess);
         final reviewsSection = _buildClassReviewsSection(context);
 
         return Scaffold(
@@ -1810,8 +1809,6 @@ class _StudentClassDetailScreenState extends State<StudentClassDetailScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 videoOrHero,
-                                const SizedBox(height: 24),
-                                recordingsSection,
                                 const SizedBox(height: 32),
                                 reviewsSection,
                               ],
@@ -1849,16 +1846,10 @@ class _StudentClassDetailScreenState extends State<StudentClassDetailScreen> {
                       // 📑 ۳. مشخصات کامل و زمانبندی صنف
                       // ==========================================
                       classSpecsSection,
-                      const SizedBox(height: 28),
-
-                      // ==========================================
-                      // 📹 ۴. آرشیو ویدیوهای ضبط‌شده کلاس (Class Recordings)
-                      // ==========================================
-                      recordingsSection,
                       const SizedBox(height: 32),
 
                       // ==========================================
-                      // 🌟 ۵. بخش نظرات و ارزیابی ۱۰۰٪ واقعی صنف (class_reviews)
+                      // 🌟 ۴. بخش نظرات و ارزیابی ۱۰۰٪ واقعی صنف (class_reviews)
                       // ==========================================
                       reviewsSection,
                     ],

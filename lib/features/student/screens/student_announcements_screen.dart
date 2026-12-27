@@ -336,7 +336,7 @@ class StudentAnnouncementsScreen extends StatefulWidget {
 }
 
 class _StudentAnnouncementsScreenState
-    extends State<StudentAnnouncementsScreen> with SingleTickerProviderStateMixin {
+    extends State<StudentAnnouncementsScreen> {
   final supabase = Supabase.instance.client;
   bool isLoading = true;
   String _searchQuery = '';
@@ -347,8 +347,6 @@ class _StudentAnnouncementsScreenState
 
   // Active Tab Index: 0 -> All Announcements, 1 -> Important, 2 -> Live Campus
   int _activeTabIndex = 0;
-
-  late TabController _tabController;
 
   static const Color brandPrimary = Color(0xFF6C5CE7);
   static const Color brandAccent = Color(0xFF8B5CF6);
@@ -370,18 +368,11 @@ class _StudentAnnouncementsScreenState
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
-    _tabController.addListener(() {
-      if (!_tabController.indexIsChanging) {
-        setState(() => _activeTabIndex = _tabController.index);
-      }
-    });
     _fetchAnnouncementsAndClasses();
   }
 
   @override
   void dispose() {
-    _tabController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -1242,12 +1233,13 @@ class _StudentAnnouncementsScreenState
       );
     }
 
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: items.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 12),
-      itemBuilder: (context, index) => _buildAnnouncementCard(items[index]),
+    return Column(
+      children: [
+        for (int i = 0; i < items.length; i++) ...[
+          _buildAnnouncementCard(items[i]),
+          if (i < items.length - 1) const SizedBox(height: 12),
+        ],
+      ],
     );
   }
 
@@ -1378,18 +1370,16 @@ class _StudentAnnouncementsScreenState
             const SizedBox(height: 8),
 
             // Announcement Message snippet
-            Expanded(
-              child: Text(
-                item.message,
-                style: const TextStyle(
-                  color: Color(0xFF475569),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  height: 1.5,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+            Text(
+              item.message,
+              style: const TextStyle(
+                color: Color(0xFF475569),
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                height: 1.5,
               ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: 10),
             const Divider(color: cardBorder, height: 1),
@@ -1469,12 +1459,13 @@ class _StudentAnnouncementsScreenState
       );
     }
 
-    return ListView.separated(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      itemCount: classes.length,
-      separatorBuilder: (_, _) => const SizedBox(height: 14),
-      itemBuilder: (context, index) => _buildClassCard(classes[index]),
+    return Column(
+      children: [
+        for (int i = 0; i < classes.length; i++) ...[
+          _buildClassCard(classes[i]),
+          if (i < classes.length - 1) const SizedBox(height: 14),
+        ],
+      ],
     );
   }
 

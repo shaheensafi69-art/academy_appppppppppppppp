@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:local_auth/local_auth.dart';
+import '../../../core/constants/academy_emails.dart';
 import '../../../core/services/auth_helper.dart';
 import '../../../core/services/language_service.dart';
 import '../../../core/services/security_service.dart';
-import '../../../core/widgets/language_selector_sheet.dart';
-import '../../../core/widgets/circular_country_flag.dart';
 import '../../auth/screens/activity_log_screen.dart';
 import '../../auth/screens/delete_account_screen.dart';
 import '../../common/screens/app_update_screen.dart';
@@ -1358,51 +1357,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       child: Column(
         children: [
-          // 1. Language Selector
-          ValueListenableBuilder<Locale>(
-            valueListenable: LanguageService.instance.localeNotifier,
-            builder: (context, locale, child) {
-              final currentLang = LanguageService.instance.currentLanguage;
-              return _buildSettingsTile(
-                icon: Icons.language_rounded,
-                iconColor: brandPrimary,
-                title: context.l10n.language,
-                subtitle: currentLang.englishName,
-                onTap: () {
-                  if (_hapticEnabled) HapticFeedback.lightImpact();
-                  LanguageSelectorSheet.show(context);
-                },
-                trailing: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: surfaceWhite,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: cardBorder),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      CircularCountryFlag(countryCode: currentLang.countryCode, size: 18),
-                      const SizedBox(width: 6),
-                      Text(
-                        currentLang.name,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: textDark,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(Icons.keyboard_arrow_down_rounded, size: 18, color: textGrey),
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-          const Divider(color: cardBorder, height: 1, indent: 64, endIndent: 20),
-
-          // 2. Push Notifications
+          // 1. Push Notifications
           _buildSettingsTile(
             icon: Icons.notifications_active_rounded,
             iconColor: amberWarning,
@@ -1538,24 +1493,130 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           const Divider(color: cardBorder, height: 1, indent: 64, endIndent: 20),
 
-          // 3. Student Support & Help Center
+          // 3. Student Support & Official Email Directory
           _buildSettingsTile(
             icon: Icons.headset_mic_rounded,
             iconColor: skyBlue,
             title: _s('helpCenter'),
-            subtitle: _s('helpCenterDesc'),
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text("Contact support at: support@safiacademy.org"),
-                  behavior: SnackBarBehavior.floating,
-                  backgroundColor: brandPrimary,
-                ),
-              );
-            },
+            subtitle: 'support@safiacademy.org • Official Departments',
+            onTap: _showOfficialEmailDirectory,
             trailing: const Icon(Icons.arrow_forward_ios_rounded, color: textGrey, size: 14),
           ),
         ],
+      ),
+    );
+  }
+
+  void _showOfficialEmailDirectory() {
+    final departments = [
+      (
+        title: 'Technical & Student Support',
+        email: AcademyEmails.support,
+        icon: Icons.support_agent_rounded,
+        color: skyBlue,
+      ),
+      (
+        title: 'Admissions & Scholarships',
+        email: AcademyEmails.admissions,
+        icon: Icons.school_rounded,
+        color: brandPrimary,
+      ),
+      (
+        title: 'Billing, Wallet & Receipts',
+        email: AcademyEmails.billing,
+        icon: Icons.receipt_long_rounded,
+        color: emeraldGreen,
+      ),
+      (
+        title: 'General Inquiries',
+        email: AcademyEmails.info,
+        icon: Icons.info_outline_rounded,
+        color: Colors.amber.shade700,
+      ),
+      (
+        title: 'Legal & Partnerships',
+        email: AcademyEmails.contact,
+        icon: Icons.verified_user_outlined,
+        color: Colors.indigo,
+      ),
+    ];
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: cardSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: cardBorder,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                'Official Contact Directory',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  color: textDark,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Tap any department to send an email directly.',
+                style: TextStyle(fontSize: 12.5, color: textGrey),
+              ),
+              const SizedBox(height: 14),
+              ...departments.map(
+                (dept) => ListTile(
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: dept.color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(dept.icon, color: dept.color, size: 20),
+                  ),
+                  title: Text(
+                    dept.title,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: textDark,
+                    ),
+                  ),
+                  subtitle: Text(
+                    dept.email,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      color: brandPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  trailing: const Icon(Icons.open_in_new_rounded, size: 16, color: textGrey),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    AcademyEmails.launchEmail(dept.email);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

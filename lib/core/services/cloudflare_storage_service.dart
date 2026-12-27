@@ -306,6 +306,65 @@ class CloudflareStorageService {
     return _inferContentType(path);
   }
 
+  /// Uploads a profile avatar or cover image into `profiles/<userId>/`
+  Future<String> uploadProfileImage({
+    required String userId,
+    required File file,
+    bool isCover = false,
+  }) async {
+    final ext = file.path.split('.').last.toLowerCase();
+    final ts = DateTime.now().millisecondsSinceEpoch;
+    final prefix = isCover ? 'cover' : 'avatar';
+    return upload(
+      bucket: 'profiles',
+      path: '$userId/${prefix}_$ts.$ext',
+      file: file,
+    );
+  }
+
+  /// Uploads scholarship, blog, or course images into `editorial/<category>/`
+  Future<String> uploadEditorialImage({
+    required String category, // 'scholarships' | 'blogs' | 'courses'
+    required File file,
+  }) async {
+    final ext = file.path.split('.').last.toLowerCase();
+    final ts = DateTime.now().millisecondsSinceEpoch;
+    final safeCat = category.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '').toLowerCase();
+    return upload(
+      bucket: 'editorial',
+      path: '$safeCat/$ts.$ext',
+      file: file,
+    );
+  }
+
+  /// Dynamically creates a per-class folder under `class-recordings/<class_slug>_<classId>/`
+  Future<String> uploadClassRecording({
+    required String classId,
+    String? className,
+    required File file,
+  }) async {
+    final ext = file.path.split('.').last.toLowerCase();
+    final ts = DateTime.now().millisecondsSinceEpoch;
+    final folder = buildClassRecordingFolder(classId: classId, className: className);
+    return upload(
+      bucket: 'class-recordings',
+      path: '$folder/rec_$ts.$ext',
+      file: file,
+    );
+  }
+
+  static String buildClassRecordingFolder({
+    required String classId,
+    String? className,
+  }) {
+    final slug = (className ?? '')
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    final safeId = classId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '');
+    return slug.isNotEmpty ? '${slug}_$safeId' : safeId;
+  }
+
   String _inferContentType(String path) {
     final ext = path.split('.').last.toLowerCase();
     switch (ext) {

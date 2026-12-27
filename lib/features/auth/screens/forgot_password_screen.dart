@@ -393,7 +393,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
             border: Border.all(color: brandPrimary.withValues(alpha: 0.15)),
           ),
           child: Text(
-            context.l10n.checkSpamFolder,
+            '${context.l10n.checkSpamFolder} (Sent from no-reply@safiacademy.org)',
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: brandPrimary,

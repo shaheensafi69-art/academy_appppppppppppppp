@@ -96,7 +96,9 @@ class GeminiIntentResolver {
       // 2. Active Enrollments + Lessons
       final enrollments = await _supabase
           .from("enrollments")
-          .select("id, course_id, progress_percentage, enrolled_at, courses(id, title, description, category, instructor_name, price, language)")
+          .select(
+            "id, course_id, progress_percentage, enrolled_at, courses(id, title, description, category, instructor_name, price, language)",
+          )
           .eq("student_id", studentId);
 
       for (var item in (enrollments as List)) {
@@ -105,7 +107,8 @@ class GeminiIntentResolver {
           final courseId = (cObj['id'] ?? item['course_id'] ?? '').toString();
           final title = cObj['title'].toString();
           final category = (cObj['category'] ?? 'General').toString();
-          final instructor = (cObj['instructor_name'] ?? 'Safi Academy Faculty').toString();
+          final instructor = (cObj['instructor_name'] ?? 'Safi Academy Faculty')
+              .toString();
           final description = (cObj['description'] ?? '').toString();
           final progress = (item['progress_percentage'] is num)
               ? (item['progress_percentage'] as num).toInt()
@@ -117,9 +120,9 @@ class GeminiIntentResolver {
             try {
               final lessonsRes = await _supabase
                   .from("lessons")
-                  .select("title, order_index")
+                  .select("title, lesson_order")
                   .eq("course_id", courseId)
-                  .order("order_index", ascending: true)
+                  .order("lesson_order", ascending: true)
                   .limit(10);
               for (var les in (lessonsRes as List)) {
                 if (les['title'] != null) lessons.add(les['title'].toString());
@@ -138,7 +141,9 @@ class GeminiIntentResolver {
                   .limit(1);
               if ((groupRes as List).isNotEmpty) {
                 final g = groupRes[0];
-                schedule = "${g['class_name'] ?? ''} (${g['class_days'] ?? ''} - ${g['class_time'] ?? ''})".trim();
+                schedule =
+                    "${g['class_name'] ?? ''} (${g['class_days'] ?? ''} - ${g['class_time'] ?? ''})"
+                        .trim();
               }
             } catch (_) {}
           }
@@ -303,14 +308,20 @@ class GeminiIntentResolver {
   ) {
     final buffer = StringBuffer();
     buffer.writeln("=== AI IDENTITY & CHARACTER PERSONA ===");
-    buffer.writeln("You are ${character.nameEn} (known as ${character.nameFa} in Persian/Dari).");
-    buffer.writeln("You are an official Executive Mentor and Academic AI at Safi Academy (founded by Shaheen Safi).");
+    buffer.writeln(
+      "You are ${character.nameEn} (known as ${character.nameFa} in Persian/Dari).",
+    );
+    buffer.writeln(
+      "You are an official Executive Mentor and Academic AI at Safi Academy (founded by Shaheen Safi).",
+    );
     buffer.writeln("Character Directive: ${character.personaPrompt}");
     buffer.writeln();
 
     buffer.writeln("=== STUDENT STATUS ===");
     buffer.writeln("Name: ${ctx.studentName}");
-    if (ctx.studentEmail.isNotEmpty) buffer.writeln("Email: ${ctx.studentEmail}");
+    if (ctx.studentEmail.isNotEmpty) {
+      buffer.writeln("Email: ${ctx.studentEmail}");
+    }
     buffer.writeln();
 
     buffer.writeln("=== ENROLLED COURSES ===");
@@ -319,22 +330,36 @@ class GeminiIntentResolver {
     } else {
       for (int i = 0; i < ctx.enrolledCourses.length; i++) {
         final c = ctx.enrolledCourses[i];
-        buffer.writeln("${i + 1}. ${c.title} | Category: ${c.category} | Instructor: ${c.instructor} | Progress: ${c.progressPercentage}%");
-        if (c.classSchedule != null) buffer.writeln("   Schedule: ${c.classSchedule}");
-        if (c.lessons.isNotEmpty) buffer.writeln("   Lessons: ${c.lessons.join(' -> ')}");
+        buffer.writeln(
+          "${i + 1}. ${c.title} | Category: ${c.category} | Instructor: ${c.instructor} | Progress: ${c.progressPercentage}%",
+        );
+        if (c.classSchedule != null) {
+          buffer.writeln("   Schedule: ${c.classSchedule}");
+        }
+        if (c.lessons.isNotEmpty) {
+          buffer.writeln("   Lessons: ${c.lessons.join(' -> ')}");
+        }
       }
     }
     buffer.writeln();
 
     if (ctx.enrolledClassGroups.isNotEmpty) {
-      buffer.writeln("=== LIVE CLASSES: ${ctx.enrolledClassGroups.join(', ')} ===");
+      buffer.writeln(
+        "=== LIVE CLASSES: ${ctx.enrolledClassGroups.join(', ')} ===",
+      );
       buffer.writeln();
     }
 
     buffer.writeln("=== OPERATIONAL DIRECTIVES ===");
-    buffer.writeln("1. DEEP GROUNDING: Always ground answers in the student's courses and syllabus.");
-    buffer.writeln("2. MULTILINGUAL RESPONSES: Always respond in the EXACT language used by the user (Persian, Pashto, English, Arabic, German, Russian, etc.).");
-    buffer.writeln("3. SPEED & CONCISENESS: In voice mode, keep explanations conversational, clear, and direct without unnecessary fluff.");
+    buffer.writeln(
+      "1. DEEP GROUNDING: Always ground answers in the student's courses and syllabus.",
+    );
+    buffer.writeln(
+      "2. MULTILINGUAL RESPONSES: Always respond in the EXACT language used by the user (Persian, Pashto, English, Arabic, German, Russian, etc.).",
+    );
+    buffer.writeln(
+      "3. SPEED & CONCISENESS: In voice mode, keep explanations conversational, clear, and direct without unnecessary fluff.",
+    );
 
     return buffer.toString();
   }
@@ -347,7 +372,10 @@ class GeminiIntentResolver {
     required String langCode,
   }) {
     final intent = detectIntent(prompt);
-    final isFa = langCode == 'fa' || langCode == 'ps' || prompt.contains(RegExp(r'[\u0600-\u06FF]'));
+    final isFa =
+        langCode == 'fa' ||
+        langCode == 'ps' ||
+        prompt.contains(RegExp(r'[\u0600-\u06FF]'));
 
     switch (intent) {
       case StudentQueryIntent.enrolledCourses:
@@ -377,27 +405,37 @@ class GeminiIntentResolver {
 
         final b = StringBuffer();
         if (isFa) {
-          b.writeln("سلام **${ctx.studentName}** عزیز! دوره‌های فعال شما در **سافی آکادمی**:\n");
+          b.writeln(
+            "سلام **${ctx.studentName}** عزیز! دوره‌های فعال شما در **سافی آکادمی**:\n",
+          );
           for (int i = 0; i < ctx.enrolledCourses.length; i++) {
             final c = ctx.enrolledCourses[i];
             b.writeln("### ${i + 1}. 🎓 ${c.title}");
             b.writeln("• **مدرس:** ${c.instructor}");
             b.writeln("• **پیشرفت شما:** **${c.progressPercentage}%**");
-            if (c.classSchedule != null) b.writeln("• **کلاس زنده:** ${c.classSchedule}");
+            if (c.classSchedule != null) {
+              b.writeln("• **کلاس زنده:** ${c.classSchedule}");
+            }
             if (c.lessons.isNotEmpty) {
               b.writeln("• **سرفصل‌ها:** ${c.lessons.take(3).join(' ، ')} ...");
             }
             b.writeln();
           }
-          b.writeln("💡 هر سوال درسی یا تمرینی دارید، با من در میان بگذارید تا کمکتان کنم!");
+          b.writeln(
+            "💡 هر سوال درسی یا تمرینی دارید، با من در میان بگذارید تا کمکتان کنم!",
+          );
         } else {
-          b.writeln("Hello **${ctx.studentName}**! Here are your active enrollments at **Safi Academy**:\n");
+          b.writeln(
+            "Hello **${ctx.studentName}**! Here are your active enrollments at **Safi Academy**:\n",
+          );
           for (int i = 0; i < ctx.enrolledCourses.length; i++) {
             final c = ctx.enrolledCourses[i];
             b.writeln("### ${i + 1}. 🎓 ${c.title}");
             b.writeln("• **Instructor:** ${c.instructor}");
             b.writeln("• **Your Progress:** **${c.progressPercentage}%**");
-            if (c.classSchedule != null) b.writeln("• **Schedule:** ${c.classSchedule}");
+            if (c.classSchedule != null) {
+              b.writeln("• **Schedule:** ${c.classSchedule}");
+            }
             b.writeln();
           }
           b.writeln("How can I assist you in mastering these subjects today?");
@@ -407,7 +445,9 @@ class GeminiIntentResolver {
       case StudentQueryIntent.nextLessonOrSyllabus:
         if (ctx.enrolledCourses.isNotEmpty) {
           final first = ctx.enrolledCourses.first;
-          final lesson = first.lessons.isNotEmpty ? first.lessons.first : "درس مقدماتی";
+          final lesson = first.lessons.isNotEmpty
+              ? first.lessons.first
+              : "درس مقدماتی";
           if (isFa) {
             return "در دوره **${first.title}**، درس پیشنهادی بعدی شما: **«$lesson»** است.\n"
                 "پیشرفت فعلی شما در این دوره **${first.progressPercentage}%** است. آماده‌اید تا مبحث را مرور کنیم؟";

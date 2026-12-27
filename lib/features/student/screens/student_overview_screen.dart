@@ -9,8 +9,8 @@ import 'student_course_detail_screen.dart';
 import 'student_courses_screen.dart';
 import 'student_live_classes_screen.dart';
 import 'student_groups_screen.dart';
-import '../../notifications/screens/activity_notifications_screen.dart';
-import '../../feed/screens/user_profile_screen.dart';
+import 'student_announcements_screen.dart';
+import 'student_profile_screen.dart';
 
 // ============================================================================
 // 🌍 MULTILINGUAL STRINGS FOR STUDENT OVERVIEW DASHBOARD (19 LANGUAGES)
@@ -47,7 +47,8 @@ class _OverviewStrings {
       'lessons': 'Lessons',
       'free': 'Free',
       'communityTitle': 'Safi Study Community & Signal Hub',
-      'communitySub': 'Connect with 1,200+ students & faculty in encrypted channels',
+      'communitySub':
+          'Connect with 1,200+ students & faculty in encrypted channels',
       'openCommunity': 'Join Community',
       'noCoursesFound': 'No courses found in this category.',
       'clearFilter': 'Clear Filter',
@@ -84,7 +85,8 @@ class _OverviewStrings {
       'lessons': 'درس',
       'free': 'رایگان',
       'communityTitle': 'جامعه تحصیلی صافی و کانال‌های سیگنال',
-      'communitySub': 'ارتباط مستقیم با بیش از ۱,۲۰۰ دانشجو و استاد در گروه‌های اختصاصی',
+      'communitySub':
+          'ارتباط مستقیم با بیش از ۱,۲۰۰ دانشجو و استاد در گروه‌های اختصاصی',
       'openCommunity': 'ورود به جامعه',
       'noCoursesFound': 'هیچ دوره‌ای در این دسته‌بندی یافت نشد.',
       'clearFilter': 'پاک کردن فیلتر',
@@ -121,7 +123,8 @@ class _OverviewStrings {
       'lessons': 'درسونه',
       'free': 'وړیا',
       'communityTitle': 'د صافي د زده‌کړې ټولنه او سیګنال ګروپونه',
-      'communitySub': 'له محصلینو او استادانو سره په خوندي چینلونو کې اړیکه ونیسئ',
+      'communitySub':
+          'له محصلینو او استادانو سره په خوندي چینلونو کې اړیکه ونیسئ',
       'openCommunity': 'ټولنې ته ورتګ',
       'noCoursesFound': 'په دې برخه کې کوم کورس ونه موندل شو.',
       'clearFilter': 'فلټر پاکول',
@@ -158,7 +161,8 @@ class _OverviewStrings {
       'lessons': 'уроков',
       'free': 'Бесплатно',
       'communityTitle': 'Сообщество Safi и каналы Signal',
-      'communitySub': 'Общайтесь с преподавателями и сокурсниками в закрытых группах',
+      'communitySub':
+          'Общайтесь с преподавателями и сокурсниками в закрытых группах',
       'openCommunity': 'В сообщество',
       'noCoursesFound': 'В этой категории курсов не найдено.',
       'clearFilter': 'Сбросить фильтр',
@@ -195,7 +199,8 @@ class _OverviewStrings {
       'lessons': 'Ders',
       'free': 'Ücretsiz',
       'communityTitle': 'Safi Öğrenci Topluluğu ve Signal',
-      'communitySub': 'Eğitmenler ve öğrencilerle şifreli Signal gruplarında buluşun',
+      'communitySub':
+          'Eğitmenler ve öğrencilerle şifreli Signal gruplarında buluşun',
       'openCommunity': 'Topluluğa Katıl',
       'noCoursesFound': 'Bu kategoride kurs bulunamadı.',
       'clearFilter': 'Filtreyi Temizle',
@@ -676,7 +681,8 @@ class _OverviewStrings {
       'lessons': 'dars',
       'free': 'Bepul',
       'communityTitle': 'Safi Talabalar Jamiyati va Signal',
-      'communitySub': '1,200 dan ortiq talabalar va ustozlar bilan muloqot qiling',
+      'communitySub':
+          '1,200 dan ortiq talabalar va ustozlar bilan muloqot qiling',
       'openCommunity': 'Jamiyatga qo‘shilish',
       'noCoursesFound': 'Ushbu toifada kurslar topilmadi.',
       'clearFilter': 'Filtrni tozalash',
@@ -756,31 +762,11 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
       'key': 'allCourses',
       'icon': Icons.auto_awesome_rounded,
     },
-    {
-      'id': 'Trading',
-      'key': 'trading',
-      'icon': Icons.trending_up_rounded,
-    },
-    {
-      'id': 'Coding',
-      'key': 'tech',
-      'icon': Icons.terminal_rounded,
-    },
-    {
-      'id': 'Design',
-      'key': 'design',
-      'icon': Icons.palette_rounded,
-    },
-    {
-      'id': 'E-Commerce',
-      'key': 'ecommerce',
-      'icon': Icons.storefront_rounded,
-    },
-    {
-      'id': 'Languages',
-      'key': 'languages',
-      'icon': Icons.translate_rounded,
-    },
+    {'id': 'Trading', 'key': 'trading', 'icon': Icons.trending_up_rounded},
+    {'id': 'Coding', 'key': 'tech', 'icon': Icons.terminal_rounded},
+    {'id': 'Design', 'key': 'design', 'icon': Icons.palette_rounded},
+    {'id': 'E-Commerce', 'key': 'ecommerce', 'icon': Icons.storefront_rounded},
+    {'id': 'Languages', 'key': 'languages', 'icon': Icons.translate_rounded},
     {
       'id': 'Masterclass',
       'key': 'masterclass',
@@ -849,7 +835,8 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
         final profile = await supabase
             .from('profiles')
             .select(
-                'first_name, last_name, avatar_url, email, total_score, wallet_balance')
+              'first_name, last_name, avatar_url, email, total_score, wallet_balance',
+            )
             .eq('id', userId)
             .maybeSingle();
 
@@ -890,7 +877,8 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
         final latestEnrollment = await supabase
             .from('enrollments')
             .select(
-                'course_id, progress_percentage, courses(id, title, thumbnail_url, instructor_name, category)')
+              'course_id, progress_percentage, courses(id, title, thumbnail_url, instructor_name, category)',
+            )
             .eq('student_id', userId)
             .order('enrolled_at', ascending: false)
             .limit(1)
@@ -932,17 +920,23 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                 : teacherObj;
             final teacherName = teacherData != null
                 ? '${teacherData['first_name'] ?? ''} ${teacherData['last_name'] ?? ''}'
-                    .trim()
+                      .trim()
                 : '';
 
             parsedClasses.add({
               'id': group['id'],
-              'title': group['class_name'] ?? 'Live Campus Lecture',
+              'title': LanguageService.sanitizeEnglish(
+                group['class_name']?.toString() ?? '',
+                fallback: 'Live Campus Lecture',
+              ),
               'time':
-                  '${group['class_days'] ?? ''} • ${group['class_time'] ?? ''}',
+                  '${LanguageService.normalizeWeekdays(group['class_days']?.toString() ?? '')} • ${group['class_time'] ?? ''}',
               'meeting_link': group['meeting_link'] ?? '',
               'is_active': group['is_active'] ?? false,
-              'teacher_name': teacherName,
+              'teacher_name': LanguageService.sanitizeEnglish(
+                teacherName,
+                fallback: 'Faculty',
+              ),
               'rawData': group,
             });
           }
@@ -954,7 +948,8 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
       final coursesRes = await supabase
           .from('courses')
           .select(
-              'id, title, category, price, thumbnail_url, instructor_name, is_published, created_at')
+            'id, title, category, price, thumbnail_url, instructor_name, is_published, created_at',
+          )
           .order('created_at', ascending: false)
           .limit(30);
 
@@ -970,7 +965,10 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
 
       List<Map<String, dynamic>> loadedMentors = (mentorsRes as List)
           .map((m) => Map<String, dynamic>.from(m as Map))
-          .where((m) => (m['role'] ?? '').toString().toLowerCase().trim() == 'teacher')
+          .where(
+            (m) =>
+                (m['role'] ?? '').toString().toLowerCase().trim() == 'teacher',
+          )
           .toList();
 
       if (loadedMentors.isEmpty) {
@@ -1043,15 +1041,16 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
     return _allCourses.where((c) {
       final title = (c['title'] ?? '').toString().toLowerCase();
       final cat = (c['category'] ?? '').toString().toLowerCase();
-      final instructor =
-          (c['instructor_name'] ?? '').toString().toLowerCase();
+      final instructor = (c['instructor_name'] ?? '').toString().toLowerCase();
 
-      final matchesQuery = query.isEmpty ||
+      final matchesQuery =
+          query.isEmpty ||
           title.contains(query) ||
           cat.contains(query) ||
           instructor.contains(query);
 
-      final matchesCategory = _selectedCategory == 'All Course' ||
+      final matchesCategory =
+          _selectedCategory == 'All Course' ||
           cat.contains(_selectedCategory.toLowerCase()) ||
           title.contains(_selectedCategory.toLowerCase());
 
@@ -1080,10 +1079,12 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
         final filteredCourses = _getFilteredCourses();
 
         // Check if there are active live sessions
-        final activeLiveList =
-            _liveClasses.where((c) => c['is_active'] == true).toList();
-        final heroLive =
-            activeLiveList.isNotEmpty ? activeLiveList.first : null;
+        final activeLiveList = _liveClasses
+            .where((c) => c['is_active'] == true)
+            .toList();
+        final heroLive = activeLiveList.isNotEmpty
+            ? activeLiveList.first
+            : null;
         final screenWidth = MediaQuery.of(context).size.width;
         final isTablet = screenWidth >= 800;
 
@@ -1140,25 +1141,36 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                             children: [
                                               if (heroLive != null) ...[
                                                 Padding(
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      horizontal: 16),
+                                                  padding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 16,
+                                                      ),
                                                   child: _buildLiveBeaconCard(
-                                                      heroLive, lang, isRtl),
+                                                    heroLive,
+                                                    lang,
+                                                    isRtl,
+                                                  ),
                                                 ),
                                                 const SizedBox(height: 18),
                                               ],
                                               if (_activeCourse != null &&
                                                   _searchQuery.isEmpty) ...[
                                                 _buildContinueLearningCard(
-                                                    lang, isRtl),
+                                                  lang,
+                                                  isRtl,
+                                                ),
                                                 const SizedBox(height: 22),
                                               ],
                                               _buildSectionHeader(
                                                 title: _OverviewStrings.get(
-                                                    lang, 'featuredCourses'),
-                                                actionText: _OverviewStrings.get(
-                                                    lang, 'seeAll'),
+                                                  lang,
+                                                  'featuredCourses',
+                                                ),
+                                                actionText:
+                                                    _OverviewStrings.get(
+                                                      lang,
+                                                      'seeAll',
+                                                    ),
                                                 onAction: () {
                                                   Navigator.push(
                                                     context,
@@ -1171,13 +1183,21 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                               ),
                                               const SizedBox(height: 10),
                                               _buildFeaturedCarousel(
-                                                  filteredCourses, lang, isRtl),
+                                                filteredCourses,
+                                                lang,
+                                                isRtl,
+                                              ),
                                               const SizedBox(height: 26),
                                               _buildSectionHeader(
                                                 title: _OverviewStrings.get(
-                                                    lang, 'recommendedCourses'),
-                                                actionText: _OverviewStrings.get(
-                                                    lang, 'seeAll'),
+                                                  lang,
+                                                  'recommendedCourses',
+                                                ),
+                                                actionText:
+                                                    _OverviewStrings.get(
+                                                      lang,
+                                                      'seeAll',
+                                                    ),
                                                 onAction: () {
                                                   Navigator.push(
                                                     context,
@@ -1190,7 +1210,10 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                               ),
                                               const SizedBox(height: 12),
                                               _buildRecommendedList(
-                                                  filteredCourses, lang, isRtl),
+                                                filteredCourses,
+                                                lang,
+                                                isRtl,
+                                              ),
                                             ],
                                           ),
                                         ),
@@ -1203,27 +1226,38 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                                 CrossAxisAlignment.start,
                                             children: [
                                               Padding(
-                                                padding: const EdgeInsets
-                                                    .symmetric(
-                                                    horizontal: 16),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 16,
+                                                    ),
                                                 child:
                                                     _buildPerformanceMetricsGrid(
-                                                        lang, isRtl),
+                                                      lang,
+                                                      isRtl,
+                                                    ),
                                               ),
                                               const SizedBox(height: 24),
                                               Padding(
-                                                padding: const EdgeInsets
-                                                    .symmetric(
-                                                    horizontal: 16),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 16,
+                                                    ),
                                                 child: _buildCommunityHubBanner(
-                                                    lang, isRtl),
+                                                  lang,
+                                                  isRtl,
+                                                ),
                                               ),
                                               const SizedBox(height: 26),
                                               _buildSectionHeader(
                                                 title: _OverviewStrings.get(
-                                                    lang, 'topMentors'),
-                                                actionText: _OverviewStrings.get(
-                                                    lang, 'seeAll'),
+                                                  lang,
+                                                  'topMentors',
+                                                ),
+                                                actionText:
+                                                    _OverviewStrings.get(
+                                                      lang,
+                                                      'seeAll',
+                                                    ),
                                                 onAction: () {
                                                   Navigator.push(
                                                     context,
@@ -1236,7 +1270,9 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                               ),
                                               const SizedBox(height: 10),
                                               _buildTopMentorsStoryRow(
-                                                  lang, isRtl),
+                                                lang,
+                                                isRtl,
+                                              ),
                                             ],
                                           ),
                                         ),
@@ -1251,10 +1287,14 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                         // ==========================================
                                         if (heroLive != null) ...[
                                           Padding(
-                                            padding: const EdgeInsets
-                                                .symmetric(horizontal: 16),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                            ),
                                             child: _buildLiveBeaconCard(
-                                                heroLive, lang, isRtl),
+                                              heroLive,
+                                              lang,
+                                              isRtl,
+                                            ),
                                           ),
                                           const SizedBox(height: 18),
                                         ],
@@ -1265,7 +1305,9 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                         if (_activeCourse != null &&
                                             _searchQuery.isEmpty) ...[
                                           _buildContinueLearningCard(
-                                              lang, isRtl),
+                                            lang,
+                                            isRtl,
+                                          ),
                                           const SizedBox(height: 22),
                                         ],
 
@@ -1274,9 +1316,13 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                         // ==========================================
                                         _buildSectionHeader(
                                           title: _OverviewStrings.get(
-                                              lang, 'featuredCourses'),
+                                            lang,
+                                            'featuredCourses',
+                                          ),
                                           actionText: _OverviewStrings.get(
-                                              lang, 'seeAll'),
+                                            lang,
+                                            'seeAll',
+                                          ),
                                           onAction: () {
                                             Navigator.push(
                                               context,
@@ -1289,7 +1335,10 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                         ),
                                         const SizedBox(height: 10),
                                         _buildFeaturedCarousel(
-                                            filteredCourses, lang, isRtl),
+                                          filteredCourses,
+                                          lang,
+                                          isRtl,
+                                        ),
 
                                         const SizedBox(height: 26),
 
@@ -1298,9 +1347,13 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                         // ==========================================
                                         _buildSectionHeader(
                                           title: _OverviewStrings.get(
-                                              lang, 'topMentors'),
+                                            lang,
+                                            'topMentors',
+                                          ),
                                           actionText: _OverviewStrings.get(
-                                              lang, 'seeAll'),
+                                            lang,
+                                            'seeAll',
+                                          ),
                                           onAction: () {
                                             Navigator.push(
                                               context,
@@ -1321,9 +1374,12 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                         // ==========================================
                                         Padding(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 16),
+                                            horizontal: 16,
+                                          ),
                                           child: _buildCommunityHubBanner(
-                                              lang, isRtl),
+                                            lang,
+                                            isRtl,
+                                          ),
                                         ),
 
                                         const SizedBox(height: 26),
@@ -1333,10 +1389,12 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                         // ==========================================
                                         Padding(
                                           padding: const EdgeInsets.symmetric(
-                                              horizontal: 16),
-                                          child:
-                                              _buildPerformanceMetricsGrid(
-                                                  lang, isRtl),
+                                            horizontal: 16,
+                                          ),
+                                          child: _buildPerformanceMetricsGrid(
+                                            lang,
+                                            isRtl,
+                                          ),
                                         ),
 
                                         const SizedBox(height: 26),
@@ -1346,9 +1404,13 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                         // ==========================================
                                         _buildSectionHeader(
                                           title: _OverviewStrings.get(
-                                              lang, 'recommendedCourses'),
+                                            lang,
+                                            'recommendedCourses',
+                                          ),
                                           actionText: _OverviewStrings.get(
-                                              lang, 'seeAll'),
+                                            lang,
+                                            'seeAll',
+                                          ),
                                           onAction: () {
                                             Navigator.push(
                                               context,
@@ -1361,13 +1423,18 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                         ),
                                         const SizedBox(height: 12),
                                         _buildRecommendedList(
-                                            filteredCourses, lang, isRtl),
+                                          filteredCourses,
+                                          lang,
+                                          isRtl,
+                                        ),
                                       ],
                                     ),
                             ),
                           ),
 
-                          const SizedBox(height: 110), // Bottom padding for dock
+                          const SizedBox(
+                            height: 110,
+                          ), // Bottom padding for dock
                         ],
                       ),
                     ),
@@ -1391,11 +1458,7 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            Color(0xFF4834D4),
-            Color(0xFF6C5CE7),
-            Color(0xFF8B5CF6),
-          ],
+          colors: [Color(0xFF4834D4), Color(0xFF6C5CE7), Color(0xFF8B5CF6)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -1419,254 +1482,265 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
               child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Top Bar: User Profile, Greeting, Streak & Notifications
-              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // User Avatar with VIP Border
-                  GestureDetector(
-                    onTap: () {
-                      final userId = supabase.auth.currentUser?.id;
-                      if (userId != null) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => UserProfileScreen(userId: userId),
-                          ),
-                        );
-                      }
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.all(2.5),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.white,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.15),
-                            blurRadius: 10,
-                          ),
-                        ],
-                      ),
-                      child: CircleAvatar(
-                        radius: 22,
-                        backgroundColor: const Color(0xFF5B4BC4),
-                        backgroundImage:
-                            avatar.isNotEmpty ? NetworkImage(avatar) : null,
-                        child: avatar.isEmpty
-                            ? Text(
-                                firstName.isNotEmpty
-                                    ? firstName[0].toUpperCase()
-                                    : 'S',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              )
-                            : null,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-
-                  // Greeting & Student Name
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '$greeting $firstName',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.3,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _OverviewStrings.get(lang, 'letsLearn'),
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.8),
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Streak Flame Pill
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.35),
-                        width: 1,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          '🔥',
-                          style: TextStyle(fontSize: 13),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '$streak',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-
-                  // Notification Bell with Badge
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const ActivityNotificationsScreen(),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.35),
-                          width: 1,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.notifications_outlined,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-
-              // Floating Luxury Search Pill
-              Container(
-                height: 50,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(25),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.1),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 16),
-                    const Icon(
-                      Icons.search_rounded,
-                      color: Color(0xFF6C5CE7),
-                      size: 22,
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: TextField(
-                        controller: _searchController,
-                        onChanged: (val) {
-                          setState(() => _searchQuery = val.trim());
+                  // Top Bar: User Profile, Greeting, Streak & Notifications
+                  Row(
+                    children: [
+                      // User Avatar with VIP Border
+                      GestureDetector(
+                        onTap: () {
+                          final userId = supabase.auth.currentUser?.id;
+                          if (userId != null) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    StudentProfileScreen(userId: userId),
+                              ),
+                            );
+                          }
                         },
-                        style: const TextStyle(
-                          color: textDark,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: _OverviewStrings.get(lang, 'searchHint'),
-                          hintStyle: const TextStyle(
-                            color: textMuted,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
+                        child: Container(
+                          padding: const EdgeInsets.all(2.5),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.15),
+                                blurRadius: 10,
+                              ),
+                            ],
                           ),
-                          border: InputBorder.none,
-                          isDense: true,
-                          contentPadding: EdgeInsets.zero,
+                          child: CircleAvatar(
+                            radius: 22,
+                            backgroundColor: const Color(0xFF5B4BC4),
+                            backgroundImage: avatar.isNotEmpty
+                                ? NetworkImage(avatar)
+                                : null,
+                            child: avatar.isEmpty
+                                ? Text(
+                                    firstName.isNotEmpty
+                                        ? firstName[0].toUpperCase()
+                                        : 'S',
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                    ),
+                                  )
+                                : null,
+                          ),
                         ),
                       ),
-                    ),
-                    if (_searchQuery.isNotEmpty)
-                      IconButton(
-                        icon: const Icon(Icons.close_rounded,
-                            color: textMuted, size: 18),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() => _searchQuery = '');
-                        },
+                      const SizedBox(width: 12),
+
+                      // Greeting & Student Name
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '$greeting $firstName',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 17,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: -0.3,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _OverviewStrings.get(lang, 'letsLearn'),
+                              style: TextStyle(
+                                color: Colors.white.withValues(alpha: 0.8),
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    // Quick Filter Tune Icon
-                    Padding(
-                      padding: const EdgeInsets.only(right: 6, left: 6),
-                      child: InkWell(
+
+                      // Streak Flame Pill
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.35),
+                            width: 1,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('🔥', style: TextStyle(fontSize: 13)),
+                            const SizedBox(width: 4),
+                            Text(
+                              '$streak',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+
+                      // Notification Bell with Badge
+                      GestureDetector(
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const StudentCoursesScreen(),
+                              builder: (_) =>
+                                  const StudentAnnouncementsScreen(),
                             ),
                           );
                         },
-                        borderRadius: BorderRadius.circular(18),
                         child: Container(
-                          width: 38,
-                          height: 38,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF6C5CE7),
-                            shape: BoxShape.circle,
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.18),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.35),
+                              width: 1,
+                            ),
                           ),
                           child: const Icon(
-                            Icons.tune_rounded,
+                            Icons.notifications_outlined,
                             color: Colors.white,
-                            size: 18,
+                            size: 20,
                           ),
                         ),
                       ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+
+                  // Floating Luxury Search Pill
+                  Container(
+                    height: 50,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(25),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.1),
+                          blurRadius: 18,
+                          offset: const Offset(0, 6),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                    child: Row(
+                      children: [
+                        const SizedBox(width: 16),
+                        const Icon(
+                          Icons.search_rounded,
+                          color: Color(0xFF6C5CE7),
+                          size: 22,
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TextField(
+                            controller: _searchController,
+                            onChanged: (val) {
+                              setState(() => _searchQuery = val.trim());
+                            },
+                            style: const TextStyle(
+                              color: textDark,
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: _OverviewStrings.get(
+                                lang,
+                                'searchHint',
+                              ),
+                              hintStyle: const TextStyle(
+                                color: textMuted,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              border: InputBorder.none,
+                              isDense: true,
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                          ),
+                        ),
+                        if (_searchQuery.isNotEmpty)
+                          IconButton(
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              color: textMuted,
+                              size: 18,
+                            ),
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _searchQuery = '');
+                            },
+                          ),
+                        // Quick Filter Tune Icon
+                        Padding(
+                          padding: const EdgeInsets.only(right: 6, left: 6),
+                          child: InkWell(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => const StudentCoursesScreen(),
+                                ),
+                              );
+                            },
+                            borderRadius: BorderRadius.circular(18),
+                            child: Container(
+                              width: 38,
+                              height: 38,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF6C5CE7),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.tune_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
-    ),
-  ),
-);
-}
+    );
+  }
 
   // ============================================================================
   // 🔴 2. ACTIVE LIVE BROADCAST BEACON CARD
   // ============================================================================
 
   Widget _buildLiveBeaconCard(
-      Map<String, dynamic> heroLive, String lang, bool isRtl) {
+    Map<String, dynamic> heroLive,
+    String lang,
+    bool isRtl,
+  ) {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -1697,15 +1771,18 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                 animation: _pulseController,
                 builder: (context, _) {
                   return Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: crimsonLive,
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
                           color: crimsonLive.withValues(
-                              alpha: 0.4 + (_pulseController.value * 0.4)),
+                            alpha: 0.4 + (_pulseController.value * 0.4),
+                          ),
                           blurRadius: 10 + (_pulseController.value * 6),
                           spreadRadius: _pulseController.value * 2,
                         ),
@@ -1789,7 +1866,9 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                   label: Text(
                     _OverviewStrings.get(lang, 'joinLive'),
                     style: const TextStyle(
-                        fontSize: 11.5, fontWeight: FontWeight.bold),
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
@@ -1801,8 +1880,10 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                     color: Colors.white.withValues(alpha: 0.35),
                     width: 1.2,
                   ),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 11,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -1818,7 +1899,9 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                 child: Text(
                   _OverviewStrings.get(lang, 'liveCampus'),
                   style: const TextStyle(
-                      fontSize: 11.5, fontWeight: FontWeight.bold),
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -1838,85 +1921,89 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
         constraints: const BoxConstraints(maxWidth: 1200),
         child: SizedBox(
           height: 42,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: _categoryItems.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          final item = _categoryItems[index];
-          final catId = item['id'] as String;
-          final isSelected = _selectedCategory == catId;
-          final label = _OverviewStrings.get(lang, item['key'] as String);
-          final icon = item['icon'] as IconData;
+          child: ListView.separated(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            itemCount: _categoryItems.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final item = _categoryItems[index];
+              final catId = item['id'] as String;
+              final isSelected = _selectedCategory == catId;
+              final label = _OverviewStrings.get(lang, item['key'] as String);
+              final icon = item['icon'] as IconData;
 
-          return GestureDetector(
-            onTap: () {
-              HapticFeedback.lightImpact();
-              setState(() => _selectedCategory = catId);
-            },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-              decoration: BoxDecoration(
-                gradient: isSelected
-                    ? const LinearGradient(
-                        colors: [Color(0xFF8B5CF6), brandPrimary],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      )
-                    : null,
-                color: isSelected ? null : cardSurface,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: isSelected ? brandPrimary : cardBorder,
-                  width: 1.2,
-                ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: brandPrimary.withValues(alpha: 0.3),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ]
-                    : [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.02),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    icon,
-                    size: 15,
-                    color: isSelected ? Colors.white : brandPrimary,
+              return GestureDetector(
+                onTap: () {
+                  HapticFeedback.lightImpact();
+                  setState(() => _selectedCategory = catId);
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 15,
+                    vertical: 8,
                   ),
-                  const SizedBox(width: 6),
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: isSelected ? Colors.white : textDark,
-                      fontSize: 12,
-                      fontWeight:
-                          isSelected ? FontWeight.w900 : FontWeight.w600,
+                  decoration: BoxDecoration(
+                    gradient: isSelected
+                        ? const LinearGradient(
+                            colors: [Color(0xFF8B5CF6), brandPrimary],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          )
+                        : null,
+                    color: isSelected ? null : cardSurface,
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(
+                      color: isSelected ? brandPrimary : cardBorder,
+                      width: 1.2,
                     ),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: brandPrimary.withValues(alpha: 0.3),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ]
+                        : [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.02),
+                              blurRadius: 4,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
                   ),
-                ],
-              ),
-            ),
-          );
-        },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 15,
+                        color: isSelected ? Colors.white : brandPrimary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: isSelected ? Colors.white : textDark,
+                          fontSize: 12,
+                          fontWeight: isSelected
+                              ? FontWeight.w900
+                              : FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
       ),
-    ),
-  ),
-);
-}
+    );
+  }
 
   // ============================================================================
   // 🚀 4. CONTINUE LEARNING (ACTIVE COURSE PROGRESS CARD)
@@ -1956,7 +2043,8 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => StudentCourseDetailScreen(courseId: courseId),
+                    builder: (_) =>
+                        StudentCourseDetailScreen(courseId: courseId),
                   ),
                 );
               }
@@ -1995,7 +2083,9 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
                               decoration: BoxDecoration(
                                 color: brandPrimary.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
@@ -2041,7 +2131,9 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                       // Progress Percentage Pill
                       Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 6),
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: emeraldActive.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(12),
@@ -2072,7 +2164,8 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                         value: (progress / 100.0).clamp(0.0, 1.0),
                         backgroundColor: cardBorder,
                         valueColor: const AlwaysStoppedAnimation<Color>(
-                            Color(0xFF6C5CE7)),
+                          Color(0xFF6C5CE7),
+                        ),
                       ),
                     ),
                   ),
@@ -2090,7 +2183,10 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
   // ============================================================================
 
   Widget _buildFeaturedCarousel(
-      List<Map<String, dynamic>> courses, String lang, bool isRtl) {
+    List<Map<String, dynamic>> courses,
+    String lang,
+    bool isRtl,
+  ) {
     if (courses.isEmpty) {
       return Container(
         height: 160,
@@ -2109,7 +2205,10 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
             Text(
               _OverviewStrings.get(lang, 'noCoursesFound'),
               style: const TextStyle(
-                  color: textMuted, fontWeight: FontWeight.bold, fontSize: 12),
+                color: textMuted,
+                fontWeight: FontWeight.bold,
+                fontSize: 12,
+              ),
             ),
           ],
         ),
@@ -2205,7 +2304,8 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                             ? Image.network(
                                 thumbnailUrl,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => _buildPlaceholderBox(),
+                                errorBuilder: (_, _, _) =>
+                                    _buildPlaceholderBox(),
                               )
                             : _buildPlaceholderBox(),
                       ),
@@ -2214,7 +2314,9 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                         left: 8,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.black.withValues(alpha: 0.65),
                             borderRadius: BorderRadius.circular(8),
@@ -2234,7 +2336,9 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                         right: 8,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 7, vertical: 3),
+                            horizontal: 7,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(8),
@@ -2242,8 +2346,11 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.star_rounded,
-                                  color: Color(0xFFFFB800), size: 13),
+                              Icon(
+                                Icons.star_rounded,
+                                color: Color(0xFFFFB800),
+                                size: 13,
+                              ),
                               SizedBox(width: 3),
                               Text(
                                 '4.9',
@@ -2278,8 +2385,11 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                 // Instructor & Lessons
                 Row(
                   children: [
-                    const Icon(Icons.person_outline_rounded,
-                        color: textMuted, size: 13),
+                    const Icon(
+                      Icons.person_outline_rounded,
+                      color: textMuted,
+                      size: 13,
+                    ),
                     const SizedBox(width: 4),
                     Expanded(
                       child: Text(
@@ -2368,7 +2478,7 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => UserProfileScreen(userId: mentorId),
+                    builder: (_) => StudentProfileScreen(userId: mentorId),
                   ),
                 );
               }
@@ -2409,7 +2519,9 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                 : null,
                             child: avatar == null || avatar.isEmpty
                                 ? Text(
-                                    name.isNotEmpty ? name[0].toUpperCase() : 'T',
+                                    name.isNotEmpty
+                                        ? name[0].toUpperCase()
+                                        : 'T',
                                     style: const TextStyle(
                                       color: brandPrimary,
                                       fontWeight: FontWeight.w900,
@@ -2430,10 +2542,13 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                               color: index == 0
                                   ? amberGold
                                   : (index == 1
-                                      ? const Color(0xFF94A3B8)
-                                      : const Color(0xFFCD7F32)),
+                                        ? const Color(0xFF94A3B8)
+                                        : const Color(0xFFCD7F32)),
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 1.5),
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.5,
+                              ),
                             ),
                             child: Text(
                               index == 0 ? '👑' : '#${index + 1}',
@@ -2463,8 +2578,10 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                   ),
                   const SizedBox(height: 3),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: amberGold.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(8),
@@ -2510,11 +2627,7 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [
-            Color(0xFF2563EB),
-            Color(0xFF1D4ED8),
-            Color(0xFF6C5CE7),
-          ],
+          colors: [Color(0xFF2563EB), Color(0xFF1D4ED8), Color(0xFF6C5CE7)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -2588,10 +2701,7 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
             },
             child: Text(
               _OverviewStrings.get(lang, 'openCommunity'),
-              style: const TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w900,
-              ),
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
             ),
           ),
         ],
@@ -2710,11 +2820,15 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
   // ============================================================================
 
   Widget _buildRecommendedList(
-      List<Map<String, dynamic>> courses, String lang, bool isRtl) {
+    List<Map<String, dynamic>> courses,
+    String lang,
+    bool isRtl,
+  ) {
     if (courses.isEmpty) return const SizedBox.shrink();
 
-    final displayList =
-        courses.length > 2 ? courses.sublist(1).take(5).toList() : courses;
+    final displayList = courses.length > 2
+        ? courses.sublist(1).take(5).toList()
+        : courses;
 
     return ListView.separated(
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -2774,7 +2888,8 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                             ? Image.network(
                                 thumb,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => _buildPlaceholderBox(),
+                                errorBuilder: (_, _, _) =>
+                                    _buildPlaceholderBox(),
                               )
                             : _buildPlaceholderBox(),
                       ),
@@ -2788,7 +2903,9 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                         children: [
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 7, vertical: 3),
+                              horizontal: 7,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: brandPrimary.withValues(alpha: 0.08),
                               borderRadius: BorderRadius.circular(6),
@@ -2836,8 +2953,11 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
                                 ),
                               ),
                               const Spacer(),
-                              const Icon(Icons.star_rounded,
-                                  color: Color(0xFFFFB800), size: 14),
+                              const Icon(
+                                Icons.star_rounded,
+                                color: Color(0xFFFFB800),
+                                size: 14,
+                              ),
                               const SizedBox(width: 3),
                               const Text(
                                 '4.9',
@@ -2915,11 +3035,7 @@ class _StudentOverviewScreenState extends State<StudentOverviewScreen>
         ),
       ),
       child: const Center(
-        child: Icon(
-          Icons.school_rounded,
-          color: Colors.white,
-          size: 28,
-        ),
+        child: Icon(Icons.school_rounded, color: Colors.white, size: 28),
       ),
     );
   }

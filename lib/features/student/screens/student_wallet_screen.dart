@@ -39,14 +39,14 @@ class _WalletStrings {
       'depositModalTitle': 'Automated Deposit Gateways',
       'withdrawModalTitle': 'Instant Withdrawal Gateways',
       'gatewayStage': 'STAGE 3 • ACTIVE API INTEGRATION',
-      'gatewayDesc': 'Our automated financial ingestion and payout protocols are currently undergoing security audits and smart-contract verification to ensure 100% zero-risk operations.',
+      'gatewayDesc': 'Our automated financial ingestion and payout protocols are currently undergoing security audits and smart-contract verification to ensure 100% zero-risk operations. Billing inquiries: billing@safiacademy.org.',
       'cryptoTitle': 'USDT & Crypto (TRC-20 / ERC-20 / BSC)',
       'cryptoDesc': 'Instant automated wallet credit • 0% Academy network fee • Direct blockchain confirmation',
       'cryptoStatus': '92% Integrated (Smart Contract Audit)',
       'cardTitle': 'Visa / Mastercard / Stripe & Apple Pay',
       'cardDesc': 'Global 3D Secure credit/debit card gateway • Multi-currency support',
       'cardStatus': '80% Integrated (Banking Compliance)',
-      'localTitle': 'Local Exchange & Bank Wire (حواله و صرافی)',
+      'localTitle': 'Local Exchange & Bank Wire',
       'localDesc': 'Direct integration for Afghanistan (Sarafi), Iran (Shetab), UAE, Turkey & EU SEPA',
       'localStatus': '88% Integrated (Partner Verification)',
       'securityBadge': '256-Bit Financial Encryption • Multi-Sig Cold Vaults • Instant Webhooks',
@@ -858,29 +858,35 @@ class _StudentWalletScreenState extends State<StudentWalletScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: iconColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: iconColor.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(icon, color: iconColor, size: 20),
                     ),
-                    child: Icon(icon, color: iconColor, size: 20),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w900,
-                      color: textDark,
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w900,
+                          color: textDark,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -911,16 +917,20 @@ class _StudentWalletScreenState extends State<StudentWalletScreen> {
           ),
           const SizedBox(height: 12),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                status,
-                style: TextStyle(
-                  fontSize: 9.5,
-                  fontWeight: FontWeight.w800,
-                  color: iconColor,
+              Expanded(
+                child: Text(
+                  status,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    color: iconColor,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 "${(progress * 100).toInt()}%",
                 style: const TextStyle(

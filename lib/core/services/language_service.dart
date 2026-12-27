@@ -27,7 +27,7 @@ class LanguageService {
 
   static const String _prefKey = 'user_selected_language';
 
-  // لیست کامل ۱۹ زبان وب‌سایت با نام‌های بومی، کدهای کشوری پرچم و وضعیت راست‌چین
+  // English-only single-language mode
   static const List<AppLanguage> supportedLanguages = [
     AppLanguage(
       code: 'en',
@@ -37,221 +37,123 @@ class LanguageService {
       countryCode: 'GB',
       isRtl: false,
     ),
-    AppLanguage(
-      code: 'fa',
-      name: 'فارسی / دری',
-      englishName: 'Persian (Dari)',
-      flag: '🇦🇫',
-      countryCode: 'AF',
-      isRtl: true,
-    ),
-    AppLanguage(
-      code: 'ps',
-      name: 'پښتو',
-      englishName: 'Pashto',
-      flag: '🇦🇫',
-      countryCode: 'AF',
-      isRtl: true,
-    ),
-    AppLanguage(
-      code: 'ru',
-      name: 'Русский',
-      englishName: 'Russian',
-      flag: '🇷🇺',
-      countryCode: 'RU',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'tr',
-      name: 'Türkçe',
-      englishName: 'Turkish',
-      flag: '🇹🇷',
-      countryCode: 'TR',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'de',
-      name: 'Deutsch',
-      englishName: 'German',
-      flag: '🇩🇪',
-      countryCode: 'DE',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'fr',
-      name: 'Français',
-      englishName: 'French',
-      flag: '🇫🇷',
-      countryCode: 'FR',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'ar',
-      name: 'العربية',
-      englishName: 'Arabic',
-      flag: '🇸🇦',
-      countryCode: 'SA',
-      isRtl: true,
-    ),
-    AppLanguage(
-      code: 'ur',
-      name: 'اردو',
-      englishName: 'Urdu',
-      flag: '🇵🇰',
-      countryCode: 'PK',
-      isRtl: true,
-    ),
-    AppLanguage(
-      code: 'es',
-      name: 'Español',
-      englishName: 'Spanish',
-      flag: '🇪🇸',
-      countryCode: 'ES',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'zh',
-      name: '简体中文',
-      englishName: 'Chinese (Simplified)',
-      flag: '🇨🇳',
-      countryCode: 'CN',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'hi',
-      name: 'हिन्दी',
-      englishName: 'Hindi',
-      flag: '🇮🇳',
-      countryCode: 'IN',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'it',
-      name: 'Italiano',
-      englishName: 'Italian',
-      flag: '🇮🇹',
-      countryCode: 'IT',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'pt',
-      name: 'Português',
-      englishName: 'Portuguese',
-      flag: '🇵🇹',
-      countryCode: 'PT',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'ja',
-      name: '日本語',
-      englishName: 'Japanese',
-      flag: '🇯🇵',
-      countryCode: 'JP',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'ko',
-      name: '한국어',
-      englishName: 'Korean',
-      flag: '🇰🇷',
-      countryCode: 'KR',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'nl',
-      name: 'Nederlands',
-      englishName: 'Dutch',
-      flag: '🇳🇱',
-      countryCode: 'NL',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'uz',
-      name: 'Oʻzbekcha',
-      englishName: 'Uzbek',
-      flag: '🇺🇿',
-      countryCode: 'UZ',
-      isRtl: false,
-    ),
-    AppLanguage(
-      code: 'id',
-      name: 'Bahasa Indonesia',
-      englishName: 'Indonesian',
-      flag: '🇮🇩',
-      countryCode: 'ID',
-      isRtl: false,
-    ),
   ];
 
   final ValueNotifier<Locale> localeNotifier = ValueNotifier<Locale>(const Locale('en'));
 
-  Locale get currentLocale => localeNotifier.value;
-  String get currentLanguageCode => localeNotifier.value.languageCode;
+  Locale get currentLocale => const Locale('en');
+  String get currentLanguageCode => 'en';
 
-  bool get isCurrentRtl {
-    return isRtl(currentLanguageCode);
-  }
+  bool get isCurrentRtl => false;
 
-  static bool isRtl(String code) {
-    return code == 'fa' || code == 'ps' || code == 'ur' || code == 'ar';
-  }
+  static bool isRtl(String code) => false;
 
-  AppLanguage get currentLanguage {
-    return supportedLanguages.firstWhere(
-      (lang) => lang.code == currentLanguageCode,
-      orElse: () => supportedLanguages.first,
-    );
-  }
+  AppLanguage get currentLanguage => supportedLanguages.first;
 
-  /// مقداردهی اولیه سرویس زبان از حافظه محلی کاربر
+  /// Initialize language service locked to English
   Future<void> init() async {
+    localeNotifier.value = const Locale('en');
     try {
       final prefs = await SharedPreferences.getInstance();
-      final savedCode = prefs.getString(_prefKey);
-      if (savedCode != null && supportedLanguages.any((l) => l.code == savedCode)) {
-        localeNotifier.value = Locale(savedCode);
-      }
+      await prefs.setString(_prefKey, 'en');
     } catch (e) {
       debugPrint('LanguageService init warning: $e');
     }
   }
 
-  /// تغییر زبان برنامه و ذخیره در SharedPreferences و همگام‌سازی با Supabase
+  /// Language switching is disabled; app is strictly English-only
   Future<void> changeLanguage(String code) async {
-    if (!supportedLanguages.any((lang) => lang.code == code)) return;
-
-    localeNotifier.value = Locale(code);
-
+    localeNotifier.value = const Locale('en');
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_prefKey, code);
-    } catch (e) {
-      debugPrint('Error saving language to prefs: $e');
-    }
-
-    // به‌روزرسانی زبان انتخابی در پروفایل کاربر در سوپابیس
+      await prefs.setString(_prefKey, 'en');
+    } catch (_) {}
     try {
       final currentUser = Supabase.instance.client.auth.currentUser;
       if (currentUser != null) {
         await Supabase.instance.client
             .from('profiles')
-            .update({'preferred_language': code})
+            .update({'preferred_language': 'en'})
             .eq('id', currentUser.id);
       }
-    } catch (e) {
-      debugPrint('Supabase profile language sync notice: $e');
+    } catch (_) {}
+  }
+
+  /// Extracts clean English text from bilingual DB strings (e.g. "صنف زنده (Live VIP)")
+  static String sanitizeEnglish(String raw, {String fallback = ''}) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return fallback;
+
+    final hasNonLatin = RegExp(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]').hasMatch(trimmed);
+    if (!hasNonLatin) return trimmed;
+
+    // Prefer parenthetical English subtitle if present, e.g. "Persian (Live VIP Trading Room)"
+    final parenMatches = RegExp(r'\(([A-Za-z0-9\s\-&/+.,:]+)\)').allMatches(trimmed);
+    for (final m in parenMatches) {
+      final candidate = m.group(1)?.trim() ?? '';
+      if (candidate.length >= 3) return candidate;
     }
+
+    // Otherwise strip Arabic/Persian script and extra punctuation
+    final cleaned = trimmed
+        .replaceAll(RegExp(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF،؛؟]+'), ' ')
+        .replaceAll(RegExp(r'\s*[()\[\]|•\-–—]+\s*$'), '')
+        .replaceAll(RegExp(r'^\s*[()\[\]|•\-–—]+\s*'), '')
+        .replaceAll(RegExp(r'\s{2,}'), ' ')
+        .trim();
+
+    return cleaned.isEmpty ? fallback : cleaned;
+  }
+
+  /// Normalizes bilingual/Persian weekday lists into clean English weekday names
+  static String normalizeWeekdays(String raw) {
+    if (raw.trim().isEmpty) return '';
+    const dayMap = <String, String>{
+      'شنبه': 'Saturday',
+      'یکشنبه': 'Sunday',
+      'یک‌شنبه': 'Sunday',
+      'دوشنبه': 'Monday',
+      'سه‌شنبه': 'Tuesday',
+      'سه شنبه': 'Tuesday',
+      'چهارشنبه': 'Wednesday',
+      'پنجشنبه': 'Thursday',
+      'پنج‌شنبه': 'Thursday',
+      'پنج شنبه': 'Thursday',
+      'جمعه': 'Friday',
+    };
+
+    var normalized = raw;
+    dayMap.forEach((fa, en) {
+      normalized = normalized.replaceAll(fa, en);
+    });
+    normalized = normalized
+        .replaceAll('،', ',')
+        .replaceAll(RegExp(r'[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF]+'), '')
+        .trim();
+
+    // Deduplicate days while preserving order
+    final parts = normalized
+        .split(RegExp(r'[,•|]+'))
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+    final seen = <String>{};
+    final unique = <String>[];
+    for (final p in parts) {
+      if (seen.add(p.toLowerCase())) {
+        unique.add(p);
+      }
+    }
+    return unique.join(', ');
   }
 }
 
-/// اکستنشن‌های کاربردی برای دسترسی سریع به کدهای ترجمه و RTL
+/// Convenience extension for localization and directionality
 extension LocalizedContext on BuildContext {
   AppLocalizations get l10n {
     return AppLocalizations.of(this) ??
         (throw StateError('AppLocalizations not found in context'));
   }
 
-  bool get isRtl {
-    return Directionality.of(this) == TextDirection.rtl;
-  }
+  bool get isRtl => false;
 }

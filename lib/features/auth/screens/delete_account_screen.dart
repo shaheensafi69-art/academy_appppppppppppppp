@@ -517,6 +517,12 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                             onPressed: _openWebPolicy,
                           ),
                         ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'Data Protection & Legal: contact@safiacademy.org • Support: support@safiacademy.org',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 11, color: Colors.black54, fontWeight: FontWeight.w600),
+                        ),
                         const SizedBox(height: 40),
                       ],
                     ),

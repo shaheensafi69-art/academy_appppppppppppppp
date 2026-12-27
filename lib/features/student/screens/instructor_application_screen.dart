@@ -7,7 +7,11 @@ import '../../../core/utils/app_media_picker.dart';
 
 /// 19-Language Dictionary for Instructor Application Screen
 class _InstructorAppStrings {
-  static String get(String key, String langCode, {Map<String, String>? params}) {
+  static String get(
+    String key,
+    String langCode, {
+    Map<String, String>? params,
+  }) {
     final Map<String, Map<String, String>> dict = {
       'en': {
         'pageTitle': 'Faculty Application',
@@ -18,15 +22,18 @@ class _InstructorAppStrings {
         'step4': 'Documents',
         'stepOf': 'Step {current} of {total}',
         'pointsEligibleTitle': 'Eligible Candidate ({points} XP)',
-        'pointsEligibleDesc': 'You have exceeded the 2,000 Academy Points requirement to apply as an instructor.',
+        'pointsEligibleDesc':
+            'You have exceeded the 2,000 Academy Points requirement to apply as an instructor.',
         'pointsLockedTitle': 'Academic Points Requirement: 2,000+ XP',
         'pointsLockedDesc':
             'To ensure academic excellence, Safi Academy requires prospective instructors to have earned at least 2,000 Academy Points. You currently have {current} / 2,000 XP ({pct}%).',
         'howToEarnTitle': 'How to Earn More Points',
         'howToEarn1': 'Complete course lessons & assignments (+50 XP each)',
-        'howToEarn2': 'Pass knowledge check quizzes with high scores (+100 XP each)',
+        'howToEarn2':
+            'Pass knowledge check quizzes with high scores (+100 XP each)',
         'howToEarn3': 'Earn verified course completion certificates (+500 XP)',
-        'howToEarn4': 'Actively contribute to student discussion forums (+30 XP)',
+        'howToEarn4':
+            'Actively contribute to student discussion forums (+30 XP)',
         'goToCourses': 'Explore Courses & Earn Points',
         'firstName': 'First Name',
         'lastName': 'Last Name',
@@ -40,22 +47,28 @@ class _InstructorAppStrings {
         'experience': 'Teaching & Professional Experience',
         'degree': 'Highest Academic Qualification',
         'bio': 'Professional Bio & Academic Qualifications',
-        'bioHint': 'Briefly describe your career, teaching background, and passion for education...',
+        'bioHint':
+            'Briefly describe your career, teaching background, and passion for education...',
         'achievements': 'Key Achievements & Publications',
-        'achievementsHint': 'Notable projects, research papers, awards, or previous teaching positions...',
+        'achievementsHint':
+            'Notable projects, research papers, awards, or previous teaching positions...',
         'portfolio': 'Portfolio, LinkedIn or GitHub URL',
         'courseTitle': 'Proposed Course Title',
-        'courseTitleHint': 'e.g. Master Class in Python for Artificial Intelligence',
+        'courseTitleHint':
+            'e.g. Master Class in Python for Artificial Intelligence',
         'targetLevel': 'Target Student Level',
         'teachingFormat': 'Teaching Format',
         'courseDuration': 'Estimated Course Duration',
         'courseDurationHint': 'e.g. 8 Weeks (24 Live Lectures + 6 Projects)',
         'courseDesc': 'Course Syllabus Outline & Learning Outcomes',
-        'courseDescHint': 'Outline key topics, chapters, hands-on projects, and what students will build...',
+        'courseDescHint':
+            'Outline key topics, chapters, hands-on projects, and what students will build...',
         'prerequisites': 'Student Prerequisites (Optional)',
-        'prerequisitesHint': 'e.g. Basic computer literacy, no prior coding required',
+        'prerequisitesHint':
+            'e.g. Basic computer literacy, no prior coding required',
         'resumeTitle': 'Curriculum Vitae / Resume (Cloudflare R2)',
-        'resumeDesc': 'Upload PDF or image of your CV directly to Cloudflare R2',
+        'resumeDesc':
+            'Upload PDF or image of your CV directly to Cloudflare R2',
         'degreeTitle': 'Academic Degree / Certifications (Cloudflare R2)',
         'degreeDesc': 'Upload diploma or professional credentials',
         'videoTitle': 'Sample Lecture / Teaching Demo (Cloudflare R2)',
@@ -73,7 +86,7 @@ class _InstructorAppStrings {
         'submitting': 'Uploading & Submitting...',
         'successTitle': 'Application Submitted Successfully! 🎉',
         'successDesc':
-            'Your faculty candidacy is now under review by our Academic Admissions Board. We will contact you within 48-72 hours via email or WhatsApp.',
+            'Your faculty candidacy is now under review by our Academic Admissions Board (admissions@safiacademy.org). We will contact you within 48-72 hours via email or WhatsApp.',
         'next': 'Continue',
         'previous': 'Previous',
         'requiredField': 'This field is required',
@@ -95,7 +108,8 @@ class _InstructorAppStrings {
         'step4': 'اسناد و مدارک',
         'stepOf': 'مرحله {current} از {total}',
         'pointsEligibleTitle': 'داوطلب واجد شرایط ({points} امتیاز)',
-        'pointsEligibleDesc': 'شما شرط لازم کسب بیش از ۲۰۰۰ امتیاز آکادمی را برای ثبت درخواست تدریس احراز کرده‌اید.',
+        'pointsEligibleDesc':
+            'شما شرط لازم کسب بیش از ۲۰۰۰ امتیاز آکادمی را برای ثبت درخواست تدریس احراز کرده‌اید.',
         'pointsLockedTitle': 'شرط امتیاز علمی: حداقل ۲۰۰۰ امتیاز',
         'pointsLockedDesc':
             'به منظور حفظ عالی‌ترین سطح کیفیت تدریس، سافی آکادمی نیازمند آن است که اساتید متقاضی حداقل ۲۰۰۰ امتیاز در سیستم آموزشی کسب کرده باشند. امتیاز فعلی شما {current} از ۲۰۰۰ ({pct}٪) است.',
@@ -103,7 +117,8 @@ class _InstructorAppStrings {
         'howToEarn1': 'تکمیل درس‌ها و تکالیف دوره‌ها (هر درس +۵۰ امتیاز)',
         'howToEarn2': 'کسب نمره عالی در کوئیزهای آموزشی (هر کوئیز +۱۰۰ امتیاز)',
         'howToEarn3': 'دریافت سرتیفیکت‌های معتبر دوره‌ها (+۵۰۰ امتیاز)',
-        'howToEarn4': 'مشارکت فعال و پاسخ به سوالات شاگردان در تالار گفتگو (+۳۰ امتیاز)',
+        'howToEarn4':
+            'مشارکت فعال و پاسخ به سوالات شاگردان در تالار گفتگو (+۳۰ امتیاز)',
         'goToCourses': 'مشاهده کورس‌ها و کسب امتیاز',
         'firstName': 'نام',
         'lastName': 'نام خانوادگی / تخلص',
@@ -117,24 +132,31 @@ class _InstructorAppStrings {
         'experience': 'سابقه تدریس و کار حرفه‌ای',
         'degree': 'آخرین مدرک تحصیلی',
         'bio': 'بیوگرافی کامل علمی و سوابق',
-        'bioHint': 'شرح تجربیات کاری، سوابق تدریس و انگیزه شما از پیوستن به سافی آکادمی...',
+        'bioHint':
+            'شرح تجربیات کاری، سوابق تدریس و انگیزه شما از پیوستن به سافی آکادمی...',
         'achievements': 'مهم‌ترین دستاوردها و مقالات',
-        'achievementsHint': 'پروژه‌های شاخص، مدارک بین‌المللی، مقالات و افتخارات علمی...',
+        'achievementsHint':
+            'پروژه‌های شاخص، مدارک بین‌المللی، مقالات و افتخارات علمی...',
         'portfolio': 'لینک رزومه، لینکدین یا گیت‌هاب',
         'courseTitle': 'عنوان دوره پیشنهادی',
         'courseTitleHint': 'مثال: دوره جامع پایتون برای هوش مصنوعی و علم داده',
         'targetLevel': 'سطح مخاطبان دوره',
         'teachingFormat': 'فرمت برگزاری دوره',
         'courseDuration': 'مدت زمان تخمینی دوره',
-        'courseDurationHint': 'مثال: ۸ هفته (۲۴ جلسه زنده آنلاین + ۶ پروژه عملی)',
+        'courseDurationHint':
+            'مثال: ۸ هفته (۲۴ جلسه زنده آنلاین + ۶ پروژه عملی)',
         'courseDesc': 'سرفصل‌های آموزشی و نتایج یادگیری',
-        'courseDescHint': 'شرح فصل‌ها، پروژه‌های عملی و مهارت‌هایی که شاگردان یاد خواهند گرفت...',
+        'courseDescHint':
+            'شرح فصل‌ها، پروژه‌های عملی و مهارت‌هایی که شاگردان یاد خواهند گرفت...',
         'prerequisites': 'پیش‌نیازهای شاگردان (اختیاری)',
-        'prerequisitesHint': 'مثال: آشنایی مقدماتی با کامپیوتر، بدون نیاز به تجربه قبلی',
+        'prerequisitesHint':
+            'مثال: آشنایی مقدماتی با کامپیوتر، بدون نیاز به تجربه قبلی',
         'resumeTitle': 'رزومه یا CV (آپلود در کلودفلر R2)',
-        'resumeDesc': 'فایل PDF یا تصویر رزومه خود را مستقیماً در کلودفلر R2 آپلود کنید',
+        'resumeDesc':
+            'فایل PDF یا تصویر رزومه خود را مستقیماً در کلودفلر R2 آپلود کنید',
         'degreeTitle': 'مدرک تحصیلی یا گواهینامه‌های بین‌المللی (کلودفلر R2)',
-        'degreeDesc': 'آپلود مدرک دانشگاهی یا گواهی‌های تخصصی در فضای ابری کلودفلر',
+        'degreeDesc':
+            'آپلود مدرک دانشگاهی یا گواهی‌های تخصصی در فضای ابری کلودفلر',
         'videoTitle': 'ویدیوی نمونه تدریس (کلودفلر R2)',
         'videoDesc': 'آپلود ویدیو در کلودفلر یا ثبت لینک تماشای ویدیو',
         'idTitle': 'مدرک شناسایی / تذکره یا پاسپورت (اختیاری و محرمانه)',
@@ -172,7 +194,8 @@ class _InstructorAppStrings {
         'step4': 'اسناد او ثبوتونه',
         'stepOf': '{current} پړاو له {total} څخه',
         'pointsEligibleTitle': 'وړ نوماند ({points} نمرې)',
-        'pointsEligibleDesc': 'تاسو د ښوونکي په توګه د غوښتنلیک لپاره د ۲۰۰۰ نمرو شرط پوره کړی دی.',
+        'pointsEligibleDesc':
+            'تاسو د ښوونکي په توګه د غوښتنلیک لپاره د ۲۰۰۰ نمرو شرط پوره کړی دی.',
         'pointsLockedTitle': 'د نمرو علمي شرط: لږترلږه ۲۰۰۰ نمرې',
         'pointsLockedDesc':
             'د لوړ علمي معیار ساتلو لپاره، صافي اکاډمۍ غواړي چې استادان لږترلږه ۲۰۰۰ اکاډمیکې نمرې ولري. ستاسو اوسنۍ نمرې {current} له ۲۰۰۰ څخه ({pct}٪) دي.',
@@ -199,13 +222,15 @@ class _InstructorAppStrings {
         'achievementsHint': 'ځانګړې پروژې، نړیوال سندونه او ویاړونه...',
         'portfolio': 'د پورټفولیو یا لېنکډان لېنک',
         'courseTitle': 'د وړاندیز شوي کورس نوم',
-        'courseTitleHint': 'د بېلګې په توګه: د مصنوعي استخباراتو لپاره د پایتون جامع کورس',
+        'courseTitleHint':
+            'د بېلګې په توګه: د مصنوعي استخباراتو لپاره د پایتون جامع کورس',
         'targetLevel': 'د زده‌کوونکو کچه',
         'teachingFormat': 'د تدریس ډول',
         'courseDuration': 'د کورس اټکلي موده',
         'courseDurationHint': 'د بېلګې په توګه: ۸ اونۍ (۲۴ ژوندي درسونه)',
         'courseDesc': 'د کورس درسي پلان او پایلې',
-        'courseDescHint': 'هغه مهارتونه او فصلونه چې زده‌کوونکي به یې زده کړي...',
+        'courseDescHint':
+            'هغه مهارتونه او فصلونه چې زده‌کوونکي به یې زده کړي...',
         'prerequisites': 'د زده‌کوونکو شرطونه (اختیاري)',
         'prerequisitesHint': 'د بېلګې په توګه: د کمپیوټر لومړنۍ زده‌کړه',
         'resumeTitle': 'سي وي / رزومه (Cloudflare R2)',
@@ -226,7 +251,8 @@ class _InstructorAppStrings {
         'submitApplication': 'د غوښتنلیک وروستی لېږل',
         'submitting': 'د اسنادو اپلوډ او لېږل...',
         'successTitle': 'غوښتنلیک په بریا سره ثبت شو! 🎉',
-        'successDesc': 'ستاسو اسناد د اکاډمۍ د علمي بورډ تر څېړنې لاندې دي. پایله به په ۴۸ تر ۷۲ ساعتونو کې درکړل شي.',
+        'successDesc':
+            'ستاسو اسناد د اکاډمۍ د علمي بورډ تر څېړنې لاندې دي. پایله به په ۴۸ تر ۷۲ ساعتونو کې درکړل شي.',
         'next': 'بل پړاو ته تګ',
         'previous': 'شاته پړاو',
         'requiredField': 'د دې فیلډ ډکول اړین دي',
@@ -248,7 +274,8 @@ class _InstructorAppStrings {
         'step4': 'المستندات والشهادات',
         'stepOf': 'الخطوة {current} من {total}',
         'pointsEligibleTitle': 'مرشح مؤهل ({points} نقطة)',
-        'pointsEligibleDesc': 'لقد تجاوزت شرط الـ 2000 نقطة أكاديمية المطلوبة لتقديم طلب التدريس.',
+        'pointsEligibleDesc':
+            'لقد تجاوزت شرط الـ 2000 نقطة أكاديمية المطلوبة لتقديم طلب التدريس.',
         'pointsLockedTitle': 'شرط النقاط الأكاديمية: 2000+ نقطة',
         'pointsLockedDesc':
             'لضمان أعلى معايير الجودة التعليمية، تشترط أكاديمية صافي أن يكون المعلم المتقدم قد حصل على 2000 نقطة على الأقل. نقاطك الحالية {current} من 2000 ({pct}%).',
@@ -281,7 +308,8 @@ class _InstructorAppStrings {
         'courseDuration': 'المدة المقدرة للدورة',
         'courseDurationHint': 'مثال: 8 أسابيع (24 محاضرة تفاعلية)',
         'courseDesc': 'خطة الدورة ومخرجات التعلم',
-        'courseDescHint': 'تفاصيل الفصول والمشاريع العملية وما سيتعلمه الطالب...',
+        'courseDescHint':
+            'تفاصيل الفصول والمشاريع العملية وما سيتعلمه الطالب...',
         'prerequisites': 'المتطلبات السابقة للطلاب (اختياري)',
         'prerequisitesHint': 'مثال: معرفة أساسية بالكمبيوتر فقط',
         'resumeTitle': 'السيرة الذاتية (Cloudflare R2)',
@@ -302,7 +330,8 @@ class _InstructorAppStrings {
         'submitApplication': 'إرسال طلب الانضمام للتدريس',
         'submitting': 'جارٍ رفع المستندات والإرسال...',
         'successTitle': 'تم إرسال الطلب بنجاح! 🎉',
-        'successDesc': 'طلبك الآن قيد المراجعة لدى اللجنة الأكاديمية. سيتم التواصل معك خلال 48-72 ساعة.',
+        'successDesc':
+            'طلبك الآن قيد المراجعة لدى اللجنة الأكاديمية. سيتم التواصل معك خلال 48-72 ساعة.',
         'next': 'التالي',
         'previous': 'السابق',
         'requiredField': 'هذا الحقل مطلوب',
@@ -487,17 +516,21 @@ class _InstructorApplicationScreenState
       // 1. Fetch user profile for default info and points (total_score)
       final profile = await supabase
           .from('profiles')
-          .select('first_name, last_name, email, phone, country, total_score, bio')
+          .select(
+            'first_name, last_name, email, phone_number, country, total_score, bio',
+          )
           .eq('id', user.id)
           .maybeSingle();
 
       if (profile != null) {
         _firstNameController.text = (profile['first_name'] ?? '').toString();
         _lastNameController.text = (profile['last_name'] ?? '').toString();
-        _emailController.text = (profile['email'] ?? user.email ?? '').toString();
-        _phoneController.text = (profile['phone'] ?? '').toString();
+        _emailController.text = (profile['email'] ?? user.email ?? '')
+            .toString();
+        _phoneController.text = (profile['phone_number'] ?? '').toString();
         _countryController.text = (profile['country'] ?? '').toString();
-        if ((profile['bio'] ?? '').toString().isNotEmpty && _bioController.text.isEmpty) {
+        if ((profile['bio'] ?? '').toString().isNotEmpty &&
+            _bioController.text.isEmpty) {
           _bioController.text = profile['bio'].toString();
         }
 
@@ -548,7 +581,8 @@ class _InstructorApplicationScreenState
     try {
       final user = supabase.auth.currentUser;
       final ext = file.path.split('.').last.toLowerCase();
-      final fileName = "cv_${user?.id ?? 'anon'}_${DateTime.now().millisecondsSinceEpoch}.$ext";
+      final fileName =
+          "cv_${user?.id ?? 'anon'}_${DateTime.now().millisecondsSinceEpoch}.$ext";
 
       final url = await CloudflareStorageService.instance.upload(
         bucket: "safiacademy-media",
@@ -585,7 +619,8 @@ class _InstructorApplicationScreenState
     try {
       final user = supabase.auth.currentUser;
       final ext = file.path.split('.').last.toLowerCase();
-      final fileName = "degree_${user?.id ?? 'anon'}_${DateTime.now().millisecondsSinceEpoch}.$ext";
+      final fileName =
+          "degree_${user?.id ?? 'anon'}_${DateTime.now().millisecondsSinceEpoch}.$ext";
 
       final url = await CloudflareStorageService.instance.upload(
         bucket: "safiacademy-media",
@@ -622,7 +657,8 @@ class _InstructorApplicationScreenState
     try {
       final user = supabase.auth.currentUser;
       final ext = file.path.split('.').last.toLowerCase();
-      final fileName = "demo_video_${user?.id ?? 'anon'}_${DateTime.now().millisecondsSinceEpoch}.$ext";
+      final fileName =
+          "demo_video_${user?.id ?? 'anon'}_${DateTime.now().millisecondsSinceEpoch}.$ext";
 
       final url = await CloudflareStorageService.instance.upload(
         bucket: "safiacademy-media",
@@ -659,7 +695,8 @@ class _InstructorApplicationScreenState
     try {
       final user = supabase.auth.currentUser;
       final ext = file.path.split('.').last.toLowerCase();
-      final fileName = "id_${user?.id ?? 'anon'}_${DateTime.now().millisecondsSinceEpoch}.$ext";
+      final fileName =
+          "id_${user?.id ?? 'anon'}_${DateTime.now().millisecondsSinceEpoch}.$ext";
 
       final url = await CloudflareStorageService.instance.upload(
         bucket: "safiacademy-media",
@@ -721,7 +758,8 @@ class _InstructorApplicationScreenState
         achievementNotes.add("Cloudflare ID: $_uploadedIdUrl");
       }
 
-      final sampleVideoFinal = _uploadedVideoUrl ?? _videoUrlController.text.trim();
+      final sampleVideoFinal =
+          _uploadedVideoUrl ?? _videoUrlController.text.trim();
 
       final insertData = {
         'user_id': user.id,
@@ -767,9 +805,18 @@ class _InstructorApplicationScreenState
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+            const Icon(
+              Icons.check_circle_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
             const SizedBox(width: 10),
-            Expanded(child: Text(msg, style: const TextStyle(fontWeight: FontWeight.bold))),
+            Expanded(
+              child: Text(
+                msg,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
           ],
         ),
         backgroundColor: textDark,
@@ -785,9 +832,18 @@ class _InstructorApplicationScreenState
       SnackBar(
         content: Row(
           children: [
-            const Icon(Icons.error_outline_rounded, color: Colors.white, size: 20),
+            const Icon(
+              Icons.error_outline_rounded,
+              color: Colors.white,
+              size: 20,
+            ),
             const SizedBox(width: 10),
-            Expanded(child: Text(msg, style: const TextStyle(fontWeight: FontWeight.bold))),
+            Expanded(
+              child: Text(
+                msg,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
           ],
         ),
         backgroundColor: roseAccent,
@@ -812,7 +868,11 @@ class _InstructorApplicationScreenState
                 color: emeraldGreen.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.celebration_rounded, color: emeraldGreen, size: 48),
+              child: const Icon(
+                Icons.celebration_rounded,
+                color: emeraldGreen,
+                size: 48,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
@@ -841,11 +901,16 @@ class _InstructorApplicationScreenState
                 style: ElevatedButton.styleFrom(
                   backgroundColor: brandPrimary,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                 ),
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold)),
+                child: const Text(
+                  'OK',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ),
           ],
@@ -909,7 +974,11 @@ class _InstructorApplicationScreenState
               elevation: 0,
               scrolledUnderElevation: 1,
               leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new_rounded, color: textDark, size: 18),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new_rounded,
+                  color: textDark,
+                  size: 18,
+                ),
                 onPressed: _handleBack,
               ),
               centerTitle: true,
@@ -924,7 +993,10 @@ class _InstructorApplicationScreenState
             ),
             body: _isLoading
                 ? const Center(
-                    child: CircularProgressIndicator(color: brandPrimary, strokeWidth: 2.5),
+                    child: CircularProgressIndicator(
+                      color: brandPrimary,
+                      strokeWidth: 2.5,
+                    ),
                   )
                 : SafeArea(
                     child: LayoutBuilder(
@@ -934,10 +1006,17 @@ class _InstructorApplicationScreenState
 
                         return SingleChildScrollView(
                           physics: const BouncingScrollPhysics(),
-                          padding: EdgeInsets.fromLTRB(horizontalPadding, 16, horizontalPadding, 100),
+                          padding: EdgeInsets.fromLTRB(
+                            horizontalPadding,
+                            16,
+                            horizontalPadding,
+                            100,
+                          ),
                           child: Center(
                             child: ConstrainedBox(
-                              constraints: BoxConstraints(maxWidth: isTablet ? 1100 : 720),
+                              constraints: BoxConstraints(
+                                maxWidth: isTablet ? 1100 : 720,
+                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
@@ -959,7 +1038,8 @@ class _InstructorApplicationScreenState
                                   if (_studentPoints > 2000) ...[
                                     if (isTablet)
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           // Left Column: Step Guide & Tips (320px)
                                           SizedBox(
@@ -977,7 +1057,8 @@ class _InstructorApplicationScreenState
                                           // Right Column: Active Form Step & Navigation
                                           Expanded(
                                             child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.stretch,
                                               children: [
                                                 _buildStepContent(),
                                                 const SizedBox(height: 20),
@@ -1040,7 +1121,11 @@ class _InstructorApplicationScreenState
                     color: Colors.white.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.co_present_rounded, color: Colors.white, size: 28),
+                  child: const Icon(
+                    Icons.co_present_rounded,
+                    color: Colors.white,
+                    size: 28,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -1089,7 +1174,11 @@ class _InstructorApplicationScreenState
                         color: Colors.white.withValues(alpha: 0.15),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.co_present_rounded, color: Colors.white, size: 22),
+                      child: const Icon(
+                        Icons.co_present_rounded,
+                        color: Colors.white,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -1150,12 +1239,20 @@ class _InstructorApplicationScreenState
                   color: emeraldGreen.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.verified_rounded, color: emeraldGreen, size: 16),
+                child: const Icon(
+                  Icons.verified_rounded,
+                  color: emeraldGreen,
+                  size: 16,
+                ),
               ),
               const SizedBox(width: 8),
               const Text(
                 "Academic Review Standards",
-                style: TextStyle(color: textDark, fontWeight: FontWeight.w900, fontSize: 12.5),
+                style: TextStyle(
+                  color: textDark,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 12.5,
+                ),
               ),
             ],
           ),
@@ -1179,7 +1276,11 @@ class _InstructorApplicationScreenState
       ),
       child: Text(
         text,
-        style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }
@@ -1197,17 +1298,21 @@ class _InstructorApplicationScreenState
     if (status == 'approved') {
       statusColor = emeraldGreen;
       statusTitle = _s('approved');
-      statusDesc = "Congratulations! You are officially an instructor at Safi Academy.";
+      statusDesc =
+          "Congratulations! You are officially an instructor at Safi Academy.";
       statusIcon = Icons.check_circle_rounded;
     } else if (status == 'rejected') {
       statusColor = roseAccent;
       statusTitle = _s('rejected');
-      statusDesc = app['admin_notes'] ?? "Your application requires updates. You may resubmit below.";
+      statusDesc =
+          app['admin_notes'] ??
+          "Your application requires updates. You may resubmit below.";
       statusIcon = Icons.info_outline_rounded;
     } else {
       statusColor = goldAccent;
       statusTitle = _s('underReview');
-      statusDesc = "Our Academic Admissions Board is currently reviewing your syllabus and profile (48-72h).";
+      statusDesc =
+          "Our Academic Admissions Board is currently reviewing your syllabus and profile (48-72h).";
       statusIcon = Icons.hourglass_top_rounded;
     }
 
@@ -1216,7 +1321,10 @@ class _InstructorApplicationScreenState
       decoration: BoxDecoration(
         color: surfaceWhite,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: statusColor.withValues(alpha: 0.4), width: 1.5),
+        border: Border.all(
+          color: statusColor.withValues(alpha: 0.4),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
             color: statusColor.withValues(alpha: 0.06),
@@ -1252,13 +1360,21 @@ class _InstructorApplicationScreenState
                 const SizedBox(height: 3),
                 Text(
                   statusDesc,
-                  style: const TextStyle(color: textGrey, fontSize: 11.5, height: 1.4),
+                  style: const TextStyle(
+                    color: textGrey,
+                    fontSize: 11.5,
+                    height: 1.4,
+                  ),
                 ),
                 if (app['course_title'] != null) ...[
                   const SizedBox(height: 6),
                   Text(
                     "Course: ${app['course_title']}",
-                    style: const TextStyle(color: textDark, fontSize: 11, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      color: textDark,
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ],
               ],
@@ -1283,7 +1399,10 @@ class _InstructorApplicationScreenState
         decoration: BoxDecoration(
           color: surfaceWhite,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: emeraldGreen.withValues(alpha: 0.35), width: 1.5),
+          border: Border.all(
+            color: emeraldGreen.withValues(alpha: 0.35),
+            width: 1.5,
+          ),
           boxShadow: [
             BoxShadow(
               color: emeraldGreen.withValues(alpha: 0.05),
@@ -1300,7 +1419,11 @@ class _InstructorApplicationScreenState
                 color: emeraldGreen.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.verified_rounded, color: emeraldGreen, size: 24),
+              child: const Icon(
+                Icons.verified_rounded,
+                color: emeraldGreen,
+                size: 24,
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -1308,7 +1431,10 @@ class _InstructorApplicationScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _s('pointsEligibleTitle', params: {'points': '$_studentPoints'}),
+                    _s(
+                      'pointsEligibleTitle',
+                      params: {'points': '$_studentPoints'},
+                    ),
                     style: const TextStyle(
                       color: emeraldGreen,
                       fontSize: 13.5,
@@ -1334,7 +1460,10 @@ class _InstructorApplicationScreenState
       decoration: BoxDecoration(
         color: surfaceWhite,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: goldAccent.withValues(alpha: 0.4), width: 1.5),
+        border: Border.all(
+          color: goldAccent.withValues(alpha: 0.4),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
             color: goldAccent.withValues(alpha: 0.08),
@@ -1354,7 +1483,11 @@ class _InstructorApplicationScreenState
                   color: goldAccent.withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.lock_person_rounded, color: goldAccent, size: 24),
+                child: const Icon(
+                  Icons.lock_person_rounded,
+                  color: goldAccent,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -1371,11 +1504,18 @@ class _InstructorApplicationScreenState
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      _s('pointsLockedDesc', params: {
-                        'current': '$_studentPoints',
-                        'pct': '$pctInt',
-                      }),
-                      style: const TextStyle(color: textGrey, fontSize: 11.5, height: 1.4),
+                      _s(
+                        'pointsLockedDesc',
+                        params: {
+                          'current': '$_studentPoints',
+                          'pct': '$pctInt',
+                        },
+                      ),
+                      style: const TextStyle(
+                        color: textGrey,
+                        fontSize: 11.5,
+                        height: 1.4,
+                      ),
                     ),
                   ],
                 ),
@@ -1400,11 +1540,19 @@ class _InstructorApplicationScreenState
             children: [
               Text(
                 "$_studentPoints XP",
-                style: const TextStyle(color: goldAccent, fontWeight: FontWeight.w900, fontSize: 12),
+                style: const TextStyle(
+                  color: goldAccent,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                ),
               ),
               const Text(
                 "Goal: 2,000+ XP",
-                style: TextStyle(color: textGrey, fontWeight: FontWeight.bold, fontSize: 11),
+                style: TextStyle(
+                  color: textGrey,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
               ),
             ],
           ),
@@ -1413,7 +1561,11 @@ class _InstructorApplicationScreenState
           // How to earn more points
           Text(
             _s('howToEarnTitle'),
-            style: const TextStyle(color: textDark, fontSize: 12, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              color: textDark,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           const SizedBox(height: 6),
           _buildEarnPointBullet(_s('howToEarn1')),
@@ -1429,14 +1581,19 @@ class _InstructorApplicationScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: brandPrimary,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 12),
               ),
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.school_rounded, size: 18),
               label: Text(
                 _s('goToCourses'),
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
             ),
           ),
@@ -1456,7 +1613,11 @@ class _InstructorApplicationScreenState
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(color: textGrey, fontSize: 11, height: 1.3),
+              style: const TextStyle(
+                color: textGrey,
+                fontSize: 11,
+                height: 1.3,
+              ),
             ),
           ),
         ],
@@ -1468,12 +1629,7 @@ class _InstructorApplicationScreenState
   // 4. MULTI-STEP PROGRESS TRACKER
   // ===========================================================================
   Widget _buildStepProgressTracker() {
-    final stepTitles = [
-      _s('step1'),
-      _s('step2'),
-      _s('step3'),
-      _s('step4'),
-    ];
+    final stepTitles = [_s('step1'), _s('step2'), _s('step3'), _s('step4')];
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -1516,7 +1672,11 @@ class _InstructorApplicationScreenState
                         ),
                         alignment: Alignment.center,
                         child: isCompleted
-                            ? const Icon(Icons.check_rounded, color: Colors.white, size: 16)
+                            ? const Icon(
+                                Icons.check_rounded,
+                                color: Colors.white,
+                                size: 16,
+                              )
                             : Text(
                                 "${index + 1}",
                                 style: TextStyle(
@@ -1532,7 +1692,9 @@ class _InstructorApplicationScreenState
                           stepTitles[index],
                           style: TextStyle(
                             color: isCurrent ? textDark : textGrey,
-                            fontWeight: isCurrent ? FontWeight.w900 : FontWeight.w500,
+                            fontWeight: isCurrent
+                                ? FontWeight.w900
+                                : FontWeight.w500,
                             fontSize: 10,
                           ),
                           maxLines: 1,
@@ -1559,12 +1721,7 @@ class _InstructorApplicationScreenState
   }
 
   Widget _buildVerticalStepProgressTracker() {
-    final stepTitles = [
-      _s('step1'),
-      _s('step2'),
-      _s('step3'),
-      _s('step4'),
-    ];
+    final stepTitles = [_s('step1'), _s('step2'), _s('step3'), _s('step4')];
     final stepSubtitles = [
       "Personal & Contact",
       "Academic & Bio",
@@ -1597,12 +1754,26 @@ class _InstructorApplicationScreenState
                   color: brandPrimary.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.assignment_turned_in_rounded, color: brandPrimary, size: 18),
+                child: const Icon(
+                  Icons.assignment_turned_in_rounded,
+                  color: brandPrimary,
+                  size: 18,
+                ),
               ),
               const SizedBox(width: 10),
               Text(
-                _s('stepOf', params: {'current': '${_currentStep + 1}', 'total': '$_totalSteps'}),
-                style: const TextStyle(color: textDark, fontWeight: FontWeight.w900, fontSize: 13),
+                _s(
+                  'stepOf',
+                  params: {
+                    'current': '${_currentStep + 1}',
+                    'total': '$_totalSteps',
+                  },
+                ),
+                style: const TextStyle(
+                  color: textDark,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
@@ -1620,12 +1791,19 @@ class _InstructorApplicationScreenState
               borderRadius: BorderRadius.circular(14),
               child: Container(
                 margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
-                  color: isCurrent ? brandPrimary.withValues(alpha: 0.08) : Colors.transparent,
+                  color: isCurrent
+                      ? brandPrimary.withValues(alpha: 0.08)
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: isCurrent ? brandPrimary.withValues(alpha: 0.3) : Colors.transparent,
+                    color: isCurrent
+                        ? brandPrimary.withValues(alpha: 0.3)
+                        : Colors.transparent,
                   ),
                 ),
                 child: Row(
@@ -1647,7 +1825,11 @@ class _InstructorApplicationScreenState
                       ),
                       alignment: Alignment.center,
                       child: isCompleted
-                          ? const Icon(Icons.check_rounded, color: Colors.white, size: 18)
+                          ? const Icon(
+                              Icons.check_rounded,
+                              color: Colors.white,
+                              size: 18,
+                            )
                           : Text(
                               "${index + 1}",
                               style: TextStyle(
@@ -1665,8 +1847,12 @@ class _InstructorApplicationScreenState
                           Text(
                             stepTitles[index],
                             style: TextStyle(
-                              color: isCurrent ? brandPrimary : (isCompleted ? textDark : textGrey),
-                              fontWeight: isCurrent ? FontWeight.w900 : FontWeight.w600,
+                              color: isCurrent
+                                  ? brandPrimary
+                                  : (isCompleted ? textDark : textGrey),
+                              fontWeight: isCurrent
+                                  ? FontWeight.w900
+                                  : FontWeight.w600,
                               fontSize: 12.5,
                             ),
                           ),
@@ -1674,7 +1860,9 @@ class _InstructorApplicationScreenState
                           Text(
                             stepSubtitles[index],
                             style: TextStyle(
-                              color: isCurrent ? textDark.withValues(alpha: 0.7) : textGrey,
+                              color: isCurrent
+                                  ? textDark.withValues(alpha: 0.7)
+                                  : textGrey,
                               fontSize: 10.5,
                             ),
                           ),
@@ -1875,7 +2063,8 @@ class _InstructorApplicationScreenState
                 label: _s('teachingFormat'),
                 value: _selectedTeachingFormat,
                 items: teachingFormats,
-                onChanged: (val) => setState(() => _selectedTeachingFormat = val!),
+                onChanged: (val) =>
+                    setState(() => _selectedTeachingFormat = val!),
               ),
             ),
           ],
@@ -1995,14 +2184,21 @@ class _InstructorApplicationScreenState
               Checkbox(
                 value: _honorCodeAccepted,
                 activeColor: brandPrimary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                onChanged: (val) => setState(() => _honorCodeAccepted = val ?? false),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(4),
+                ),
+                onChanged: (val) =>
+                    setState(() => _honorCodeAccepted = val ?? false),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   _s('honorCode'),
-                  style: const TextStyle(color: textDark, fontSize: 11, height: 1.45),
+                  style: const TextStyle(
+                    color: textDark,
+                    fontSize: 11,
+                    height: 1.45,
+                  ),
                 ),
               ),
             ],
@@ -2042,7 +2238,9 @@ class _InstructorApplicationScreenState
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: (isDone ? emeraldGreen : brandPrimary).withValues(alpha: 0.12),
+              color: (isDone ? emeraldGreen : brandPrimary).withValues(
+                alpha: 0.12,
+              ),
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -2058,11 +2256,19 @@ class _InstructorApplicationScreenState
               children: [
                 Text(
                   title,
-                  style: const TextStyle(color: textDark, fontSize: 12.5, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: textDark,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  isDone ? (fileName != null ? "$fileName ✓" : _s('uploadedSuccess')) : desc,
+                  isDone
+                      ? (fileName != null
+                            ? "$fileName ✓"
+                            : _s('uploadedSuccess'))
+                      : desc,
                   style: TextStyle(
                     color: isDone ? emeraldGreen : textGrey,
                     fontSize: 10.5,
@@ -2079,11 +2285,18 @@ class _InstructorApplicationScreenState
             const SizedBox(
               width: 20,
               height: 20,
-              child: CircularProgressIndicator(color: brandPrimary, strokeWidth: 2),
+              child: CircularProgressIndicator(
+                color: brandPrimary,
+                strokeWidth: 2,
+              ),
             )
           else if (isDone)
             IconButton(
-              icon: const Icon(Icons.delete_outline_rounded, color: roseAccent, size: 20),
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: roseAccent,
+                size: 20,
+              ),
               onPressed: onRemove,
               tooltip: _s('removeFile'),
             )
@@ -2093,13 +2306,21 @@ class _InstructorApplicationScreenState
                 backgroundColor: brandPrimary.withValues(alpha: 0.1),
                 foregroundColor: brandPrimary,
                 elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               onPressed: onTap,
               child: Text(
                 _s('uploadFile'),
-                style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
         ],
@@ -2123,11 +2344,19 @@ class _InstructorApplicationScreenState
                 foregroundColor: textDark,
                 side: const BorderSide(color: cardBorder, width: 1.2),
                 padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
               ),
               onPressed: () => setState(() => _currentStep--),
               icon: const Icon(Icons.arrow_back_rounded, size: 16),
-              label: Text(_s('previous'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+              label: Text(
+                _s('previous'),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12.5,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 12),
@@ -2140,7 +2369,9 @@ class _InstructorApplicationScreenState
               foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
             ),
             onPressed: _isSubmitting
                 ? null
@@ -2160,10 +2391,19 @@ class _InstructorApplicationScreenState
                       const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2,
+                        ),
                       ),
                       const SizedBox(width: 10),
-                      Text(_s('submitting'), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12.5)),
+                      Text(
+                        _s('submitting'),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 12.5,
+                        ),
+                      ),
                     ],
                   )
                 : Row(
@@ -2171,10 +2411,18 @@ class _InstructorApplicationScreenState
                     children: [
                       Text(
                         isLastStep ? _s('submitApplication') : _s('next'),
-                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(width: 6),
-                      Icon(isLastStep ? Icons.check_circle_rounded : Icons.arrow_forward_rounded, size: 16),
+                      Icon(
+                        isLastStep
+                            ? Icons.check_circle_rounded
+                            : Icons.arrow_forward_rounded,
+                        size: 16,
+                      ),
                     ],
                   ),
           ),
@@ -2226,7 +2474,11 @@ class _InstructorApplicationScreenState
                   children: [
                     Text(
                       title,
-                      style: const TextStyle(color: textDark, fontSize: 14.5, fontWeight: FontWeight.w900),
+                      style: const TextStyle(
+                        color: textDark,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                     Text(
                       subtitle,
@@ -2259,10 +2511,20 @@ class _InstructorApplicationScreenState
           children: [
             Text(
               label,
-              style: const TextStyle(color: textDark, fontSize: 11.5, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: textDark,
+                fontSize: 11.5,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             if (required)
-              const Text(" *", style: TextStyle(color: roseAccent, fontWeight: FontWeight.bold)),
+              const Text(
+                " *",
+                style: TextStyle(
+                  color: roseAccent,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 5),
@@ -2288,7 +2550,11 @@ class _InstructorApplicationScreenState
       children: [
         Text(
           label,
-          style: const TextStyle(color: textDark, fontSize: 11.5, fontWeight: FontWeight.bold),
+          style: const TextStyle(
+            color: textDark,
+            fontSize: 11.5,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         const SizedBox(height: 5),
         DropdownButtonFormField<String>(
@@ -2299,7 +2565,10 @@ class _InstructorApplicationScreenState
               .map(
                 (item) => DropdownMenuItem(
                   value: item,
-                  child: Text(item, style: const TextStyle(fontSize: 12.5, color: textDark)),
+                  child: Text(
+                    item,
+                    style: const TextStyle(fontSize: 12.5, color: textDark),
+                  ),
                 ),
               )
               .toList(),

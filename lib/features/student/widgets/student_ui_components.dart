@@ -425,7 +425,7 @@ class StudentAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ],
                 ),
               ),
-              if (actions != null) ...actions!,
+              ...?actions,
             ],
           ),
         ),

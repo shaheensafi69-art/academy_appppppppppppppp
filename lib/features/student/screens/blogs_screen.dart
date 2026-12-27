@@ -1063,13 +1063,13 @@ class _BlogsLoadingSkeletonState extends State<_BlogsLoadingSkeleton>
 
               Row(
                 children: [
-                  _buildShimmerBox(width: 80, height: 34, borderRadius: 12),
+                  Expanded(flex: 8, child: _buildShimmerBox(height: 34, borderRadius: 12)),
                   const SizedBox(width: 8),
-                  _buildShimmerBox(width: 95, height: 34, borderRadius: 12),
+                  Expanded(flex: 9, child: _buildShimmerBox(height: 34, borderRadius: 12)),
                   const SizedBox(width: 8),
-                  _buildShimmerBox(width: 110, height: 34, borderRadius: 12),
+                  Expanded(flex: 11, child: _buildShimmerBox(height: 34, borderRadius: 12)),
                   const SizedBox(width: 8),
-                  _buildShimmerBox(width: 75, height: 34, borderRadius: 12),
+                  Expanded(flex: 7, child: _buildShimmerBox(height: 34, borderRadius: 12)),
                 ],
               ),
               const SizedBox(height: 20),

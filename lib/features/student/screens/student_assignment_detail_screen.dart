@@ -25,13 +25,17 @@ class _DetailStrings {
         'hoursLeft': 'ساعت باقی‌مانده',
         'daysLeft': 'روز باقی‌مانده',
         'overdueTitle': 'مهلت تحویل به پایان رسیده است',
-        'overdueSubtitle': 'شما همچنان می‌توانید پاسخ خود را ثبت کنید؛ اما ممکن است با کسر امتیاز همراه باشد.',
+        'overdueSubtitle':
+            'شما همچنان می‌توانید پاسخ خود را ثبت کنید؛ اما ممکن است با کسر امتیاز همراه باشد.',
         'pendingTitle': 'تکلیف در انتظار ارسال پاسخ',
-        'pendingSubtitle': 'لطفاً پیش از اتمام مهلت زمانی، فایل تمرین خود را بارگذاری و ارسال فرمایید.',
+        'pendingSubtitle':
+            'لطفاً پیش از اتمام مهلت زمانی، فایل تمرین خود را بارگذاری و ارسال فرمایید.',
         'submittedTitle': 'پاسخ شما با موفقیت دریافت شد',
-        'submittedSubtitle': 'تکلیف شما در صف بررسی استاد قرار دارد. پس از تصحیح، نتیجه در این صفحه نمایش داده می‌شود.',
+        'submittedSubtitle':
+            'تکلیف شما در صف بررسی استاد قرار دارد. پس از تصحیح، نتیجه در این صفحه نمایش داده می‌شود.',
         'gradedTitle': 'ارزیابی استاد نهایی و کارنامه صادر شد',
-        'gradedSubtitle': 'استاد مربوطه فایل شما را بررسی کرده و نمره و بازخورد علمی خود را ثبت نموده است.',
+        'gradedSubtitle':
+            'استاد مربوطه فایل شما را بررسی کرده و نمره و بازخورد علمی خود را ثبت نموده است.',
         'instructions': 'دستورالعمل و شرح تکلیف',
         'detailsGrid': 'مشخصات فنی تکلیف',
         'dueDate': 'تاریخ و ساعت سررسید',
@@ -48,12 +52,14 @@ class _DetailStrings {
         'changeFile': 'تغییر فایل',
         'removeFile': 'حذف',
         'notesLabel': 'توضیحات یا یادداشت برای استاد (اختیاری)',
-        'notesHint': 'نکات کلیدی، توضیحات یا لینک گیتهاب/آنلاین پروژه را اینجا بنویسید...',
+        'notesHint':
+            'نکات کلیدی، توضیحات یا لینک گیتهاب/آنلاین پروژه را اینجا بنویسید...',
         'submitBtn': 'ارسال نهایی پاسخ تکلیف 🚀',
         'submittingBtn': 'در حال بارگذاری ایمن در فضای ابری...',
         'resubmitBtn': 'ویرایش یا ارسال مجدد پاسخ',
         'cancelResubmit': 'انصراف از ویرایش',
-        'resubmitNotice': 'توجه: ارسال فایل جدید، جایگزین فایل ارسالی قبلی شما خواهد شد.',
+        'resubmitNotice':
+            'توجه: ارسال فایل جدید، جایگزین فایل ارسالی قبلی شما خواهد شد.',
         'viewSubmittedFile': 'مشاهده و دانلود فایل ارسالی من',
         'submissionDate': 'تاریخ تحویل',
         'scoreEarned': 'نمره کسب‌شده',
@@ -61,7 +67,8 @@ class _DetailStrings {
         'feedbackTitle': 'یادداشت و بازخورد علمی استاد:',
         'noFeedback': 'بازخورد متنی برای این تکلیف درج نشده است.',
         'submitSuccess': 'پاسخ تکلیف شما با موفقیت ارسال شد 🎉',
-        'submitFailed': 'خطا در بارگذاری فایل. لطفاً اتصال اینترنت را بررسی فرمایید.',
+        'submitFailed':
+            'خطا در بارگذاری فایل. لطفاً اتصال اینترنت را بررسی فرمایید.',
         'selectFileFirst': 'لطفاً ابتدا فایل پاسخ خود را انتخاب نمایید.',
       },
       'ps': {
@@ -72,11 +79,14 @@ class _DetailStrings {
         'hoursLeft': 'ساعتونه پاتې دي',
         'daysLeft': 'ورځې پاتې دي',
         'overdueTitle': 'د سپارلو وخت پای ته ورسېد',
-        'overdueSubtitle': 'تاسو لا هم کولای شئ خپل ځواب وسپارئ مګر ښايي نمرې کمې شي.',
+        'overdueSubtitle':
+            'تاسو لا هم کولای شئ خپل ځواب وسپارئ مګر ښايي نمرې کمې شي.',
         'pendingTitle': 'دنده د ځواب سپارلو په تمه ده',
-        'pendingSubtitle': 'مهرباني وکړئ د وخت له پای ته رسېدو مخکې خپل فایل پورته کړئ.',
+        'pendingSubtitle':
+            'مهرباني وکړئ د وخت له پای ته رسېدو مخکې خپل فایل پورته کړئ.',
         'submittedTitle': 'ستاسو ځواب په بریالیتوب سره ترلاسه شو',
-        'submittedSubtitle': 'ستاسو دنده د ښوونکي د کتنې په تمه ده. وروسته به پایله دلته خپره شي.',
+        'submittedSubtitle':
+            'ستاسو دنده د ښوونکي د کتنې په تمه ده. وروسته به پایله دلته خپره شي.',
         'gradedTitle': 'د ښوونکي ارزونه بشپړه او کارنامه صادره شوه',
         'gradedSubtitle': 'ښوونکي ستاسو فایل وکت او نمرې یې ورکړې.',
         'instructions': 'د دندې لارښوونې او تشریح',
@@ -119,13 +129,17 @@ class _DetailStrings {
         'hoursLeft': 'hours left',
         'daysLeft': 'days left',
         'overdueTitle': 'Submission Deadline Passed',
-        'overdueSubtitle': 'Late submission is still permitted, but may be subject to faculty score deductions.',
+        'overdueSubtitle':
+            'Late submission is still permitted, but may be subject to faculty score deductions.',
         'pendingTitle': 'Action Required: Submit Your Work',
-        'pendingSubtitle': 'Please upload and submit your completed assignment file before the deadline expires.',
+        'pendingSubtitle':
+            'Please upload and submit your completed assignment file before the deadline expires.',
         'submittedTitle': 'Submission Received & Under Review',
-        'submittedSubtitle': 'Your work has been safely recorded and queued for instructor evaluation.',
+        'submittedSubtitle':
+            'Your work has been safely recorded and queued for instructor evaluation.',
         'gradedTitle': 'Evaluation Complete & Grade Issued',
-        'gradedSubtitle': 'Your instructor has thoroughly evaluated your submission and posted your final score.',
+        'gradedSubtitle':
+            'Your instructor has thoroughly evaluated your submission and posted your final score.',
         'instructions': 'Assignment Instructions & Briefing',
         'detailsGrid': 'Assignment Specifications',
         'dueDate': 'Due Date & Time',
@@ -136,18 +150,21 @@ class _DetailStrings {
         'downloadAttachment': 'Download Attachment',
         'submissionZone': 'Student Submission Portal',
         'tapToUpload': 'Tap here to choose your solution file',
-        'supportedFileTypes': 'Supports PDF, ZIP, code archives, Word docs & Images',
+        'supportedFileTypes':
+            'Supports PDF, ZIP, code archives, Word docs & Images',
         'maxSize': 'Max File Size: 50 MB',
         'selectedFile': 'Selected File:',
         'changeFile': 'Change File',
         'removeFile': 'Remove',
         'notesLabel': 'Notes or Comments for Instructor (Optional)',
-        'notesHint': 'Add repository links, live demos, or implementation notes...',
+        'notesHint':
+            'Add repository links, live demos, or implementation notes...',
         'submitBtn': 'Submit Assignment 🚀',
         'submittingBtn': 'Uploading securely to cloud...',
         'resubmitBtn': 'Resubmit / Update Answer',
         'cancelResubmit': 'Cancel Resubmission',
-        'resubmitNotice': 'Note: Uploading a new file will replace your existing submission.',
+        'resubmitNotice':
+            'Note: Uploading a new file will replace your existing submission.',
         'viewSubmittedFile': 'View & Download My Submission',
         'submissionDate': 'Submitted At',
         'scoreEarned': 'Score Earned',
@@ -168,11 +185,14 @@ class _DetailStrings {
         'overdueTitle': 'Срок сдачи истек',
         'overdueSubtitle': 'Вы можете отправить задание с опозданием.',
         'pendingTitle': 'Требуется отправка задания',
-        'pendingSubtitle': 'Пожалуйста, загрузите выполненное задание до истечения срока.',
+        'pendingSubtitle':
+            'Пожалуйста, загрузите выполненное задание до истечения срока.',
         'submittedTitle': 'Задание принято и проверяется',
-        'submittedSubtitle': 'Ваша работа сохранена и ожидает проверки преподавателем.',
+        'submittedSubtitle':
+            'Ваша работа сохранена и ожидает проверки преподавателем.',
         'gradedTitle': 'Проверено, оценка выставлена',
-        'gradedSubtitle': 'Преподаватель проверил работу и оставил оценку и отзыв.',
+        'gradedSubtitle':
+            'Преподаватель проверил работу и оставил оценку и отзыв.',
         'instructions': 'Инструкция к заданию',
         'detailsGrid': 'Параметры задания',
         'dueDate': 'Срок сдачи',
@@ -183,7 +203,8 @@ class _DetailStrings {
         'downloadAttachment': 'Скачать файл',
         'submissionZone': 'Форма сдачи задания',
         'tapToUpload': 'Нажмите для выбора файла решения',
-        'supportedFileTypes': 'Поддерживаются PDF, ZIP, изображения и документы',
+        'supportedFileTypes':
+            'Поддерживаются PDF, ZIP, изображения и документы',
         'maxSize': 'Макс. размер: 50 МБ',
         'selectedFile': 'Выбранный файл:',
         'changeFile': 'Изменить',
@@ -213,9 +234,11 @@ class _DetailStrings {
         'hoursLeft': 'Std. verbleibend',
         'daysLeft': 'Tage verbleibend',
         'overdueTitle': 'Abgabefrist abgelaufen',
-        'overdueSubtitle': 'Verspätete Abgabe ist möglich, führt eventuell zu Punkteabzug.',
+        'overdueSubtitle':
+            'Verspätete Abgabe ist möglich, führt eventuell zu Punkteabzug.',
         'pendingTitle': 'Abgabe erforderlich',
-        'pendingSubtitle': 'Bitte laden Sie Ihre Lösung vor Ablauf der Frist hoch.',
+        'pendingSubtitle':
+            'Bitte laden Sie Ihre Lösung vor Ablauf der Frist hoch.',
         'submittedTitle': 'Erfolgreich eingereicht',
         'submittedSubtitle': 'Ihre Lösung wird von der Lehrkraft geprüft.',
         'gradedTitle': 'Bewertung abgeschlossen',
@@ -241,7 +264,8 @@ class _DetailStrings {
         'submittingBtn': 'Wird sicher in die Cloud hochgeladen...',
         'resubmitBtn': 'Neu einreichen',
         'cancelResubmit': 'Abbrechen',
-        'resubmitNotice': 'Hinweis: Eine neue Datei ersetzt Ihre vorherige Einreichung.',
+        'resubmitNotice':
+            'Hinweis: Eine neue Datei ersetzt Ihre vorherige Einreichung.',
         'viewSubmittedFile': 'Meine Einreichung ansehen',
         'submissionDate': 'Eingereicht am',
         'scoreEarned': 'Erreichte Punktzahl',
@@ -332,7 +356,7 @@ class _StudentAssignmentDetailScreenState
           existingFileUrl = sub['file_url']?.toString();
           currentGrade = sub['grade'];
           currentFeedback = sub['feedback']?.toString();
-          submissionDate = sub['created_at']?.toString();
+          submissionDate = sub['submitted_at']?.toString();
 
           if (currentGrade != null) {
             widget.assignment.status = "graded";
@@ -412,9 +436,10 @@ class _StudentAssignmentDetailScreenState
 
       // ۲. درج یا به‌روزرسانی رکورد در جدول assignment_submissions
       if (existingSubmissionId != null) {
-        await supabase.from('assignment_submissions').update({
-          'file_url': publicUrl,
-        }).eq('id', existingSubmissionId!);
+        await supabase
+            .from('assignment_submissions')
+            .update({'file_url': publicUrl})
+            .eq('id', existingSubmissionId!);
       } else {
         final inserted = await supabase
             .from('assignment_submissions')
@@ -774,7 +799,10 @@ class _StudentAssignmentDetailScreenState
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: brandPrimary.withValues(alpha: 0.09),
                   borderRadius: BorderRadius.circular(10),
@@ -789,7 +817,10 @@ class _StudentAssignmentDetailScreenState
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: amberWarning.withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(10),
@@ -1035,7 +1066,10 @@ class _StudentAssignmentDetailScreenState
       decoration: BoxDecoration(
         color: cardSurface,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: emeraldGreen.withValues(alpha: 0.3), width: 1.5),
+        border: Border.all(
+          color: emeraldGreen.withValues(alpha: 0.3),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
             color: emeraldGreen.withValues(alpha: 0.08),
@@ -1076,7 +1110,10 @@ class _StudentAssignmentDetailScreenState
                 ],
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
                     colors: [Color(0xFF059669), emeraldGreen],
@@ -1128,7 +1165,8 @@ class _StudentAssignmentDetailScreenState
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  (currentFeedback ?? widget.assignment.feedback)?.isNotEmpty == true
+                  (currentFeedback ?? widget.assignment.feedback)?.isNotEmpty ==
+                          true
                       ? (currentFeedback ?? widget.assignment.feedback)!
                       : _DetailStrings.get('noFeedback'),
                   style: const TextStyle(
@@ -1152,13 +1190,19 @@ class _StudentAssignmentDetailScreenState
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 16,
+                ),
               ),
               onPressed: () => _launchURL(existingFileUrl!),
               icon: const Icon(Icons.file_open_rounded, size: 18),
               label: Text(
                 _DetailStrings.get('viewSubmittedFile'),
-                style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                ),
               ),
             ),
         ],
@@ -1238,7 +1282,11 @@ class _StudentAssignmentDetailScreenState
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.check_circle_rounded, color: emeraldGreen, size: 20),
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: emeraldGreen,
+                    size: 20,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1251,7 +1299,11 @@ class _StudentAssignmentDetailScreenState
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.open_in_new_rounded, size: 18, color: brandPrimary),
+                    icon: const Icon(
+                      Icons.open_in_new_rounded,
+                      size: 18,
+                      color: brandPrimary,
+                    ),
                     onPressed: () => _launchURL(existingFileUrl!),
                   ),
                 ],

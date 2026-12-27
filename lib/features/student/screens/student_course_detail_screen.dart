@@ -22,6 +22,7 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
   List<Map<String, dynamic>> classGroups = [];
   List<Map<String, dynamic>> courseReviews = [];
   List<Map<String, dynamic>> lessonsList = [];
+  List<Map<String, dynamic>> classRecordingsList = [];
   double averageRating = 4.8;
   bool isSubmittingReview = false;
   bool isDescriptionExpanded = false;
@@ -101,7 +102,7 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
             .from("lessons")
             .select("*")
             .eq("course_id", widget.courseId)
-            .order("order_index", ascending: true);
+            .order("lesson_order", ascending: true);
         loadedLessons = List<Map<String, dynamic>>.from(lessonsRes as List);
       } catch (err) {
         debugPrint("Lessons fetch non-fatal note: $err");
@@ -110,6 +111,26 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
       List<Map<String, dynamic>> groups = [];
       groups = List<Map<String, dynamic>>.from(groupsRes as List);
 
+      // ۵. واکشی ویدیوهای ضبط‌شده کلاس‌های این کورس (فقط برای نمایش در صفحه کورس)
+      List<Map<String, dynamic>> loadedRecordings = [];
+      try {
+        final groupIds = groups
+            .map((g) => g['id']?.toString())
+            .whereType<String>()
+            .where((id) => id.isNotEmpty)
+            .toList();
+        if (groupIds.isNotEmpty) {
+          final recRes = await supabase
+              .from("class_recordings")
+              .select("id, title, duration_minutes, session_number, video_url, recorded_at, class_id")
+              .inFilter("class_id", groupIds)
+              .order("session_number", ascending: true);
+          loadedRecordings = List<Map<String, dynamic>>.from(recRes as List);
+        }
+      } catch (err) {
+        debugPrint("Class recordings fetch non-fatal note: $err");
+      }
+
       String initialInstructor =
           res['instructor_name'] ?? res['instructor'] ?? 'Safi Academy Faculty';
 
@@ -117,6 +138,7 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
         courseData = res;
         classGroups = groups;
         lessonsList = loadedLessons;
+        classRecordingsList = loadedRecordings;
         isAlreadyEnrolled = enrolled;
         if (groups.isNotEmpty) {
           selectedClassGroupId = groups[0]['id'].toString();
@@ -263,7 +285,9 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            isRtl ? "ثبت نظر و امتیاز برای این دوره" : "Write a Course Review",
+                            isRtl
+                                ? "ثبت نظر و امتیاز برای این دوره"
+                                : "Write a Course Review",
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w900,
@@ -283,7 +307,9 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                           return IconButton(
                             iconSize: 36,
                             icon: Icon(
-                              isFilled ? Icons.star_rounded : Icons.star_outline_rounded,
+                              isFilled
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
                               color: isFilled ? Colors.amber : Colors.grey[300],
                             ),
                             onPressed: () {
@@ -295,7 +321,9 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      isRtl ? "تجربه و دیدگاه شما درباره این دوره:" : "Your review & thoughts:",
+                      isRtl
+                          ? "تجربه و دیدگاه شما درباره این دوره:"
+                          : "Your review & thoughts:",
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
@@ -311,7 +339,10 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                         hintText: isRtl
                             ? "کیفیت تدریس، تسلط استاد و تجارب خود را بنویسید..."
                             : "Share your experience with the instructor, course content...",
-                        hintStyle: const TextStyle(color: textGrey, fontSize: 12),
+                        hintStyle: const TextStyle(
+                          color: textGrey,
+                          fontSize: 12,
+                        ),
                         filled: true,
                         fillColor: cardBorder.withValues(alpha: 0.6),
                         border: OutlineInputBorder(
@@ -324,7 +355,10 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
-                          borderSide: const BorderSide(color: brandPrimary, width: 1.5),
+                          borderSide: const BorderSide(
+                            color: brandPrimary,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                     ),
@@ -366,7 +400,8 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                                     "course_id": widget.courseId,
                                     "student_id": user.id,
                                     "rating": selectedRating,
-                                    "comment_text": commentController.text.trim(),
+                                    "comment_text": commentController.text
+                                        .trim(),
                                     "is_approved": true,
                                   });
 
@@ -399,12 +434,17 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                                     );
                                   }
                                 } finally {
-                                  if (mounted) setState(() => isSubmittingReview = false);
+                                  if (mounted) {
+                                    setState(() => isSubmittingReview = false);
+                                  }
                                 }
                               },
                         child: Text(
                           isRtl ? "ارسال و ثبت نظر" : "Submit Review",
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ),
@@ -509,7 +549,10 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
           body: Center(
             child: Text(
               context.l10n.courseNotFound,
-              style: const TextStyle(color: textDark, fontWeight: FontWeight.bold),
+              style: const TextStyle(
+                color: textDark,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),
@@ -543,7 +586,11 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
           elevation: 0,
           scrolledUnderElevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: textDark, size: 18),
+            icon: const Icon(
+              Icons.arrow_back_ios_new_rounded,
+              color: textDark,
+              size: 18,
+            ),
             onPressed: () => Navigator.pop(context),
           ),
           centerTitle: true,
@@ -608,9 +655,13 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildTabletSidebarCard(instructorOptions, isRtl),
-                              if (showRegistrationForm && !isAlreadyEnrolled) ...[
+                              if (showRegistrationForm &&
+                                  !isAlreadyEnrolled) ...[
                                 const SizedBox(height: 20),
-                                _buildRegistrationFormCard(instructorOptions, isRtl),
+                                _buildRegistrationFormCard(
+                                  instructorOptions,
+                                  isRtl,
+                                ),
                               ],
                               const SizedBox(height: 40),
                             ],
@@ -650,7 +701,12 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
         bottomNavigationBar: isTablet
             ? null
             : Container(
-                padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + MediaQuery.of(context).padding.bottom),
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  12,
+                  20,
+                  16 + MediaQuery.of(context).padding.bottom,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   boxShadow: [
@@ -706,292 +762,378 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
 
   Widget _buildActionButton(bool isRtl) {
     return SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: brandPrimary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  onPressed: () {
-                    if (isAlreadyEnrolled) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text("You are actively enrolled in this course! 🎉"),
-                          backgroundColor: Colors.green,
-                        ),
-                      );
-                    } else {
-                      setState(() => showRegistrationForm = true);
-                    }
-                  },
-                  child: Text(
-                    isAlreadyEnrolled
-                        ? (isRtl ? "ورود به دوره و صنف 🎓" : "Continue Learning")
-                        : (isRtl ? "ثبت‌نام در دوره" : "Enroll Now"),
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-              );
+      width: double.infinity,
+      height: 52,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: brandPrimary,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        onPressed: () {
+          if (isAlreadyEnrolled) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text("You are actively enrolled in this course! 🎉"),
+                backgroundColor: Colors.green,
+              ),
+            );
+          } else {
+            setState(() => showRegistrationForm = true);
+          }
+        },
+        child: Text(
+          isAlreadyEnrolled
+              ? (isRtl ? "ورود به دوره و صنف 🎓" : "Continue Learning")
+              : (isRtl ? "ثبت‌نام در دوره" : "Enroll Now"),
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w900,
+            letterSpacing: 0.5,
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildVideoPreview() {
     return Stack(
-                alignment: Alignment.center,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: AspectRatio(
-                      aspectRatio: 16 / 9,
-                      child: Image.network(
-                        courseData!['thumbnail_url'] ??
-                            'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&q=80&w=800',
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => Container(color: cardBorder),
+      alignment: Alignment.center,
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: AspectRatio(
+            aspectRatio: 16 / 9,
+            child: Image.network(
+              courseData!['thumbnail_url'] ??
+                  'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&q=80&w=800',
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => Container(color: cardBorder),
+            ),
+          ),
+        ),
+        Positioned.fill(
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(
+                colors: [Colors.transparent, Colors.black.withOpacity(0.35)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+          ),
+        ),
+        // نشانگر تعداد ویدیوها و کلاس لایو روی پیش‌نمایش (حتی قبل از خرید)
+        Positioned(
+          left: 12,
+          bottom: 12,
+          right: 12,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.68),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.live_tv_rounded, color: Color(0xFF34D399), size: 14),
+                    SizedBox(width: 5),
+                    Text(
+                      'Live Classes',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                  Positioned.fill(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(24),
-                        gradient: LinearGradient(
-                          colors: [
-                            Colors.transparent,
-                            Colors.black.withOpacity(0.35),
-                          ],
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                        ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: brandPrimary.withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.play_circle_outline_rounded, color: Colors.white, size: 14),
+                    const SizedBox(width: 5),
+                    Text(
+                      '${classRecordingsList.isNotEmpty ? classRecordingsList.length : lessonsList.length} Recorded Videos',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                  // دکمه دایره‌ای پخش ویدیو در مرکز
-                  GestureDetector(
-                    onTap: () {
-                      final videoUrl = courseData!['preview_video_url'] ??
-                          (lessonsList.isNotEmpty ? lessonsList[0]['video_url'] : null);
-                      if (videoUrl != null && videoUrl.toString().isNotEmpty) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text("Playing Course Preview: $videoUrl"),
-                            backgroundColor: brandPrimary,
-                          ),
-                        );
-                      } else {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text("Course preview is ready! Enroll now to unlock all full HD lessons."),
-                            backgroundColor: brandPrimary,
-                          ),
-                        );
-                      }
-                    },
-                    child: Container(
-                      width: 58,
-                      height: 58,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.92),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.2),
-                            blurRadius: 16,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.play_arrow_rounded,
-                        color: brandPrimary,
-                        size: 38,
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        // دکمه دایره‌ای پخش ویدیو در مرکز
+        GestureDetector(
+          onTap: () {
+            final videoUrl =
+                courseData!['preview_video_url'] ??
+                (lessonsList.isNotEmpty ? lessonsList[0]['video_url'] : null);
+            if (videoUrl != null && videoUrl.toString().isNotEmpty) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text("Playing Course Preview: $videoUrl"),
+                  backgroundColor: brandPrimary,
+                ),
               );
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text(
+                    "Course preview is ready! Enroll now to unlock all full HD lessons.",
+                  ),
+                  backgroundColor: brandPrimary,
+                ),
+              );
+            }
+          },
+          child: Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.92),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const Icon(
+              Icons.play_arrow_rounded,
+              color: brandPrimary,
+              size: 38,
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildTitleAndRating(bool isRtl) {
     return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      courseData!['title'] ?? 'UI/UX Design Mastery',
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: textDark,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
-                      const SizedBox(width: 4),
-                      Text(
-                        "(${averageRating.toStringAsFixed(1)})",
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: textGrey,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              );
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(
+            courseData!['title'] ?? 'UI/UX Design Mastery',
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w900,
+              color: textDark,
+              letterSpacing: -0.5,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
+            const SizedBox(width: 4),
+            Text(
+              "(${averageRating.toStringAsFixed(1)})",
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: textGrey,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _buildQuickSpecs(bool isRtl) {
-    return Column(children: [Row(
+    return Column(
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Row(
                 children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 12,
-                          backgroundColor: brandPrimary.withOpacity(0.12),
-                          backgroundImage: courseData!['instructor_image_url'] != null
-                              ? NetworkImage(courseData!['instructor_image_url'])
-                              : null,
-                          child: courseData!['instructor_image_url'] == null
-                              ? const Icon(Icons.person, size: 14, color: brandPrimary)
-                              : null,
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            courseData!['instructor_name'] ?? 'Safi Academy Faculty',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: textGrey,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
+                  CircleAvatar(
+                    radius: 12,
+                    backgroundColor: brandPrimary.withOpacity(0.12),
+                    backgroundImage: courseData!['instructor_image_url'] != null
+                        ? NetworkImage(courseData!['instructor_image_url'])
+                        : null,
+                    child: courseData!['instructor_image_url'] == null
+                        ? const Icon(
+                            Icons.person,
+                            size: 14,
+                            color: brandPrimary,
+                          )
+                        : null,
                   ),
+                  const SizedBox(width: 8),
                   Expanded(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.access_time_rounded, size: 16, color: textGrey),
-                        const SizedBox(width: 8),
-                        Text(
-                          "${courseData!['duration_weeks'] ?? 2}h 30min",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: textGrey,
-                          ),
-                        ),
-                      ],
+                    child: Text(
+                      courseData!['instructor_name'] ?? 'Safi Academy Faculty',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: textGrey,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
-              Row(
+            ),
+            Expanded(
+              child: Row(
                 children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.people_alt_outlined, size: 16, color: textGrey),
-                        const SizedBox(width: 8),
-                        Text(
-                          "${courseData!['enrolled_count'] ?? 150}+ Student's",
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: textGrey,
-                          ),
-                        ),
-                      ],
-                    ),
+                  const Icon(
+                    Icons.access_time_rounded,
+                    size: 16,
+                    color: textGrey,
                   ),
-                  Expanded(
-                    child: Row(
-                      children: [
-                        const Icon(Icons.signal_cellular_alt_rounded, size: 16, color: textGrey),
-                        const SizedBox(width: 8),
-                        Text(
-                          courseData!['level'] ?? 'Advance',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: textGrey,
-                          ),
-                        ),
-                      ],
+                  const SizedBox(width: 8),
+                  Text(
+                    "${courseData!['duration_weeks'] ?? 2}h 30min",
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: textGrey,
                     ),
                   ),
                 ],
-              ),]);
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.people_alt_outlined,
+                    size: 16,
+                    color: textGrey,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    "${courseData!['enrolled_count'] ?? 150}+ Student's",
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: textGrey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.signal_cellular_alt_rounded,
+                    size: 16,
+                    color: textGrey,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    courseData!['level'] ?? 'Advance',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: textGrey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
   }
 
   Widget _buildDescription() {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text(
-                "Description",
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: textDark,
-                ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Description",
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            color: textDark,
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          courseData!['description'] ??
+              "Conveniently build adaptive users with front-end human capital. Appropriately unleash team building technology for.",
+          maxLines: isDescriptionExpanded ? null : 3,
+          overflow: isDescriptionExpanded
+              ? TextOverflow.visible
+              : TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 12,
+            color: textGrey,
+            height: 1.5,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        GestureDetector(
+          onTap: () =>
+              setState(() => isDescriptionExpanded = !isDescriptionExpanded),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              isDescriptionExpanded ? "Read Less" : "Read More",
+              style: const TextStyle(
+                color: brandPrimary,
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
               ),
-              const SizedBox(height: 6),
-              Text(
-                courseData!['description'] ??
-                    "Conveniently build adaptive users with front-end human capital. Appropriately unleash team building technology for.",
-                maxLines: isDescriptionExpanded ? null : 3,
-                overflow: isDescriptionExpanded ? TextOverflow.visible : TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 12,
-                  color: textGrey,
-                  height: 1.5,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              GestureDetector(
-                onTap: () => setState(() => isDescriptionExpanded = !isDescriptionExpanded),
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Text(
-                    isDescriptionExpanded ? "Read Less" : "Read More",
-                    style: const TextStyle(
-                      color: brandPrimary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),]);
+            ),
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _buildTabsHeader() {
     return Row(
-                children: [
-                  _buildTabHeader(0, "Lesson"),
-                  const SizedBox(width: 28),
-                  _buildTabHeader(1, "Curriculum"),
-                  const SizedBox(width: 28),
-                  _buildTabHeader(2, "Mentor"),
-                ],
-              );
+      children: [
+        _buildTabHeader(0, "Lesson"),
+        const SizedBox(width: 28),
+        _buildTabHeader(1, "Curriculum"),
+        const SizedBox(width: 28),
+        _buildTabHeader(2, "Mentor"),
+      ],
+    );
   }
 
   Widget _buildActiveTabContent() {
@@ -1003,352 +1145,350 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
 
   Widget _buildToggleRegistrationButton() {
     return SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: showRegistrationForm ? cardBorder : brandPrimary,
-                      foregroundColor: showRegistrationForm ? textDark : Colors.white,
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    onPressed: () => setState(() => showRegistrationForm = !showRegistrationForm),
+      width: double.infinity,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: showRegistrationForm ? cardBorder : brandPrimary,
+          foregroundColor: showRegistrationForm ? textDark : Colors.white,
+          elevation: 0,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        onPressed: () =>
+            setState(() => showRegistrationForm = !showRegistrationForm),
+        child: Text(
+          showRegistrationForm
+              ? context.l10n.closeRegistrationForm
+              : context.l10n.reserveSeatAndClass,
+          style: const TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 12,
+            letterSpacing: 0.8,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildRegistrationFormCard(
+    List<String> instructorOptions,
+    bool isRtl,
+  ) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: surfaceWhite,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(
+          color: brandPrimary.withValues(alpha: 0.3),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: brandPrimary.withValues(alpha: 0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.l10n.secureRegistrationTitle,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w900,
+              color: textDark,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            context.l10n.secureRegistrationSubtitle,
+            style: const TextStyle(
+              fontSize: 10,
+              color: textGrey,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Full Name
+          Text(
+            context.l10n.fullNameField,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              color: textGrey,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _fullNameController,
+            style: const TextStyle(
+              color: textDark,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+            decoration: _inputDecoration("John Doe"),
+          ),
+          const SizedBox(height: 14),
+
+          // Father's Name
+          Text(
+            context.l10n.fatherNameField,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              color: textGrey,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _fatherNameController,
+            style: const TextStyle(
+              color: textDark,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+            decoration: _inputDecoration("Michael Doe"),
+          ),
+          const SizedBox(height: 14),
+
+          // Email
+          Text(
+            context.l10n.emailAddressField,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              color: textGrey,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _emailController,
+            style: const TextStyle(
+              color: textDark,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+            decoration: _inputDecoration("you@example.com"),
+          ),
+          const SizedBox(height: 14),
+
+          // WhatsApp Number
+          Text(
+            context.l10n.whatsappNumberField,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              color: brandPrimary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _phoneController,
+            keyboardType: TextInputType.phone,
+            style: const TextStyle(
+              color: textDark,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+            decoration: _inputDecoration("+1 234 567 8900"),
+          ),
+          const SizedBox(height: 14),
+
+          // Preferred Instructor
+          Text(
+            context.l10n.preferredInstructor,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              color: textGrey,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(
+              color: cardBorder,
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: DropdownButtonHideUnderline(
+              child: DropdownButton<String>(
+                dropdownColor: surfaceWhite,
+                icon: const Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: brandPrimary,
+                ),
+                value: instructorOptions.contains(selectedInstructor)
+                    ? selectedInstructor
+                    : instructorOptions[0],
+                isExpanded: true,
+                items: instructorOptions.map((inst) {
+                  return DropdownMenuItem(
+                    value: inst,
                     child: Text(
-                      showRegistrationForm ? context.l10n.closeRegistrationForm : context.l10n.reserveSeatAndClass,
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12, letterSpacing: 0.8),
+                      inst,
+                      style: const TextStyle(
+                        color: textDark,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  );
+                }).toList(),
+                onChanged: (val) {
+                  if (val != null) {
+                    setState(() => selectedInstructor = val);
+                  }
+                },
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+
+          // Class Group Selection
+          Text(
+            context.l10n.selectClassSchedule,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              color: brandPrimary,
+            ),
+          ),
+          const SizedBox(height: 6),
+          classGroups.isNotEmpty
+              ? Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: cardBorder,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: DropdownButtonHideUnderline(
+                    child: DropdownButton<String>(
+                      dropdownColor: surfaceWhite,
+                      icon: const Icon(
+                        Icons.keyboard_arrow_down_rounded,
+                        color: brandPrimary,
+                      ),
+                      value:
+                          classGroups.any(
+                            (g) => g['id'].toString() == selectedClassGroupId,
+                          )
+                          ? selectedClassGroupId
+                          : classGroups[0]['id'].toString(),
+                      isExpanded: true,
+                      items: classGroups.map((group) {
+                        return DropdownMenuItem(
+                          value: group['id'].toString(),
+                          child: Text(
+                            "${group['class_name']} | ⏰ ${group['class_time']} | 📅 ${group['class_days']}",
+                            style: const TextStyle(
+                              color: textDark,
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) {
+                          setState(() => selectedClassGroupId = val);
+                        }
+                      },
                     ),
                   ),
-                );
-  }
+                )
+              : Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: cardSurface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: brandPrimary.withValues(alpha: 0.3),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Text(
+                    context.l10n.noActiveSchedule,
+                    style: const TextStyle(
+                      color: brandPrimary,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+          const SizedBox(height: 14),
 
-  Widget _buildRegistrationFormCard(List<String> instructorOptions, bool isRtl) {
-    return Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: surfaceWhite,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: brandPrimary.withValues(alpha: 0.3),
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: brandPrimary.withValues(alpha: 0.06),
-                            blurRadius: 20,
-                            offset: const Offset(0, 8),
-                          ),
-                        ],
+          // Notes
+          Text(
+            context.l10n.additionalNotesOptional,
+            style: const TextStyle(
+              fontSize: 9,
+              fontWeight: FontWeight.w900,
+              color: textGrey,
+            ),
+          ),
+          const SizedBox(height: 6),
+          TextField(
+            controller: _notesController,
+            maxLines: 3,
+            style: const TextStyle(
+              color: textDark,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+            decoration: _inputDecoration("Any specific questions..."),
+          ),
+          const SizedBox(height: 20),
+
+          // Submit Registration Button (بدون شکستن متن و با طراحی حرفه‌ای)
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: brandPrimary,
+                foregroundColor: Colors.white,
+                elevation: 0,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 16,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                shadowColor: brandPrimary.withValues(alpha: 0.3),
+              ),
+              onPressed: isEnrolling ? null : _handleRegistrationSubmit,
+              child: isEnrolling
+                  ? const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(
+                        color: Colors.white,
+                        strokeWidth: 2.5,
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            context.l10n.secureRegistrationTitle,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: textDark,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            context.l10n.secureRegistrationSubtitle,
-                            style: const TextStyle(
-                              fontSize: 10,
-                              color: textGrey,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-
-                          // Full Name
-                          Text(
-                            context.l10n.fullNameField,
-                            style: const TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              color: textGrey,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          TextField(
-                            controller: _fullNameController,
-                            style: const TextStyle(
-                              color: textDark,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            decoration: _inputDecoration("John Doe"),
-                          ),
-                          const SizedBox(height: 14),
-
-                          // Father's Name
-                          Text(
-                            context.l10n.fatherNameField,
-                            style: const TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              color: textGrey,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          TextField(
-                            controller: _fatherNameController,
-                            style: const TextStyle(
-                              color: textDark,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            decoration: _inputDecoration("Michael Doe"),
-                          ),
-                          const SizedBox(height: 14),
-
-                          // Email
-                          Text(
-                            context.l10n.emailAddressField,
-                            style: const TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              color: textGrey,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          TextField(
-                            controller: _emailController,
-                            style: const TextStyle(
-                              color: textDark,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            decoration: _inputDecoration("you@example.com"),
-                          ),
-                          const SizedBox(height: 14),
-
-                          // WhatsApp Number
-                          Text(
-                            context.l10n.whatsappNumberField,
-                            style: const TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              color: brandPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          TextField(
-                            controller: _phoneController,
-                            keyboardType: TextInputType.phone,
-                            style: const TextStyle(
-                              color: textDark,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            decoration: _inputDecoration("+1 234 567 8900"),
-                          ),
-                          const SizedBox(height: 14),
-
-                          // Preferred Instructor
-                          Text(
-                            context.l10n.preferredInstructor,
-                            style: const TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              color: textGrey,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: cardBorder,
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: DropdownButtonHideUnderline(
-                              child: DropdownButton<String>(
-                                dropdownColor: surfaceWhite,
-                                icon: const Icon(
-                                  Icons.keyboard_arrow_down_rounded,
-                                  color: brandPrimary,
-                                ),
-                                value:
-                                    instructorOptions.contains(
-                                      selectedInstructor,
-                                    )
-                                    ? selectedInstructor
-                                    : instructorOptions[0],
-                                isExpanded: true,
-                                items: instructorOptions.map((inst) {
-                                  return DropdownMenuItem(
-                                    value: inst,
-                                    child: Text(
-                                      inst,
-                                      style: const TextStyle(
-                                        color: textDark,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  );
-                                }).toList(),
-                                onChanged: (val) {
-                                  if (val != null) {
-                                    setState(() => selectedInstructor = val);
-                                  }
-                                },
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 14),
-
-                          // Class Group Selection
-                          Text(
-                            context.l10n.selectClassSchedule,
-                            style: const TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              color: brandPrimary,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          classGroups.isNotEmpty
-                              ? Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: cardBorder,
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: DropdownButtonHideUnderline(
-                                    child: DropdownButton<String>(
-                                      dropdownColor: surfaceWhite,
-                                      icon: const Icon(
-                                        Icons.keyboard_arrow_down_rounded,
-                                        color: brandPrimary,
-                                      ),
-                                      value:
-                                          classGroups.any(
-                                            (g) =>
-                                                g['id'].toString() ==
-                                                selectedClassGroupId,
-                                          )
-                                          ? selectedClassGroupId
-                                          : classGroups[0]['id'].toString(),
-                                      isExpanded: true,
-                                      items: classGroups.map((group) {
-                                        return DropdownMenuItem(
-                                          value: group['id'].toString(),
-                                          child: Text(
-                                            "${group['class_name']} | ⏰ ${group['class_time']} | 📅 ${group['class_days']}",
-                                            style: const TextStyle(
-                                              color: textDark,
-                                              fontSize: 11,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        );
-                                      }).toList(),
-                                      onChanged: (val) {
-                                        if (val != null) {
-                                          setState(
-                                            () => selectedClassGroupId = val,
-                                          );
-                                        }
-                                      },
-                                    ),
-                                  ),
-                                )
-                              : Container(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: cardSurface,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: brandPrimary.withValues(alpha: 0.3),
-                                      width: 1.5,
-                                    ),
-                                  ),
-                                  child: Text(
-                                    context.l10n.noActiveSchedule,
-                                    style: const TextStyle(
-                                      color: brandPrimary,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ),
-                          const SizedBox(height: 14),
-
-                          // Notes
-                          Text(
-                            context.l10n.additionalNotesOptional,
-                            style: const TextStyle(
-                              fontSize: 9,
-                              fontWeight: FontWeight.w900,
-                              color: textGrey,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          TextField(
-                            controller: _notesController,
-                            maxLines: 3,
-                            style: const TextStyle(
-                              color: textDark,
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            decoration: _inputDecoration(
-                              "Any specific questions...",
-                            ),
-                          ),
-                          const SizedBox(height: 20),
-
-                          // Submit Registration Button (بدون شکستن متن و با طراحی حرفه‌ای)
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: brandPrimary,
-                                foregroundColor: Colors.white,
-                                elevation: 0,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 16,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                shadowColor: brandPrimary.withValues(alpha: 0.3),
-                              ),
-                              onPressed: isEnrolling
-                                  ? null
-                                  : _handleRegistrationSubmit,
-                              child: isEnrolling
-                                  ? const SizedBox(
-                                      height: 18,
-                                      width: 18,
-                                      child: CircularProgressIndicator(
-                                        color: Colors.white,
-                                        strokeWidth: 2.5,
-                                      ),
-                                    )
-                                  : Text(
-                                      context.l10n.finalizeRegistration,
-                                      style: const TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 12,
-                                        letterSpacing: 0.8,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
-                            ),
-                          ),
-                        ],
+                    )
+                  : Text(
+                      context.l10n.finalizeRegistration,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 12,
+                        letterSpacing: 0.8,
                       ),
-                    );
+                      textAlign: TextAlign.center,
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
-
 
   Widget _buildTabHeader(int index, String label) {
     final isSelected = selectedDetailTab == index;
@@ -1380,76 +1520,117 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
   }
 
   Widget _buildLessonsTabContent() {
-    if (lessonsList.isNotEmpty) {
+    final videos = classRecordingsList.isNotEmpty ? classRecordingsList : lessonsList;
+    final videoCount = videos.length;
+
+    final infoBanner = Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: brandPrimary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: brandPrimary.withValues(alpha: 0.18)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: brandPrimary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Icon(
+              Icons.video_library_rounded,
+              color: brandPrimary,
+              size: 18,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Live Classes + $videoCount Recorded Reference Videos',
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: textDark,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Classes are taught live with your instructor. These recorded videos are included as supplementary study material so you can review lessons anytime.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: textGrey,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (videos.isNotEmpty) {
       return Column(
-        children: List.generate(lessonsList.length, (idx) {
-          final l = lessonsList[idx];
-          final title = l['title'] ?? 'Lesson ${idx + 1}';
-          final duration = "${l['duration_minutes'] ?? 30}min";
-          final isLocked = !isAlreadyEnrolled && idx > 0;
-          return LessonNumberedTile(
-            orderNumber: idx + 1,
-            title: title,
-            duration: duration,
-            isLocked: isLocked,
-            onTap: () {
-              if (isLocked) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text("Enroll in this course to unlock all lessons! 🚀"),
-                    backgroundColor: brandPrimary,
-                  ),
-                );
-              } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text("Opening lesson: $title"),
-                    backgroundColor: Colors.green,
-                  ),
-                );
-              }
-            },
-          );
-        }),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          infoBanner,
+          ...List.generate(videos.length, (idx) {
+            final item = videos[idx];
+            final rawTitle = item['title']?.toString() ?? 'Recorded Lesson ${idx + 1}';
+            final title = LanguageService.sanitizeEnglish(
+              rawTitle,
+              fallback: 'Recorded Lesson ${idx + 1}',
+            );
+            final duration = "${item['duration_minutes'] ?? 30} min";
+            final isLocked = !isAlreadyEnrolled && idx > 0;
+            return LessonNumberedTile(
+              orderNumber: idx + 1,
+              title: title,
+              duration: duration,
+              isLocked: isLocked,
+              onTap: () {
+                if (isLocked) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        "Enroll in this course to unlock all recorded reference videos.",
+                      ),
+                      backgroundColor: brandPrimary,
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text("Opening recorded lesson: $title"),
+                      backgroundColor: Colors.green,
+                    ),
+                  );
+                }
+              },
+            );
+          }),
+        ],
       );
     }
 
-    final defaultLessons = [
-      {"title": "Introduction", "duration": "0h 30min"},
-      {"title": "Getting Started", "duration": "1h 15min"},
-      {"title": "Learn Figma & UI Principles", "duration": "2h 20min"},
-      {"title": "Advanced Prototyping & Systems", "duration": "1h 45min"},
-      {"title": "Real-world Project & Mentorship", "duration": "2h 00min"},
-    ];
-
     return Column(
-      children: List.generate(defaultLessons.length, (idx) {
-        final l = defaultLessons[idx];
-        final isLocked = !isAlreadyEnrolled && idx > 0;
-        return LessonNumberedTile(
-          orderNumber: idx + 1,
-          title: l['title']!,
-          duration: l['duration']!,
-          isLocked: isLocked,
-          onTap: () {
-            if (isLocked) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text("Enroll in this course to unlock all lessons! 🚀"),
-                  backgroundColor: brandPrimary,
-                ),
-              );
-            } else {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text("Opening lesson: ${l['title']}"),
-                  backgroundColor: Colors.green,
-                ),
-              );
-            }
-          },
-        );
-      }),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        infoBanner,
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 12),
+          child: Text(
+            'Recorded reference lessons will appear here as live sessions are archived.',
+            style: TextStyle(fontSize: 12.5, color: textGrey),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1484,7 +1665,11 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                       color: brandPrimary.withOpacity(0.08),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(Icons.calendar_today_rounded, color: brandPrimary, size: 20),
+                    child: const Icon(
+                      Icons.calendar_today_rounded,
+                      color: brandPrimary,
+                      size: 20,
+                    ),
                   ),
                   const SizedBox(width: 14),
                   Expanded(
@@ -1493,12 +1678,20 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                       children: [
                         Text(
                           group['class_name'] ?? 'Class Group',
-                          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: textDark),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13,
+                            color: textDark,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           "⏰ ${group['class_time'] ?? ''} | 📅 ${group['class_days'] ?? ''}",
-                          style: const TextStyle(fontSize: 11, color: textGrey, fontWeight: FontWeight.bold),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: textGrey,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
@@ -1534,7 +1727,9 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
       children: [
         _buildInstructorCard(
           name: courseData!['instructor_name'] ?? 'Shaheen Safi',
-          bio: courseData!['instructor_bio'] ?? 'Senior Academy Faculty & Market Specialist.',
+          bio:
+              courseData!['instructor_bio'] ??
+              'Senior Academy Faculty & Market Specialist.',
           imageUrl: courseData!['instructor_image_url'],
         ),
         if (courseData!['instructor_2_name'] != null &&
@@ -1546,8 +1741,6 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
             imageUrl: courseData!['instructor_2_image_url'],
           ),
         ],
-        const SizedBox(height: 24),
-        _buildCourseReviewsSection(),
       ],
     );
   }
@@ -1605,14 +1798,21 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                 onTap: _showAddReviewSheet,
                 borderRadius: BorderRadius.circular(12),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: brandPrimary,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.add_comment_rounded, color: Colors.white, size: 14),
+                      const Icon(
+                        Icons.add_comment_rounded,
+                        color: Colors.white,
+                        size: 14,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         isRtl ? "ثبت نظر" : "Write Review",
@@ -1644,7 +1844,9 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      courseReviews.isEmpty ? "5.0" : averageRating.toStringAsFixed(1),
+                      courseReviews.isEmpty
+                          ? "5.0"
+                          : averageRating.toStringAsFixed(1),
                       style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w900,
@@ -1654,7 +1856,9 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                     Row(
                       children: List.generate(5, (i) {
                         return Icon(
-                          i < averageRating.round() ? Icons.star_rounded : Icons.star_outline_rounded,
+                          i < averageRating.round()
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
                           color: Colors.amber,
                           size: 16,
                         );
@@ -1709,10 +1913,7 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                     isRtl
                         ? "اولین دانشجویی باشید که تجربه خود را به اشتراک می‌گذارد!"
                         : "Be the first student to share your experience!",
-                    style: TextStyle(
-                      color: Colors.grey.shade500,
-                      fontSize: 10,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade500, fontSize: 10),
                   ),
                 ],
               ),
@@ -1729,7 +1930,8 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                 final comment = r['comment_text'] ?? '';
                 final profile = r['profile'] as Map<String, dynamic>?;
                 final name = profile != null
-                    ? "${profile['first_name'] ?? ''} ${profile['last_name'] ?? ''}".trim()
+                    ? "${profile['first_name'] ?? ''} ${profile['last_name'] ?? ''}"
+                          .trim()
                     : (isRtl ? "دانشجوی آکادمی" : "Academy Student");
                 final avatarUrl = profile?['avatar_url'] as String?;
 
@@ -1742,9 +1944,15 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                           radius: 16,
                           backgroundColor: brandPrimary.withValues(alpha: 0.15),
                           backgroundImage:
-                              avatarUrl != null && avatarUrl.isNotEmpty ? NetworkImage(avatarUrl) : null,
+                              avatarUrl != null && avatarUrl.isNotEmpty
+                              ? NetworkImage(avatarUrl)
+                              : null,
                           child: avatarUrl == null || avatarUrl.isEmpty
-                              ? const Icon(Icons.person_rounded, size: 16, color: brandPrimary)
+                              ? const Icon(
+                                  Icons.person_rounded,
+                                  size: 16,
+                                  color: brandPrimary,
+                                )
                               : null,
                         ),
                         const SizedBox(width: 10),
@@ -1753,7 +1961,9 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                name.isEmpty ? (isRtl ? "دانشجوی آکادمی" : "Student") : name,
+                                name.isEmpty
+                                    ? (isRtl ? "دانشجوی آکادمی" : "Student")
+                                    : name,
                                 style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w900,
@@ -1763,7 +1973,9 @@ class _StudentCourseDetailScreenState extends State<StudentCourseDetailScreen> {
                               Row(
                                 children: List.generate(5, (s) {
                                   return Icon(
-                                    s < rating ? Icons.star_rounded : Icons.star_outline_rounded,
+                                    s < rating
+                                        ? Icons.star_rounded
+                                        : Icons.star_outline_rounded,
                                     color: Colors.amber,
                                     size: 13,
                                   );

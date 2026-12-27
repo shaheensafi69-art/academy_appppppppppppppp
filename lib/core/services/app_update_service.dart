@@ -67,12 +67,12 @@ class AppUpdateService {
             subtitle:
                 'Enjoy better performance, enhanced security, and the smoothest Safi Academy experience yet.',
             highlights: const [
-              'سرعت و عملکرد ارتقایافته',
-              'امنیت بهینه‌شده داده‌ها',
-              'طراحی جدید و روان استودیو',
+              'Upgraded speed & performance',
+              'Enhanced account & data security',
+              'Refined studio & learning experience',
             ],
             releaseNotes:
-                'نسخه جدید شامل قابلیت‌های پیشرفته فید، ریلزهای آموزشی، سایدبار واکنش‌گرا و رفع باگ‌های سیستمی است.',
+                'This update includes enhanced security, refined UI, and system stability improvements.',
           );
         } else if (status == UpdateStatus.restartRequired) {
           return AppUpdateInfo(
@@ -82,8 +82,8 @@ class AppUpdateService {
             isForceUpdate: false,
             title: 'Restart Required',
             subtitle: 'The update has been downloaded. Please restart the app to apply changes.',
-            highlights: const ['آماده راه‌اندازی'],
-            releaseNotes: 'آپدیت در حافظه بارگذاری شده است.',
+            highlights: const ['Ready to restart'],
+            releaseNotes: 'The update has been downloaded and is ready to apply.',
           );
         }
       } catch (e) {
@@ -114,12 +114,12 @@ class AppUpdateService {
                     ?.map((e) => e.toString())
                     .toList() ??
                 const [
-                  'سرعت و عملکرد ارتقایافته',
-                  'امنیت بهینه‌شده داده‌ها',
-                  'طراحی جدید و روان استودیو',
+                  'Upgraded speed & performance',
+                  'Enhanced account & data security',
+                  'Refined studio & learning experience',
                 ],
             releaseNotes: data['notes']?.toString() ??
-                'به‌روزرسانی مهم پلتفرم آموزشی آکادمی سافی.',
+                'Important Safi Academy platform update.',
             downloadUrl: data['download_url']?.toString(),
           );
         }
@@ -137,12 +137,12 @@ class AppUpdateService {
       subtitle:
           'Enjoy better performance, enhanced security, and the smoothest Safi Academy experience yet.',
       highlights: [
-        'سرعت و عملکرد ارتقایافته',
-        'امنیت بهینه‌شده داده‌ها',
-        'طراحی جدید و روان استودیو',
+        'Upgraded speed & performance',
+        'Enhanced account & data security',
+        'Refined studio & learning experience',
       ],
       releaseNotes:
-          'این به‌روزرسانی شامل سایدبار تبلت قابل جمع شدن، دکمه‌های آپلود ویدیو و ریلز، و بهبود پایداری است.',
+          'This update includes performance enhancements, security improvements, and stability fixes.',
     );
   }
 

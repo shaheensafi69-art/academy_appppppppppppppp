@@ -16,6 +16,31 @@
       "api_key": [
         {
           "current_key": "AIzaSyBUTGSRBaTx7G9-ev5LVFv11pGnsLTqKYc"
+        },
+        {
+          "current_key": "AIzaSyBt_Q-Bbpt22Vs1zwgPv0LA7qtH8wgDlx0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:591020899859:android:efe8ae35590a360f6949e6",
+        "android_client_info": {
+          "package_name": "org.safiacademy.teacher"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUTGSRBaTx7G9-ev5LVFv11pGnsLTqKYc"
+        },
+        {
+          "current_key": "AIzaSyBt_Q-Bbpt22Vs1zwgPv0LA7qtH8wgDlx0"
         }
       ],
       "services": {

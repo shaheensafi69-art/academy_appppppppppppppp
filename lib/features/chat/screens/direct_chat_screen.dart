@@ -6,7 +6,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/services/language_service.dart';
 import '../../../core/services/cloudflare_storage_service.dart';
 import '../../../core/utils/app_media_picker.dart';
-import '../../feed/screens/reels_viewer_screen.dart';
 
 enum MessageStatus { sending, sent, delivered, read }
 
@@ -94,11 +93,20 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
   static const Color emeraldGreen = Color(0xFF10B981);
   static const Color dangerRed = Color(0xFFEF4444);
 
-  final List<String> quickEmojis = ["❤️", "🔥", "👍", "🚀", "😍", "🎯", "👏", "💡", "😂"];
+  final List<String> quickEmojis = [
+    "❤️",
+    "🔥",
+    "👍",
+    "🚀",
+    "😍",
+    "🎯",
+    "👏",
+    "💡",
+    "😂",
+  ];
 
   Timer? _pollTimer;
 
-  bool isFriend = false;
   bool isMutualFollow = false;
   bool isRequestAccepted = false;
 
@@ -162,29 +170,9 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       if (user == null) return;
       final currentUserId = user.id;
 
-      // بررسی وضعیت فالو دوطرفه در user_follows
-      bool mutualStatus = false;
-      try {
-        final fRes = await supabase
-            .from("user_follows")
-            .select("follower_id, following_id")
-            .or(
-              "and(follower_id.eq.$currentUserId,following_id.eq.${widget.peerId}),and(follower_id.eq.${widget.peerId},following_id.eq.$currentUserId)",
-            );
-
-        bool iFollow = false;
-        bool peerFollows = false;
-        for (var row in (fRes as List)) {
-          final fId = row['follower_id']?.toString() ?? '';
-          final tgId = row['following_id']?.toString() ?? '';
-          if (fId == currentUserId && tgId == widget.peerId) iFollow = true;
-          if (fId == widget.peerId && tgId == currentUserId) peerFollows = true;
-        }
-        mutualStatus = iFollow && peerFollows;
-      } catch (_) {}
-
-      // بررسی وضعیت دوستی (accepted) در جدول student_friends برای سازگاری عقب‌رو
+      // Direct chat access uses accepted friend requests from the supported database table.
       bool friendStatus = false;
+      // Only accepted friendships unlock ongoing direct messaging.
       try {
         final friendCheck = await supabase
             .from("student_friends")
@@ -203,10 +191,6 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           }
         }
       } catch (_) {}
-
-      if (!mutualStatus) {
-        mutualStatus = friendStatus;
-      }
 
       // دریافت پیام‌های چت اختصاصی از جدول direct_messages
       final res = await supabase
@@ -239,16 +223,18 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
           final mId = m['id']?.toString() ?? '';
           if (mId.isNotEmpty) loadedMsgIds.add(mId);
 
-          rawLoaded.add(DirectChatMessage(
-            id: mId,
-            senderId: senderId,
-            text: m['message_text'] ?? '',
-            attachmentUrl: m['attachment_url'],
-            attachmentType: m['attachment_type']?.toString(),
-            createdAt: m['created_at'] ?? DateTime.now().toIso8601String(),
-            isMe: senderId == currentUserId,
-            status: status,
-          ));
+          rawLoaded.add(
+            DirectChatMessage(
+              id: mId,
+              senderId: senderId,
+              text: m['message_text'] ?? '',
+              attachmentUrl: m['attachment_url'],
+              attachmentType: m['attachment_type']?.toString(),
+              createdAt: m['created_at'] ?? DateTime.now().toIso8601String(),
+              isMe: senderId == currentUserId,
+              status: status,
+            ),
+          );
         }
       }
 
@@ -305,8 +291,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
 
       if (mounted) {
         setState(() {
-          isFriend = friendStatus;
-          isMutualFollow = mutualStatus;
+          isMutualFollow = friendStatus;
           messages = finalLoaded;
           isLoading = false;
         });
@@ -327,10 +312,11 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
     final hasReacted = msg.myReactions.contains(emoji);
     try {
       if (hasReacted) {
-        await supabase
-            .from("message_reactions")
-            .delete()
-            .match({'message_id': msg.id, 'user_id': user.id, 'emoji': emoji});
+        await supabase.from("message_reactions").delete().match({
+          'message_id': msg.id,
+          'user_id': user.id,
+          'emoji': emoji,
+        });
       } else {
         await supabase.from("message_reactions").upsert({
           'message_id': msg.id,
@@ -382,7 +368,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
             children: [
               // نوار واکنش سریع با ایموجی
               Container(
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 8,
+                  horizontal: 12,
+                ),
                 decoration: BoxDecoration(
                   color: bgLight,
                   borderRadius: BorderRadius.circular(16),
@@ -405,7 +394,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                               : Colors.transparent,
                           shape: BoxShape.circle,
                         ),
-                        child: Text(emoji, style: const TextStyle(fontSize: 24)),
+                        child: Text(
+                          emoji,
+                          style: const TextStyle(fontSize: 24),
+                        ),
                       ),
                     );
                   }).toList(),
@@ -418,7 +410,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                 leading: const Icon(Icons.reply_rounded, color: brandPrimary),
                 title: Text(
                   context.l10n.reply,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
                 ),
                 onTap: () {
                   Navigator.pop(ctx);
@@ -450,7 +445,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               // دکمه حذف برای پیام‌های خودم
               if (msg.isMe)
                 ListTile(
-                  leading: const Icon(Icons.delete_outline_rounded, color: dangerRed),
+                  leading: const Icon(
+                    Icons.delete_outline_rounded,
+                    color: dangerRed,
+                  ),
                   title: const Text(
                     "Delete Message",
                     style: TextStyle(
@@ -500,12 +498,15 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
 
     String textToSend = rawText;
     if (replyingToMessage != null) {
-      final replyAuthor =
-          replyingToMessage!.isMe ? context.l10n.yourself : widget.peerName;
+      final replyAuthor = replyingToMessage!.isMe
+          ? context.l10n.yourself
+          : widget.peerName;
       final preview = replyingToMessage!.text.replaceAll('\n', ' ');
-      final shortPreview =
-          preview.length > 35 ? '${preview.substring(0, 35)}...' : preview;
-      textToSend = "↩️ ${context.l10n.replyingTo} $replyAuthor: \"$shortPreview\"\n$rawText";
+      final shortPreview = preview.length > 35
+          ? '${preview.substring(0, 35)}...'
+          : preview;
+      textToSend =
+          "↩️ ${context.l10n.replyingTo} $replyAuthor: \"$shortPreview\"\n$rawText";
     }
 
     _messageController.clear();
@@ -557,16 +558,18 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
       if (mounted) {
         setState(() {
           messages.removeWhere((m) => m.id == tempMsg.id);
-          messages.add(DirectChatMessage(
-            id: inserted['id'].toString(),
-            senderId: user.id,
-            text: inserted['message_text'],
-            attachmentUrl: inserted['attachment_url'],
-            attachmentType: inserted['attachment_type']?.toString(),
-            createdAt: inserted['created_at'],
-            isMe: true,
-            status: MessageStatus.sent,
-          ));
+          messages.add(
+            DirectChatMessage(
+              id: inserted['id'].toString(),
+              senderId: user.id,
+              text: inserted['message_text'],
+              attachmentUrl: inserted['attachment_url'],
+              attachmentType: inserted['attachment_type']?.toString(),
+              createdAt: inserted['created_at'],
+              isMe: true,
+              status: MessageStatus.sent,
+            ),
+          );
           isSending = false;
         });
         _scrollToBottom();
@@ -621,16 +624,19 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
 
       if (mounted) {
         setState(() {
-          messages.add(DirectChatMessage(
-            id: inserted['id'].toString(),
-            senderId: user.id,
-            text: inserted['message_text'] ?? '',
-            attachmentUrl: inserted['attachment_url'],
-            attachmentType: inserted['attachment_type']?.toString(),
-            createdAt: inserted['created_at'] ?? DateTime.now().toIso8601String(),
-            isMe: true,
-            status: MessageStatus.sent,
-          ));
+          messages.add(
+            DirectChatMessage(
+              id: inserted['id'].toString(),
+              senderId: user.id,
+              text: inserted['message_text'] ?? '',
+              attachmentUrl: inserted['attachment_url'],
+              attachmentType: inserted['attachment_type']?.toString(),
+              createdAt:
+                  inserted['created_at'] ?? DateTime.now().toIso8601String(),
+              isMe: true,
+              status: MessageStatus.sent,
+            ),
+          );
           isUploadingMedia = false;
         });
         _scrollToBottom();
@@ -675,25 +681,37 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _attachmentButton(Icons.camera_alt_rounded, "Camera", () async {
-                    Navigator.pop(ctx);
-                    final f = await AppMediaPicker.instance.pickImage(
-                      source: ImageSource.camera,
-                    );
-                    if (f != null) _sendAttachment(f);
-                  }),
-                  _attachmentButton(Icons.photo_library_rounded, "Gallery", () async {
-                    Navigator.pop(ctx);
-                    final f = await AppMediaPicker.instance.pickImage(
-                      source: ImageSource.gallery,
-                    );
-                    if (f != null) _sendAttachment(f);
-                  }),
-                  _attachmentButton(Icons.video_library_rounded, "Video", () async {
-                    Navigator.pop(ctx);
-                    final f = await AppMediaPicker.instance.pickVideo();
-                    if (f != null) _sendAttachment(f, isVideo: true);
-                  }),
+                  _attachmentButton(
+                    Icons.camera_alt_rounded,
+                    "Camera",
+                    () async {
+                      Navigator.pop(ctx);
+                      final f = await AppMediaPicker.instance.pickImage(
+                        source: ImageSource.camera,
+                      );
+                      if (f != null) _sendAttachment(f);
+                    },
+                  ),
+                  _attachmentButton(
+                    Icons.photo_library_rounded,
+                    "Gallery",
+                    () async {
+                      Navigator.pop(ctx);
+                      final f = await AppMediaPicker.instance.pickImage(
+                        source: ImageSource.gallery,
+                      );
+                      if (f != null) _sendAttachment(f);
+                    },
+                  ),
+                  _attachmentButton(
+                    Icons.video_library_rounded,
+                    "Video",
+                    () async {
+                      Navigator.pop(ctx);
+                      final f = await AppMediaPicker.instance.pickVideo();
+                      if (f != null) _sendAttachment(f, isVideo: true);
+                    },
+                  ),
                 ],
               ),
             ],
@@ -751,7 +769,11 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: textDark, size: 18),
+          icon: const Icon(
+            Icons.arrow_back_ios_new_rounded,
+            color: textDark,
+            size: 18,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Row(
@@ -858,7 +880,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               if (showEmojiPicker)
                 Container(
                   color: surfaceWhite,
-                  padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 12,
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: quickEmojis.map((emoji) {
@@ -866,7 +891,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                         onTap: () {
                           _messageController.text += emoji;
                         },
-                        child: Text(emoji, style: const TextStyle(fontSize: 22)),
+                        child: Text(
+                          emoji,
+                          style: const TextStyle(fontSize: 22),
+                        ),
                       );
                     }).toList(),
                   ),
@@ -875,7 +903,10 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
               // ================= کادر پیش‌نمایش پاسخ =================
               if (replyingToMessage != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: brandPrimary.withValues(alpha: 0.08),
                     border: Border(
@@ -924,7 +955,8 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                           size: 18,
                           color: textGrey,
                         ),
-                        onPressed: () => setState(() => replyingToMessage = null),
+                        onPressed: () =>
+                            setState(() => replyingToMessage = null),
                       ),
                     ],
                   ),
@@ -936,10 +968,13 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                 child: Builder(
                   builder: (context) {
                     final bool hasPeerReplied = messages.any((m) => !m.isMe);
-                    final int mySentCount = messages.where((m) => m.isMe).length;
+                    final int mySentCount = messages
+                        .where((m) => m.isMe)
+                        .length;
                     final bool isUnlocked =
                         isMutualFollow || hasPeerReplied || isRequestAccepted;
-                    final bool isRecipientWithRequest = !isUnlocked &&
+                    final bool isRecipientWithRequest =
+                        !isUnlocked &&
                         messages.isNotEmpty &&
                         !messages.first.isMe &&
                         mySentCount == 0;
@@ -1169,11 +1204,15 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                                     ),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(20),
-                                      borderSide: const BorderSide(color: cardBorder),
+                                      borderSide: const BorderSide(
+                                        color: cardBorder,
+                                      ),
                                     ),
                                     enabledBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(20),
-                                      borderSide: const BorderSide(color: cardBorder),
+                                      borderSide: const BorderSide(
+                                        color: cardBorder,
+                                      ),
                                     ),
                                     focusedBorder: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(20),
@@ -1255,203 +1294,15 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
         break;
     }
 
-    final bool isReel = msg.attachmentType == 'reel' ||
-        msg.text.contains("safiacademy.org/en/feed/reels") ||
-        msg.text.contains("safiacademy.org/reel/") ||
-        msg.text.contains("media.safiacademy.org/reel/") ||
-        (msg.attachmentUrl != null && msg.attachmentUrl!.contains("/reels/"));
-
-    String? reelId;
-    if (isReel) {
-      final queryMatch = RegExp(r'[?&]id=([a-zA-Z0-9_-]+)').firstMatch(msg.text);
-      final pathMatch = RegExp(r'safiacademy\.org/reel/([a-zA-Z0-9_-]+)').firstMatch(msg.text);
-      if (queryMatch != null && queryMatch.groupCount >= 1) {
-        reelId = queryMatch.group(1);
-      } else if (pathMatch != null && pathMatch.groupCount >= 1) {
-        reelId = pathMatch.group(1);
-      } else if (msg.attachmentUrl != null && msg.attachmentUrl!.contains('/reels/')) {
-        final segments = Uri.tryParse(msg.attachmentUrl!)?.pathSegments;
-        if (segments != null && segments.isNotEmpty) {
-          reelId = segments.last.replaceAll('.mp4', '');
-        }
-      }
-    }
-
-    if (isReel) {
-      return Align(
-        alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-        child: Container(
-          margin: const EdgeInsets.symmetric(vertical: 6),
-          constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.78,
-          ),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF1F2937), Color(0xFF111827)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(20),
-              topRight: const Radius.circular(20),
-              bottomLeft: Radius.circular(isMe ? 20 : 4),
-              bottomRight: Radius.circular(isMe ? 4 : 20),
-            ),
-            border: Border.all(
-              color: brandPrimary.withValues(alpha: 0.4),
-              width: 1.2,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: brandPrimary.withValues(alpha: 0.15),
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.video_collection_rounded,
-                      color: brandPrimary,
-                      size: 16,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      context.l10n.educationalReel,
-                      style: const TextStyle(
-                        color: brandPrimary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      msg.text
-                              .replaceAll(RegExp(r'https?://\S+'), '')
-                              .trim()
-                              .isNotEmpty
-                          ? msg.text
-                              .replaceAll(RegExp(r'https?://\S+'), '')
-                              .trim()
-                          : context.l10n.checkOutReel,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: brandPrimary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) =>
-                                  StudentReelsScreen(targetReelId: reelId),
-                            ),
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.play_circle_fill_rounded,
-                          size: 18,
-                        ),
-                        label: Text(
-                          context.l10n.watchReel,
-                          style: const TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        GestureDetector(
-                          onTap: () => setState(() => replyingToMessage = msg),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.reply_rounded,
-                                color: Colors.white60,
-                                size: 14,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                context.l10n.reply,
-                                style: const TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Row(
-                          children: [
-                            Text(
-                              _formatTime(msg.createdAt),
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.6),
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            if (isMe) ...[
-                              const SizedBox(width: 4),
-                              statusIcon,
-                            ],
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: GestureDetector(
         onLongPress: () => _showMessageOptions(msg),
         onDoubleTap: () => _toggleReaction(msg, "❤️"),
         child: Column(
-          crossAxisAlignment:
-              isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+          crossAxisAlignment: isMe
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
             Container(
               margin: const EdgeInsets.symmetric(vertical: 4),
@@ -1525,15 +1376,15 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                               },
                               errorBuilder: (context, error, stackTrace) =>
                                   Container(
-                                height: 120,
-                                color: Colors.black12,
-                                child: const Center(
-                                  child: Icon(
-                                    Icons.broken_image_rounded,
-                                    color: Colors.grey,
+                                    height: 120,
+                                    color: Colors.black12,
+                                    child: const Center(
+                                      child: Icon(
+                                        Icons.broken_image_rounded,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
                             ),
                     ),
                     const SizedBox(height: 8),
@@ -1560,10 +1411,7 @@ class _DirectChatScreenState extends State<DirectChatScreen> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      if (isMe) ...[
-                        const SizedBox(width: 4),
-                        statusIcon,
-                      ],
+                      if (isMe) ...[const SizedBox(width: 4), statusIcon],
                     ],
                   ),
                 ],

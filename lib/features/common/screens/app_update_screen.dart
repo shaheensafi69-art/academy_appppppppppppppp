@@ -40,12 +40,12 @@ class _AppUpdateScreenState extends State<AppUpdateScreen>
           subtitle:
               'Enjoy better performance, enhanced security, and the smoothest Safi Academy experience yet.',
           highlights: [
-            'سایدبار قابل جمع‌شدن در تبلت و آیپد',
-            'استودیو آپلود ریلز و ارسال پست جدید',
-            'ارتقای امنیت کیف پول و سرعت فید',
+            'Collapsible sidebar on tablets and iPad',
+            'Reels upload studio & new post composer',
+            'Enhanced wallet security & faster feed',
           ],
           releaseNotes:
-              'این به‌روزرسانی شامل بازطراحی کامل بخش رسانه، سایدبار واکنش‌گرا و رفع باگ‌های پایداری است.',
+              'This update includes a redesigned media experience, responsive layout, and stability improvements.',
         );
 
     _pulseController = AnimationController(
